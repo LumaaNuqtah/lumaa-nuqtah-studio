@@ -476,7 +476,7 @@ function autoPublish() {
       var hasMp4 = (r.assets || []).some(function (a) { return a.name === 'short.mp4'; });
       return hasMp4 && !props.getProperty('yt:' + r.tag_name) && !ytMark_(r);
     }).reverse();  // oldest first
-    var cleaned = cleanupVideos_(rels);
+    var cleaned = cleanupVideos_(rels) + dailyHunt_();
     if (!todo.length) { props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
@@ -494,6 +494,63 @@ function autoPublish() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ------------------------------------------------------------------ trend hunting (outlier Shorts)
+// Once a day: find Saudi/Arabic comedy Shorts from the last 7 days and score each one against its own channel's
+// average views per video (the "outlier" idea from youtube-niche-finder). The best ones go to data/trends.json,
+// which the engine reads when it writes the next idea. Official YouTube Data API only.
+var TREND_QUERIES = ['مقلب', 'مقالب مضحكة', 'مواقف مضحكة', 'كرتون مضحك', 'تحدي ضحك', 'انيميشن سعودي'];
+var TREND_FILE = 'data/trends.json';
+
+function huntOutliers() {
+  var since = new Date(Date.now() - 7 * 86400000).toISOString();
+  var found = {};
+  TREND_QUERIES.forEach(function (q) {
+    var r = YouTube.Search.list('id', { q: q, type: 'video', videoDuration: 'short', regionCode: 'SA',
+                                        relevanceLanguage: 'ar', order: 'viewCount', publishedAfter: since, maxResults: 25 });
+    (r.items || []).forEach(function (it) { if (it.id && it.id.videoId && !found[it.id.videoId]) found[it.id.videoId] = q; });
+  });
+  var ids = Object.keys(found), vids = [];
+  for (var i = 0; i < ids.length; i += 50) {
+    var v = YouTube.Videos.list('snippet,statistics', { id: ids.slice(i, i + 50).join(',') });
+    vids = vids.concat(v.items || []);
+  }
+  vids = vids.filter(function (v) { return v.snippet.channelId !== CHANNEL_ID && /[\u0600-\u06FF]/.test(v.snippet.title); });
+  var chIds = Object.keys(vids.reduce(function (m, v) { m[v.snippet.channelId] = 1; return m; }, {})), avg = {};
+  for (var j = 0; j < chIds.length; j += 50) {
+    var c = YouTube.Channels.list('statistics', { id: chIds.slice(j, j + 50).join(',') });
+    (c.items || []).forEach(function (ch) {
+      var n = Number(ch.statistics.videoCount) || 0, views = Number(ch.statistics.viewCount) || 0;
+      avg[ch.id] = n ? views / n : 0;
+    });
+  }
+  var items = vids.map(function (v) {
+    var views = Number(v.statistics.viewCount) || 0, base = Math.max(avg[v.snippet.channelId] || 0, 1000);
+    return { title: v.snippet.title, views: views, score: Math.round(views / base * 10) / 10,
+             channel: v.snippet.channelTitle, query: found[v.id], published: v.snippet.publishedAt.slice(0, 10) };
+  }).filter(function (x) { return x.views >= 10000; });
+  items.sort(function (a, b) { return b.score - a.score; });
+  items = items.slice(0, 20);
+  var body = JSON.stringify({ updated: riyadhTime_(new Date()), method: 'views / channel average views per video',
+                              searched: ids.length, items: items }, null, 1);
+  var sha = null;
+  try { sha = gh_('/repos/' + REPO + '/contents/' + TREND_FILE).sha; } catch (e) { sha = null; }
+  var put = { message: 'trends ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
+  if (sha) put.sha = sha;
+  gh_('/repos/' + REPO + '/contents/' + TREND_FILE, 'put', put);
+  PropertiesService.getScriptProperties().setProperty('trends:day', riyadhDate_(new Date()));
+  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح' +
+            (items[0] ? ' — الأعلى: ' + items[0].title + ' (' + items[0].score + 'x)' : '');
+  Logger.log(msg);
+  return msg;
+}
+
+function dailyHunt_() {
+  var props = PropertiesService.getScriptProperties();
+  var hour = Number(Utilities.formatDate(new Date(), 'Asia/Riyadh', 'H'));
+  if (props.getProperty('trends:day') === riyadhDate_(new Date()) || hour < 6) return '';
+  try { return ' — ترندات: ' + huntOutliers(); } catch (e) { return ' — صيد الترندات تعذر: ' + String(e).slice(0, 120); }
 }
 
 // Two days after an episode reaches YouTube its video file is deleted from GitHub; the release keeps the title,
