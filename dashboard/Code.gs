@@ -480,7 +480,8 @@ function autoPublish() {
     if (!todo.length) {
       cleaned += dailyJobs_();
       try { var eng = engageComments(); if (eng) cleaned += ' — تعليقات: ' + eng; } catch (e) { cleaned += ' — التعليقات تعذرت: ' + String(e).slice(0, 120); }
-      try { var pls = organizePlaylists(); if (pls) cleaned += ' — ' + pls; } catch (e) { cleaned += ' — قوائم التشغيل تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
+      try { var pls = organizePlaylists(); if (pls) cleaned += ' — ' + pls; } catch (e) { cleaned += ' — قوائم التشغيل تعذرت: ' + String(e).slice(0, 120); }
+      try { var d1n = firstDayNumbers(); if (d1n) cleaned += ' — ' + d1n; } catch (e) { cleaned += ' — أرقام أول يوم تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -741,6 +742,28 @@ function engageComments() {
 }
 
 // ------------------------------------------------------------------ learning from the channel's own numbers
+// First day: 24 hours after publishing, each episode's views, likes and comments are read once from the Data API and
+// stored in its release (<!--d1 {...}-->), so the channel learns from new episodes a week earlier.
+function firstDayNumbers() {
+  var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
+  var now = Date.now(), done = 0;
+  rels.forEach(function (r) {
+    var mk = ytMark_(r), age = mk ? now - mk.t : 0;
+    if (!mk || /<!--d1 /.test(r.body || '') || age < 86400000 || age > 3 * 86400000) return;
+    var it = (YouTube.Videos.list('statistics', { id: mk.id }).items || [])[0];
+    if (!it) return;
+    var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '';
+    try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
+    var st = it.statistics || {};
+    var m = { kind: kind, hours: Math.round(age / 360000) / 10, views: Number(st.viewCount) || 0,
+              likes: Number(st.likeCount) || 0, comments: Number(st.commentCount) || 0 };
+    m.reward = Math.round((Math.log(1 + m.views) + 0.5 * Math.log(1 + m.likes + 2 * m.comments)) * 1000) / 1000;
+    gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--d1 ' + JSON.stringify(m) + '-->\n' });
+    done++;
+  });
+  return done ? 'قرأ أرقام أول يوم لـ ' + done + ' حلقة' : '';
+}
+
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
@@ -749,7 +772,7 @@ var WEIGHTS_FILE = 'data/weights.json';
 
 function learnFromNumbers() {
   var rels = gh_('/repos/' + REPO + '/releases?per_page=100').filter(function (r) { return /^ep-/.test(r.tag_name); });
-  var now = Date.now(), todo = [], scored = [];
+  var now = Date.now(), todo = [], scored = [], early = [];
   rels.forEach(function (r) {
     var mk = ytMark_(r);
     if (!mk) return;
@@ -757,7 +780,9 @@ function learnFromNumbers() {
     try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
     var perf = /<!--perf (\{.*?\})-->/.exec(r.body || '');
     if (perf) { try { var p = JSON.parse(perf[1]); scored.push({ kind: p.kind || kind, reward: Number(p.reward) || 0 }); } catch (e) {} return; }
-    if (now - mk.t >= 8 * 86400000) todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind });
+    if (now - mk.t >= 8 * 86400000) { todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind }); return; }
+    var d1 = /<!--d1 (\{.*?\})-->/.exec(r.body || '');
+    if (d1) { try { var q = JSON.parse(d1[1]); early.push({ kind: q.kind || kind, reward: Number(q.reward) || 0 }); } catch (e) {} }
   });
   var fresh = 0;
   todo.slice(0, 15).forEach(function (x) {
@@ -782,19 +807,30 @@ function learnFromNumbers() {
     scored.push({ kind: x.kind, reward: m.reward });
     fresh++;
   });
-  var w = computeWeights_(scored.slice(0, 60));
-  var body = JSON.stringify({ updated: riyadhTime_(new Date()), scored: scored.length, means: w.means, counts: w.counts,
-                              weights: w.weights, rule: 'kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
+  // Week numbers and first-day numbers are on different scales, so each episode is compared with the mean of its own
+  // group before the kinds are compared (the episode counts once, with its week numbers when it has them).
+  var rel = relative_(scored.slice(0, 60)).concat(relative_(early));
+  var w = computeWeights_(rel);
+  var body = JSON.stringify({ updated: riyadhTime_(new Date()), scored: scored.length, first_day: early.length, means: w.means,
+                              counts: w.counts, weights: w.weights,
+                              rule: 'first-week and first-day numbers, each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
   var sha = null;
   try { sha = gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE).sha; } catch (e) { sha = null; }
   var put = { message: 'weights ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
   if (sha) put.sha = sha;
   gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE, 'put', put);
   PropertiesService.getScriptProperties().setProperty('learn:day', riyadhDate_(new Date()));
-  var msg = 'قاس ' + fresh + ' حلقة جديدة، والمجموع ' + scored.length + ' — النسب: ' +
+  var msg = 'قاس ' + fresh + ' حلقة جديدة، والمجموع ' + scored.length + ' بأرقام أسبوع و' + early.length + ' بأرقام أول يوم — النسب: ' +
     Object.keys(w.weights).map(function (k) { return k + ' ' + w.weights[k] + '%'; }).join('، ');
   Logger.log(msg);
   return msg;
+}
+
+function relative_(list) {
+  var sum = 0;
+  list.forEach(function (s) { sum += s.reward; });
+  var mean = list.length ? sum / list.length : 0;
+  return list.map(function (s) { return { kind: s.kind, reward: mean > 0 ? s.reward / mean : 1 }; });
 }
 
 function computeWeights_(scored) {
