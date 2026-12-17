@@ -422,7 +422,9 @@ function publishOne_(rel, rep, titles) {
   if (!mp4) return null;
   var title = String(rep.title || rel.name).slice(0, 100);
   if (titles[title]) { props.setProperty('yt:' + rel.tag_name, titles[title]); markRelease_(rel, titles[title]); return { tag: rel.tag_name, id: titles[title], skipped: true }; }
-  var tags = (rep.hashtags || []).map(function (t) { return String(t).replace(/^#/, '').replace(/_/g, ' '); }).slice(0, 30);
+  // Search tags written by the engine (checked against the episode, within YouTube's 500-character limit); older
+  // episodes without them fall back to their hashtags.
+  var tags = (rep.tags && rep.tags.length ? rep.tags : (rep.hashtags || []).map(function (t) { return String(t).replace(/^#/, '').replace(/_/g, ' '); })).slice(0, 30);
   var resource = {
     snippet: { title: title, description: (String(rep.description || '') + '\n\n' + (rep.hashtags || []).join(' ')).slice(0, 4900),
                tags: tags, categoryId: '23', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
