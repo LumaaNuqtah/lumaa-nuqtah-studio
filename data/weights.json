@@ -1,6 +1,7 @@
 {
- "updated": "2026-12-17 22:48",
+ "updated": "2026-12-17 23:28",
  "scored": 0,
+ "first_day": 0,
  "means": {
   "prank": null,
   "daily": null,
@@ -16,5 +17,5 @@
   "riddle": 10,
   "season": 10
  },
- "rule": "kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
+ "rule": "first-week and first-day numbers, each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
 }
