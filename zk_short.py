@@ -516,6 +516,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,Lalezar,166,&H0000D5FF,&H0000D5FF,&H00FFFFFF,&H64000000,0,0,0,0,100,100,0,0,1,10,0,5,40,40,0,-1
 Style: Name,Baloo Bhaijaan 2,80,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H64000000,-1,0,0,0,100,100,0,0,1,6,0,5,40,40,0,-1
 Style: Title,Lalezar,128,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H64000000,0,0,0,0,100,100,0,0,1,10,0,5,40,40,0,-1
+Style: Btn,Lalezar,104,&H00FFFFFF,&H00FFFFFF,&H004D48E5,&H64000000,0,0,0,0,100,100,0,0,3,26,0,5,40,40,0,-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -550,6 +551,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     anim = "\\fscx108\\fscy108\\t(0,140,\\fscx100\\fscy100)"
                 fade = "\\fad(0,90)" if j == len(grp) - 1 else ""
                 ev += sticker(0, 1, start, end, "Cap", (CAP_X, CAP_Y), f"\\1c{color}{anim}{fade}", text)
+    for seg in segments:
+        if seg.get("cta") and seg["words"]:
+            a = seg["off"] + seg["words"][0][0] + 0.25
+            b = seg.get("t1") or (seg["off"] + seg["words"][-1][1] + 1.0)
+            pulse = "".join(f"\\t({int(i * 600 + 300)},{int(i * 600 + 600)},\\fscx{108 if i % 2 == 0 else 100}"
+                            f"\\fscy{108 if i % 2 == 0 else 100})" for i in range(8))
+            ev.append(f"Dialogue: 2,{ass_time(a)},{ass_time(b)},Btn,,0,0,0,,{{\\an5\\pos(540,520)\\fscx30\\fscy30"
+                      f"\\t(0,200,\\fscx112\\fscy112)\\t(200,300,\\fscx100\\fscy100){pulse}}}اشترك")
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + "\n".join(ev) + "\n")
 
@@ -717,6 +726,58 @@ def mouth_flags(audio_path, segments, total):
     return held.astype(np.float32) / steps
 
 
+# ---------------------------------------------------------------- subscribe call at the end
+CTA_LINE = "اشتركوا في القناة وفعّلوا الجرس، وعلّقوا بجوابكم عشان يوصلكم كل جديد!"
+_BELL = None
+
+
+def bell_icon(size=300):
+    """Golden notification bell (BGRA), drawn once at 4x and downscaled for smooth edges."""
+    global _BELL
+    if _BELL is not None:
+        return _BELL
+    k = 4
+    S = size * k
+    img = np.zeros((S, S, 4), np.uint8)
+    cx = S // 2
+
+    def P(pts):
+        return np.array([[cx + x * k, y * k] for x, y in pts], np.int32)
+    body = []
+    for t in np.linspace(0, 1, 40):                       # right side of the dome, top to rim
+        body.append((95 * np.sin(t * np.pi / 2) ** 0.9 + 18 * t ** 3, 40 + 175 * t))
+    body = body + [(-x, y) for x, y in reversed(body)]
+    outline, gold, shade = (40, 30, 20, 255), (30, 200, 255, 255), (0, 150, 220, 255)
+    cv2.fillPoly(img, [P(body)], outline, cv2.LINE_AA)
+    inner = [(x * 0.9, 40 + (y - 40) * 0.94 + 8) for x, y in body]
+    cv2.fillPoly(img, [P(inner)], gold, cv2.LINE_AA)
+    cv2.ellipse(img, (cx + 40 * k, 120 * k), (22 * k, 55 * k), -8, 0, 360, shade, -1, cv2.LINE_AA)
+    cv2.ellipse(img, (cx - 45 * k, 110 * k), (12 * k, 40 * k), 12, 0, 360, (200, 250, 255, 255), -1, cv2.LINE_AA)
+    cv2.rectangle(img, (cx - 128 * k, 208 * k), (cx + 128 * k, 236 * k), outline, -1, cv2.LINE_AA)
+    cv2.rectangle(img, (cx - 120 * k, 213 * k), (cx + 120 * k, 230 * k), shade, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, 258 * k), 28 * k, outline, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, 258 * k), 21 * k, gold, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, 30 * k), 20 * k, outline, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, 30 * k), 13 * k, gold, -1, cv2.LINE_AA)
+    _BELL = cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
+    return _BELL
+
+
+def overlay_bell(frame, t):
+    """Bell drops in, then rings (swings from its top) for the subscribe call. t = seconds since it started."""
+    bell = bell_icon()
+    s = min(1.0, t / 0.25)                                      # pop in
+    scale = 0.4 + 0.6 * (1 - (1 - s) ** 3) + (0.08 * np.sin(t * 9) * np.exp(-t * 1.2) if s >= 1 else 0)
+    angle = 18 * np.sin(t * 14) * np.exp(-((t % 1.6) * 1.4))       # ring, pause, ring again
+    h, w = bell.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, 20), angle, scale)
+    m[0, 2] += W / 2 - w / 2
+    m[1, 2] += 150
+    warped = cv2.warpAffine(bell, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    a = warped[..., 3:4].astype(np.float32) / 255.0
+    return (frame.astype(np.float32) * (1 - a) + warped[..., :3].astype(np.float32) * a).astype(np.uint8)
+
+
 # ---------------------------------------------------------------- render
 def cover(img):
     h, w = img.shape[:2]
@@ -754,6 +815,8 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None)
     total_frames = int(round(total * FPS))
     written, prev_tail, last = 0, [], None
     flags = mouth_flags(audio_path, segments, total) if mouths and any(mouths) else None
+    cta = [sg for sg in segments if sg.get("cta") and sg["words"]]
+    cta_t0 = (cta[0]["off"] + cta[0]["words"][0][0] - 0.15) if cta else None
     for i, (img_path, seg) in enumerate(zip(images, segments)):
         img = cv2.imread(img_path)
         alt = mouths[i] if mouths and mouths[i] else None
@@ -769,12 +832,16 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None)
             if k < len(prev_tail):
                 a = (k + 1) / (len(prev_tail) + 1)
                 fr = cv2.addWeighted(prev_tail[k], 1 - a, fr, a, 0)
+            clean = fr
+            if cta_t0 is not None and written / FPS >= cta_t0:
+                fr = overlay_bell(fr, written / FPS - cta_t0)
             pr.stdin.write(fr.tobytes())
             written += 1
-            last = fr
+            last = clean
         prev_tail = tail
     while written < total_frames:
-        pr.stdin.write(last.tobytes())
+        out = overlay_bell(last, written / FPS - cta_t0) if cta_t0 is not None else last
+        pr.stdin.write(out.tobytes())
         written += 1
     pr.stdin.close()
     if pr.wait() != 0:
@@ -897,13 +964,18 @@ def run_stage(stage, folder):
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"])
             elif stage == "voices":
-                segs, total, audio, src = make_voices(shots, folder)
+                cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
+                segs, total, audio, src = make_voices(shots + [cta], folder)
+                segs[-1]["cta"] = True
                 st.update({"segments": segs, "total": total, "audio": audio})
                 st["sources"]["voices"] = src
             elif stage == "mouths":
                 st["mouths"] = make_mouths(shots, st["images"], folder)
                 st["sources"]["mouths"] = f"liveportrait {sum(1 for m in st['mouths'] if m)}/{len(shots)}"
             elif stage == "video":
+                extra = len(st["segments"]) - len(st["images"])        # the subscribe call reuses the last shot
+                st["images"] = st["images"] + [st["images"][-1]] * max(extra, 0)
+                st["mouths"] = st["mouths"] + [st["mouths"][-1]] * max(extra, 0)
                 json.dump({"segments": st["segments"], "total": st["total"], "images": st["images"],
                            "title": story["title"], "mouths": st["mouths"]},
                           open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
@@ -937,7 +1009,7 @@ def write_report(folder, story, st):
     report = {
         "title": story["title"], "topic": st.get("topic"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
-        "talking_mouths": sum(1 for m in st["mouths"] if m), "sources": st["sources"],
+        "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"],
         "lines": [{"speaker": s["speaker"], "line": s["line"]} for s in story["shots"]],
         "timing": st.get("timing", {}), "usage": st.get("usage", {}), "events": st.get("events", []) + EVENTS,
