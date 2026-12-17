@@ -412,7 +412,7 @@ function publishOne_(rel, rep, titles) {
   var resource = {
     snippet: { title: title, description: (String(rep.description || '') + '\n\n' + (rep.hashtags || []).join(' ')).slice(0, 4900),
                tags: tags, categoryId: '27', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
-    status: { privacyStatus: 'public', selfDeclaredMadeForKids: true, containsSyntheticMedia: true, embeddable: true }
+    status: { privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true }
   };
   var r = UrlFetchApp.fetch(mp4.browser_download_url, { followRedirects: true, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('تعذر تنزيل الفيديو ' + rel.tag_name + ' (' + r.getResponseCode() + ')');
@@ -424,6 +424,29 @@ function publishOne_(rel, rep, titles) {
   var back = YouTube.Videos.list('status', { id: video.id });
   var status = back.items && back.items[0] ? back.items[0].status.privacyStatus : 'unknown';
   return { tag: rel.tag_name, id: video.id, status: status };
+}
+
+// يحوّل القناة وكل الحلقات المنشورة إلى «ليست مصنوعة للأطفال» (جمهور عام) ويفتح التعليقات
+function fixAudience() {
+  var out = [];
+  var ch = YouTube.Channels.list('status', { mine: true }).items[0];
+  out.push('القناة قبل: madeForKids=' + ch.status.madeForKids + ' selfDeclared=' + ch.status.selfDeclaredMadeForKids);
+  if (ch.status.madeForKids || ch.status.selfDeclaredMadeForKids) {
+    YouTube.Channels.update({ id: ch.id, status: { selfDeclaredMadeForKids: false } }, 'status');
+    var ch2 = YouTube.Channels.list('status', { mine: true }).items[0];
+    out.push('القناة بعد: madeForKids=' + ch2.status.madeForKids + ' selfDeclared=' + ch2.status.selfDeclaredMadeForKids);
+  }
+  var props = PropertiesService.getScriptProperties().getProperties();
+  Object.keys(props).filter(function (k) { return /^yt:ep-/.test(k); }).forEach(function (k) {
+    var id = props[k], cur = YouTube.Videos.list('status', { id: id }).items;
+    if (!cur || !cur.length) { out.push(id + ' غير موجود'); return; }
+    var st = cur[0].status;
+    YouTube.Videos.update({ id: id, status: { privacyStatus: st.privacyStatus, selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true } }, 'status');
+    var back = YouTube.Videos.list('status', { id: id }).items[0].status;
+    out.push(id + ' ← madeForKids=' + back.madeForKids + ' selfDeclared=' + back.selfDeclaredMadeForKids + ' / ' + back.privacyStatus);
+  });
+  Logger.log(out.join('\n'));
+  return out;
 }
 
 function autoPublish() {
