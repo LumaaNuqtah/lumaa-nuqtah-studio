@@ -480,17 +480,40 @@ function runNow(btn,inp){btn.disabled=true;btn.textContent='يرسل الطلب�
 $('runBtn').onclick=function(){runNow(this,$('topic'))};$('runBtnM').onclick=function(){runNow(this,$('topicM'))};
 $('refresh').onclick=function(){load()};
 
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[\*\-]\s+/gm,'• ').replace(/^#{1,4}\s*/gm,'').replace(/`([^`]+)`/g,'<span dir="ltr">$1</span>')}
 function addMsg(role,text,model){var c=$('chat');var em=c.querySelector('.empty');if(em)em.remove();
-  var d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;
+  var d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');if(role==='user')d.textContent=text;else d.innerHTML=md(text);
   if(model){var s=document.createElement('small');s.textContent=model;d.appendChild(s)}c.appendChild(d);c.scrollTop=c.scrollHeight;return d}
-function ask(q){q=(q||$('q').value).trim();if(!q)return;$('q').value='';addMsg('user',q);var w=addMsg('ai','يقرأ الحالة والسجل…');w.classList.add('wait');$('askBtn').disabled=true;
-  call('askEngineer',HIST,q).then(function(r){w.remove();addMsg('ai',r.text,r.model);HIST.push({role:'user',text:q},{role:'model',text:r.text});$('askBtn').disabled=false})
+var GK=<?!= JSON.stringify(gk) ?>, CONST=<?!= JSON.stringify(constitution) ?>, EC=null;
+var FAST=[['gemini-3.1-flash-lite',{thinkingBudget:0}],['gemini-3.5-flash',{thinkingBudget:0}],['gemini-3.1-flash-lite',{thinkingLevel:'minimal'}]];
+function loadEC(){call('engineerContext').then(function(r){EC=r}).catch(function(){EC={doc:'',log:''}})}
+function stateJSON(){return JSON.stringify({now:D.now,config:D.config,engine:D.engine,next:D.next,health:D.health,usage_today:D.usage,chains:D.chains,recent_failovers:D.failovers,
+  episodes:D.episodes.slice(0,8).map(function(e){return{tag:e.tag,title:e.title,created:e.created,seconds:e.seconds,mouths:e.mouths,sources:e.sources,timing:e.timing,failovers:e.failovers,published:e.published,video_kept:!!e.video}}),youtube_latest:D.youtube})}
+function gemOnce(model,thinking,body,ctl){
+  body=JSON.parse(JSON.stringify(body));body.generationConfig.thinkingConfig=thinking;
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',signal:ctl.signal,
+    headers:{'Content-Type':'application/json','x-goog-api-key':GK},body:JSON.stringify(body)})
+  .then(function(r){if(!r.ok)throw new Error(model+' '+r.status);return r.json()})
+  .then(function(j){var p=(((j.candidates||[])[0]||{}).content||{}).parts||[];var t=p.map(function(x){return x.text||''}).join('').trim();if(!t)throw new Error('empty');return{text:t,model:model}})}
+function race(body){
+  var ctls=FAST.map(function(){return new AbortController()});
+  var timer=setTimeout(function(){ctls.forEach(function(c){c.abort()})},9000);
+  return Promise.any(FAST.map(function(f,i){return gemOnce(f[0],f[1],body,ctls[i])}))
+    .then(function(r){clearTimeout(timer);ctls.forEach(function(c){c.abort()});return r})
+    .catch(function(e){clearTimeout(timer);throw e})}
+function ask(q){q=(q||$('q').value).trim();if(!q||!D)return;$('q').value='';addMsg('user',q);var w=addMsg('ai','يقرأ الحالة…');w.classList.add('wait');$('askBtn').disabled=true;
+  var t0=Date.now(),ec=EC||{doc:'',log:''};
+  var sys=CONST+'\n\n=== معرفة المشروع ===\n'+ec.doc+'\n\n=== الحالة الحية (JSON) ===\n'+stateJSON()+(ec.log?'\n\n=== سجل آخر تشغيل فاشل (آخر الأسطر) ===\n'+ec.log:'');
+  var contents=HIST.slice(-12).map(function(m){return{role:m.role==='user'?'user':'model',parts:[{text:m.text}]}});contents.push({role:'user',parts:[{text:q}]});
+  var body={systemInstruction:{parts:[{text:sys}]},contents:contents,generationConfig:{temperature:0.2,maxOutputTokens:1200}};
+  var p=GK?race(body).catch(function(){return call('askEngineer',HIST,q)}):call('askEngineer',HIST,q);
+  p.then(function(r){w.remove();addMsg('ai',r.text,r.model+' · '+((Date.now()-t0)/1000).toFixed(1)+' ث');HIST.push({role:'user',text:q},{role:'model',text:r.text});$('askBtn').disabled=false})
   .catch(function(e){w.remove();addMsg('ai','تعذر الرد: '+e);$('askBtn').disabled=false})}
 $('askBtn').onclick=function(){ask()};
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 document.querySelectorAll('.ask').forEach(function(b){b.onclick=function(){ask(b.dataset.q)}});
 
-load();setInterval(function(){if(!document.hidden)load(true)},120000);
+load();loadEC();setInterval(function(){if(!document.hidden)load(true)},120000);
 </script>
 </body>
 </html>

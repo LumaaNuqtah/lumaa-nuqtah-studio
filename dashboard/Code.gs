@@ -25,7 +25,10 @@ function doGet() {
       '<div dir="rtl" style="font-family:sans-serif;padding:40px;text-align:center">هذه اللوحة خاصة.<br>' +
       'الحساب الحالي: ' + (who || 'غير معروف') + '</div>').setTitle('لوحة زوزو وكيكي');
   }
-  return HtmlService.createTemplateFromFile('Index').evaluate()
+  var t = HtmlService.createTemplateFromFile('Index');
+  t.gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') || '';
+  t.constitution = CONSTITUTION;
+  return t.evaluate()
     .setTitle('لوحة زوزو وكيكي')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
 }
@@ -334,6 +337,21 @@ function compactState_(d) {
     }),
     youtube_latest: d.youtube
   });
+}
+
+function engineerContext() {
+  guard_();
+  var d = { doc: projectDoc_(), log: '' };
+  try {
+    var runs = runs_();
+    var real = runs.filter(function (r) { return r.status === 'completed' && r.minutes >= 2; });
+    if (real[0] && real[0].conclusion !== 'success') {
+      var cache = CacheService.getScriptCache(), key = 'log:' + real[0].id, hit = cache.get(key);
+      d.log = hit || runLog(real[0].id).slice(-6000);
+      if (!hit) { try { cache.put(key, d.log, 21600); } catch (e) { /* too big */ } }
+    }
+  } catch (e) { d.log = ''; }
+  return d;
 }
 
 function askEngineer(history, question) {
