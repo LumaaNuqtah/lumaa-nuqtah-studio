@@ -102,7 +102,7 @@ function episodes_() {
       failovers: (rep.events || []).filter(function (e) { return !e.ok; }),
       video: mp4 ? mp4.browser_download_url : '', videoId: mp4 ? mp4.id : 0,
       sizeMB: mp4 ? Math.round(mp4.size / 104857.6) / 10 : 0,
-      cover: cover ? cover.browser_download_url : '', published: pub,
+      cover: cover ? cover.browser_download_url : '', published: pub, ytId: props.getProperty('yt:' + r.tag_name) || '',
       page: r.html_url
     };
   });
@@ -239,7 +239,7 @@ function getDashboard() {
   return {
     user: currentEmail_(), now: riyadhTime_(new Date()), config: c.cfg, engine: engineState_(runs),
     next: nextSlot_(c.cfg, eps), episodes: eps, chains: chains, failovers: failovers.slice(0, 15),
-    health: health_(), usage: usageToday_(eps, c.cfg), youtube: youtube_()
+    health: health_(), usage: usageToday_(eps, c.cfg), youtube: youtube_(), publish: publishState_()
   };
 }
 
@@ -384,4 +384,91 @@ function askEngineer(history, question) {
     lastErr = m + ' ' + r.getResponseCode();
   }
   throw new Error('المهندس غير متاح الآن (' + lastErr + ')');
+}
+
+// ------------------------------------------------------------------ YouTube auto-publish
+// Runs as the channel's own Google account (lumaa.nuqtah@gmail.com) through the built-in YouTube service.
+var CHANNEL_OWNER = 'lumaa.nuqtah@gmail.com';
+var PUBLISH_PER_TICK = 3;
+
+function channelTitles_() {
+  var ch = YouTube.Channels.list('contentDetails,snippet', { mine: true });
+  var item = (ch.items || [])[0];
+  if (!item) throw new Error('هذا الحساب ما عنده قناة يوتيوب');
+  if (item.id !== CHANNEL_ID) throw new Error('القناة المرتبطة بالحساب ليست قناة زوزو وكيكي: ' + item.id);
+  var uploads = item.contentDetails.relatedPlaylists.uploads, titles = {};
+  var pl = YouTube.PlaylistItems.list('snippet', { playlistId: uploads, maxResults: 50 });
+  (pl.items || []).forEach(function (it) { titles[it.snippet.title] = it.snippet.resourceId.videoId; });
+  return titles;
+}
+
+function publishOne_(rel, rep, titles) {
+  var props = PropertiesService.getScriptProperties();
+  var mp4 = (rel.assets || []).filter(function (a) { return a.name === 'short.mp4'; })[0];
+  if (!mp4) return null;
+  var title = String(rep.title || rel.name).slice(0, 100);
+  if (titles[title]) { props.setProperty('yt:' + rel.tag_name, titles[title]); return { tag: rel.tag_name, id: titles[title], skipped: true }; }
+  var tags = (rep.hashtags || []).map(function (t) { return String(t).replace(/^#/, '').replace(/_/g, ' '); }).slice(0, 30);
+  var resource = {
+    snippet: { title: title, description: (String(rep.description || '') + '\n\n' + (rep.hashtags || []).join(' ')).slice(0, 4900),
+               tags: tags, categoryId: '27', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
+    status: { privacyStatus: 'public', selfDeclaredMadeForKids: true, containsSyntheticMedia: true, embeddable: true }
+  };
+  var r = UrlFetchApp.fetch(mp4.browser_download_url, { followRedirects: true, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('تعذر تنزيل الفيديو ' + rel.tag_name + ' (' + r.getResponseCode() + ')');
+  var video = YouTube.Videos.insert(resource, 'snippet,status', r.getBlob().setName('short.mp4').setContentType('video/mp4'));
+  props.setProperty('yt:' + rel.tag_name, video.id);
+  var pub = JSON.parse(props.getProperty('pub:' + rel.tag_name) || '{}');
+  pub.youtube = riyadhTime_(new Date());
+  props.setProperty('pub:' + rel.tag_name, JSON.stringify(pub));
+  var back = YouTube.Videos.list('status', { id: video.id });
+  var status = back.items && back.items[0] ? back.items[0].status.privacyStatus : 'unknown';
+  return { tag: rel.tag_name, id: video.id, status: status };
+}
+
+function autoPublish() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return 'نشر آخر شغال الآن';
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
+    var todo = rels.filter(function (r) { return !props.getProperty('yt:' + r.tag_name); }).reverse();  // oldest first
+    if (!todo.length) { props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' })); return 'لا شيء جديد للنشر'; }
+    var titles = channelTitles_(), done = [];
+    for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
+      var rep = reportFor_(todo[i]);
+      if (!rep) continue;
+      var res = publishOne_(todo[i], rep, titles);
+      if (res) { done.push(res); titles[rep.title] = res.id; }
+    }
+    var msg = done.length ? done.map(function (d) { return d.tag + ' ← ' + d.id + (d.skipped ? ' (موجود من قبل)' : ' (' + d.status + ')'); }).join('، ') : 'لا شيء جاهز للنشر';
+    props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: msg, ok: true }));
+    return msg;
+  } catch (e) {
+    PropertiesService.getScriptProperties().setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: String(e).slice(0, 300), ok: false }));
+    throw e;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function setupAutoPublish() {
+  guard_();
+  if (currentEmail_() !== CHANNEL_OWNER) throw new Error('فعّل النشر من حساب القناة ' + CHANNEL_OWNER);
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'autoPublish') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('autoPublish').timeBased().everyMinutes(10).create();
+  return autoPublish();
+}
+
+function publishNow() {
+  guard_();
+  if (currentEmail_() !== CHANNEL_OWNER) throw new Error('النشر يشتغل من حساب القناة ' + CHANNEL_OWNER);
+  return autoPublish();
+}
+
+function publishState_() {
+  var props = PropertiesService.getScriptProperties();
+  var on = false;
+  try { on = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'autoPublish'; }); } catch (e) { on = !!props.getProperty('yt:last'); }
+  return { on: on, last: JSON.parse(props.getProperty('yt:last') || 'null') };
 }
