@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "times": ["12:00", "16:00", "19:30"],
+  "window_hours": 3,
+  "limits": {
+    "modelscope_day": 2000,
+    "modelscope_model_day": 500,
+    "gemini_tts_day": 10
+  }
+}

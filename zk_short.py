@@ -5,7 +5,13 @@ Sources (each with automatic failover to the next):
   story : ModelScope chat (Qwen4-35B-A3B -> Qwen3.8-27B -> GLM-4.7-Flash)
   images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist)
   voices: Gemini TTS (whole episode, 2 voices, 1 request) -> NAMAA Saudi TTS on CPU (per line)
-Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out)
+  mouths: LivePortrait lip retargeting (github.com/KwaiVGI/LivePortrait, MIT) on CPU
+  meta  : ModelScope chat (description + hashtags) -> fixed template
+Run all stages:   python zk_short.py
+Run one stage:    python zk_short.py --stage story|images|voices|mouths|video|meta   (folder = EP_DIR)
+Every stage records which source worked, every failover, request counts and timing in state.json/report.json.
+Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out),
+     EP_DIR (episode folder for --stage), TOPIC, SLOT, LP_DIR
 """
 import base64, datetime, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
@@ -34,11 +40,30 @@ def log(*a):
     print(datetime.datetime.now(RIYADH).strftime("%H:%M:%S"), *a, flush=True)
 
 
+EVENTS, USAGE = [], {}
+
+
+def now_iso():
+    return datetime.datetime.now(RIYADH).isoformat(timespec="seconds")
+
+
+def event(stage, source, ok, note=""):
+    """One line per attempt: which source was tried for which stage, did it work, why not."""
+    EVENTS.append({"t": now_iso(), "stage": stage, "source": source, "ok": bool(ok), "note": str(note)[:300]})
+
+
+def use(provider, n=1):
+    USAGE[provider] = USAGE.get(provider, 0) + n
+
+
 def ms_req(method, path, body=None, extra=None, timeout=90):
     h = {"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"}
     h.update(extra or {})
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(MS + path, data=data, headers=h, method=method)
+    use("modelscope")
+    if body and body.get("model"):
+        use("modelscope:" + body["model"])
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
@@ -72,16 +97,41 @@ REVIEW_PROMPT = """أنت مدقق علمي ولغوي لمحتوى أطفال. 
 أعد JSON فقط بنفس الشكل تماماً بدون أي شرح."""
 
 TOPICS = [
-    "ليش السماء لونها أزرق", "ليش لازم نشرب ماء كثير", "كيف النحلة تسوي العسل", "ليش القمر يتغير شكله",
-    "ليش نغسل أيدينا قبل الأكل", "كيف تطلع النبتة من البذرة", "ليش الجمل يصبر على العطش",
-    "وش يصير لما ننام", "ليش البحر مالح", "كيف يطير الطير", "ليش لازم نرتب ألعابنا", "من وين يجي المطر",
+    # السماء والفضاء
+    "ليش السماء لونها أزرق", "ليش القمر يتغير شكله", "ليش الشمس تطلع من الشرق", "وش هي النجوم", "ليش يصير الليل والنهار",
+    "ليش نشوف القمر أحياناً بالنهار", "وش هو قوس قزح", "ليش الغيوم بيضاء", "من وين يجي المطر", "وش هو البرق والرعد",
+    "ليش الهواء يتحرك ويصير ريح", "كيف تصير الفصول الأربعة", "ليش الشمس حارة", "وش هي الأرض وكيف شكلها", "ليش ما نطيح من الأرض",
+    # الماء والطبيعة
+    "ليش البحر مالح", "كيف يصير الثلج", "وين يروح ماء المطر", "ليش الماء يغلي", "ليش الثلج يذوب", "كيف تطفو السفينة على الماء",
+    "ليش الصحراء فيها رمل كثير", "كيف تتكون الجبال", "وش هو الصدى في الجبال", "ليش الأشياء تطفو أو تغرق",
+    # النباتات
+    "كيف تطلع النبتة من البذرة", "ليش أوراق الشجر خضراء", "كيف تشرب النبتة الماء", "ليش النخلة تحب الشمس", "من وين يجي التمر",
+    "ليش الورد له ريحة حلوة", "كيف يطلع التفاح من الشجرة", "ليش نزرع الأشجار", "ليش بعض الأشجار تطيح أوراقها",
+    # الحيوانات
+    "كيف النحلة تسوي العسل", "ليش الجمل يصبر على العطش", "كيف يطير الطير", "كيف تتنفس السمكة تحت الماء", "ليش القطة تخرخر",
+    "ليش الزرافة رقبتها طويلة", "كيف تبني النملة بيتها", "ليش الفيل عنده خرطوم", "كيف يتغير لون الحرباء", "ليش البطريق ما يطير",
+    "كيف تصير الفراشة من اليرقة", "ليش الصقر نظره قوي", "كيف ينام الحصان", "ليش الدجاجة تبيض", "كيف تمشي السلحفاة وبيتها معها",
+    "ليش الكلب يحرك ذيله", "كيف يعيش الحوت في البحر", "ليش البومة تصحى بالليل",
+    # جسم الإنسان والصحة
+    "وش يصير لما ننام", "ليش لازم نشرب ماء كثير", "ليش نغسل أيدينا قبل الأكل", "ليش نفرش أسناننا", "كيف يدق القلب",
+    "ليش نتنفس", "كيف نشوف بعيوننا", "كيف نسمع بآذاننا", "ليش نعطس", "ليش نتثاوب", "ليش ناكل خضار وفواكه",
+    "ليش نحتاج نلعب ونتحرك", "ليش يطولون الأطفال ويكبرون", "ليش نحس بالجوع", "ليش الحليب مفيد للعظام",
+    # السلوك والقيم
+    "ليش لازم نرتب ألعابنا", "ليش نقول شكراً ولو سمحت", "كيف نكون أصدقاء طيبين", "ليش نساعد أهلنا في البيت",
+    "ليش نصدق في كلامنا", "كيف نتعامل لما نزعل", "ليش نشارك ألعابنا", "ليش نحافظ على نظافة الشارع",
+    "ليش نوفر الماء", "ليش نطفي الأنوار لما نطلع", "كيف نعتذر لما نغلط", "ليش نسمع كلام المعلم", "ليش نصبر وننتظر دورنا",
+    "كيف نعبر الشارع بأمان", "ليش نلبس حزام الأمان في السيارة",
+    # أشياء حولنا
+    "كيف يشتغل المغناطيس", "ليش الظل يتغير طوله", "كيف يطير البالون", "كيف تطير الطيارة", "ليش الثلاجة باردة",
+    "كيف يصير الصوت", "ليش الكورة تنط", "كيف تشتغل المرآة", "من وين يجي الخبز", "كيف يصير الورق",
 ]
 
 
 def topic_for_today():
-    day = datetime.datetime.now(RIYADH).timetuple().tm_yday
-    slot = int(os.environ.get("SLOT", "0"))
-    return TOPICS[(day * 3 + slot) % len(TOPICS)]
+    """A different topic for every slot: walks the list day by day (3 slots a day) so topics do not repeat for a month."""
+    day = datetime.datetime.now(RIYADH).toordinal()
+    digits = re.sub(r"\D", "", os.environ.get("SLOT", "") or "") or "0"
+    return TOPICS[(day * 3 + int(digits)) % len(TOPICS)]
 
 
 NAME_FIX = {"كيتي": "كيكي", "كيكى": "كيكي", "كيكيّ": "كيكي", "زوزوو": "زوزو", "زوزي": "زوزو"}
@@ -134,10 +184,13 @@ def make_story(topic):
                         a["line"] = b["line"]
                     st["title"] = fixed.get("title") or st["title"]
                 log("story OK", model, "| reviewed |", st["title"])
+                event("story", model, True)
+                st["source"] = model
                 return st
             except Exception as e:  # noqa: BLE001 - failover on any source error
                 last = f"{model}: {e}"
                 log("story fail", last[:200])
+                event("story", model, False, e)
                 if "429" in str(e):
                     time.sleep(35)
     raise RuntimeError(f"all story sources failed: {last}")
@@ -189,6 +242,7 @@ def images_cloudflare(shots, seed, folder, setting):
         body += f"--{bnd}--\r\n".encode()
         req = urllib.request.Request(url, data=body, method="POST", headers={
             "Authorization": f"Bearer {tok}", "Content-Type": f"multipart/form-data; boundary={bnd}"})
+        use("cloudflare")
         with urllib.request.urlopen(req, timeout=120) as r:
             j = json.load(r)
         p = os.path.join(folder, f"shot{i:02d}.png")
@@ -204,10 +258,13 @@ def make_images(shots, folder, setting):
     last = None
     for name, fn in (("modelscope", images_modelscope), ("cloudflare", images_cloudflare)):
         try:
-            return fn(shots, seed, folder, setting), name
+            out = fn(shots, seed, folder, setting)
+            event("images", name, True)
+            return out, name
         except Exception as e:  # noqa: BLE001
             last = f"{name}: {e}"
             log("images fail", last[:200])
+            event("images", name, False, e)
     raise RuntimeError(f"all image sources failed: {last}")
 
 
@@ -286,6 +343,7 @@ def gemini_dialogue(shots, path):
                 {"speaker": v[0], "voice": v[1]} for v in GEM_VOICES.values()]}}}
     req = urllib.request.Request(GEM_URL, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    use("gemini_tts")
     try:
         j = json.load(urllib.request.urlopen(req, timeout=300))
     except urllib.error.HTTPError as e:
@@ -388,9 +446,11 @@ def make_voices(shots, folder, lead=0.45, gap=0.30):
         for i, seg in enumerate(segments):
             seg["t1"] = segments[i + 1]["t0"] if i + 1 < len(segments) else total
         log(f"voices OK via gemini ({dur:.1f}s)")
+        event("voices", "gemini", True)
         return segments, total, build_audio(segments, folder, total, single=True), "gemini"
     except Exception as e:  # noqa: BLE001 - failover to the next voice source
         log("voices fail via gemini:", str(e)[:200])
+        event("voices", "gemini", False, e)
     segments, t = [], 0.0
     for i, s in enumerate(shots):
         path = os.path.join(folder, f"line{i:02d}.wav")
@@ -403,6 +463,7 @@ def make_voices(shots, folder, lead=0.45, gap=0.30):
         log(f"voice {i} OK via namaa")
     total = t + 0.6
     segments[-1]["t1"] = total
+    event("voices", "namaa", True)
     return segments, total, build_audio(segments, folder, total), "namaa"
 
 
@@ -611,8 +672,12 @@ def make_mouths(shots, images, folder):
             out.append(lip_levels(p, s["speaker"], folder, i))
         except Exception as e:  # noqa: BLE001 - mouths are optional, the video still works without them
             log(f"mouth {i}: {str(e)[:160]}")
+            event("mouths", "liveportrait", False, f"shot {i}: {e}")
             out.append(None)
-    log(f"mouths ready: {sum(1 for m in out if m)}/{len(shots)}")
+    ok = sum(1 for m in out if m)
+    log(f"mouths ready: {ok}/{len(shots)}")
+    missing = [i + 1 for i, m in enumerate(out) if not m]
+    event("mouths", "liveportrait", ok > 0, f"{ok}/{len(shots)} shots" + (f", still shots: {missing}" if missing else ""))
     return out
 
 
@@ -758,32 +823,145 @@ def rerender(folder):
     log("RERENDER DONE", folder)
 
 
+META_PROMPT = """هذه حلقة أطفال قصيرة من قناة «زوزو وكيكي» بعنوان: {title}
+الموضوع: {topic}
+الكلام:
+{lines}
+اكتب للنشر في تيك توك ويوتيوب:
+1) description: نبذة من سطرين باللهجة السعودية البيضاء، مشوّقة للأهل والأطفال، بدون مبالغة، وتنتهي بدعوة للإجابة في التعليقات.
+2) hashtags: من 6 إلى 8 وسوم عربية مناسبة للموضوع وللأطفال، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
+أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."]}}"""
+BASE_TAGS = ["#زوزو_وكيكي", "#قصص_أطفال", "#تعليم_الأطفال", "#كرتون_أطفال"]
+
+
+def make_meta(story, topic):
+    lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
+    for model in CHAT_MODELS:
+        try:
+            j = ms_req("POST", "v1/chat/completions", {
+                "model": model, "max_tokens": 800, "temperature": 0.6, "enable_thinking": False,
+                "messages": [{"role": "user", "content": META_PROMPT.format(title=story["title"], topic=topic, lines=lines)}]},
+                timeout=120)
+            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            d = json.loads(m.group(0)) if m else {}
+            desc = fix_names(str(d.get("description", "")).strip())
+            tags = ["#" + re.sub(r"[#\s]+", "_", str(t)).strip("_") for t in (d.get("hashtags") or []) if str(t).strip()]
+            if len(desc) < 20 or len(tags) < 3:
+                raise ValueError("meta too short")
+            tags = list(dict.fromkeys(BASE_TAGS[:1] + tags))[:9]
+            event("meta", model, True)
+            return {"description": desc, "hashtags": tags, "source": model}
+        except Exception as e:  # noqa: BLE001
+            event("meta", model, False, e)
+            log("meta fail", model, str(e)[:160])
+    event("meta", "template", True)
+    return {"description": f"{story['title']} زوزو وكيكي يكتشفون مع بعض {topic}. وش رأيكم؟ اكتبوا جوابكم في التعليقات!",
+            "hashtags": BASE_TAGS, "source": "template"}
+
+
+STAGES = ["story", "images", "voices", "mouths", "video", "meta"]
+
+
+def _load_state(folder):
+    p = os.path.join(folder, "state.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _save_state(folder, st):
+    st.setdefault("events", []).extend(EVENTS)
+    usage = st.setdefault("usage", {})
+    for k, v in USAGE.items():
+        usage[k] = usage.get(k, 0) + v
+    EVENTS.clear()
+    USAGE.clear()
+    json.dump(st, open(os.path.join(folder, "state.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def run_stage(stage, folder):
+    os.makedirs(folder, exist_ok=True)
+    st = _load_state(folder)
+    t0 = time.time()
+    log("stage", stage)
+    try:
+        if stage == "story":
+            topic = os.environ.get("TOPIC") or topic_for_today()
+            log("topic:", topic)
+            story = make_story(topic)
+            json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            st.update({"topic": topic, "slot": os.environ.get("SLOT", "manual"), "title": story["title"],
+                       "created": now_iso(), "sources": {"story": story.get("source", "")}})
+        else:
+            story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
+            shots = story["shots"]
+            if stage == "images":
+                st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"])
+            elif stage == "voices":
+                segs, total, audio, src = make_voices(shots, folder)
+                st.update({"segments": segs, "total": total, "audio": audio})
+                st["sources"]["voices"] = src
+            elif stage == "mouths":
+                st["mouths"] = make_mouths(shots, st["images"], folder)
+                st["sources"]["mouths"] = f"liveportrait {sum(1 for m in st['mouths'] if m)}/{len(shots)}"
+            elif stage == "video":
+                json.dump({"segments": st["segments"], "total": st["total"], "images": st["images"],
+                           "title": story["title"], "mouths": st["mouths"]},
+                          open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
+                ass = os.path.join(folder, "captions.ass")
+                build_ass(st["segments"], story["title"], ass)
+                render(st["images"], st["segments"], st["total"], ass, st["audio"], os.path.join(folder, "short.mp4"),
+                       st["mouths"])
+                cv2.imwrite(os.path.join(folder, "cover.jpg"), cv2.resize(cv2.imread(st["images"][0]), (360, 640),
+                            interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
+                event("video", "ffmpeg", True, f"{st['total']:.1f}s")
+            elif stage == "meta":
+                meta = make_meta(story, st.get("topic", ""))
+                st["meta"] = meta
+                st["sources"]["meta"] = meta["source"]
+                write_report(folder, story, st)
+            else:
+                raise SystemExit(f"unknown stage {stage}")
+    except Exception as e:
+        event(stage, "engine", False, e)
+        st.setdefault("timing", {})[stage] = round(time.time() - t0, 1)
+        st["failed_stage"] = stage
+        _save_state(folder, st)
+        raise
+    st.setdefault("timing", {})[stage] = round(time.time() - t0, 1)
+    _save_state(folder, st)
+    log("stage done", stage, f"{time.time() - t0:.0f}s")
+
+
+def write_report(folder, story, st):
+    meta = st["meta"]
+    report = {
+        "title": story["title"], "topic": st.get("topic"), "slot": st.get("slot"), "created": st.get("created"),
+        "seconds": round(st["total"], 1), "shots": len(story["shots"]),
+        "talking_mouths": sum(1 for m in st["mouths"] if m), "sources": st["sources"],
+        "description": meta["description"], "hashtags": meta["hashtags"],
+        "lines": [{"speaker": s["speaker"], "line": s["line"]} for s in story["shots"]],
+        "timing": st.get("timing", {}), "usage": st.get("usage", {}), "events": st.get("events", []) + EVENTS,
+    }
+    for k, v in USAGE.items():
+        report["usage"][k] = report["usage"].get(k, 0) + v
+    json.dump(report, open(os.path.join(folder, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
+        f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n")
+    with open(os.path.join(folder, "title.txt"), "w", encoding="utf-8") as f:
+        f.write(story["title"])
+    log("DONE", json.dumps({k: report[k] for k in ("title", "seconds", "talking_mouths", "sources")}, ensure_ascii=False))
+
+
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--rerender":
         return rerender(os.path.abspath(sys.argv[2]))
     if not TOK:
         sys.exit("MS_TOKEN missing")
-    stamp = datetime.datetime.now(RIYADH).strftime("%Y-%m-%d_%H%M")
-    folder = os.path.join(OUT, stamp)
-    os.makedirs(folder, exist_ok=True)
-    topic = os.environ.get("TOPIC") or topic_for_today()
-    log("topic:", topic)
-    story = make_story(topic)
-    json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    shots = story["shots"]
-    images, img_src = make_images(shots, folder, story["setting"])
-    segments, total, audio, vsrc = make_voices(shots, folder)
-    mouths = make_mouths(shots, images, folder)
-    json.dump({"segments": segments, "total": total, "images": images, "title": story["title"], "mouths": mouths},
-              open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    ass = os.path.join(folder, "captions.ass")
-    build_ass(segments, story["title"], ass)
-    out_mp4 = os.path.join(folder, "short.mp4")
-    render(images, segments, total, ass, audio, out_mp4, mouths)
-    report = {"title": story["title"], "topic": topic, "seconds": round(total, 1), "images": img_src, "voices": vsrc, "talking_mouths": sum(1 for m in mouths if m),
-              "file": out_mp4, "shots": len(shots)}
-    json.dump(report, open(os.path.join(folder, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    log("DONE", json.dumps(report, ensure_ascii=False))
+    if len(sys.argv) == 3 and sys.argv[1] == "--stage":
+        return run_stage(sys.argv[2], os.path.abspath(os.environ.get("EP_DIR") or os.path.join(OUT, "ep")))
+    folder = os.environ.get("EP_DIR") or os.path.join(OUT, datetime.datetime.now(RIYADH).strftime("%Y-%m-%d_%H%M"))
+    for stage in STAGES:
+        run_stage(stage, os.path.abspath(folder))
 
 
 if __name__ == "__main__":
