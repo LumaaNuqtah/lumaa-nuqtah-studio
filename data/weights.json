@@ -1,0 +1,20 @@
+{
+ "updated": "2026-12-17 22:48",
+ "scored": 0,
+ "means": {
+  "prank": null,
+  "daily": null,
+  "fact": null,
+  "riddle": null,
+  "season": null
+ },
+ "counts": {},
+ "weights": {
+  "prank": 45,
+  "daily": 20,
+  "fact": 15,
+  "riddle": 10,
+  "season": 10
+ },
+ "rule": "kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
+}
