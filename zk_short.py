@@ -30,11 +30,14 @@ CHAT_MODELS = ["Qwen/Qwen4-35B-A3B", "Qwen/Qwen3.8-27B", "zai-org/GLM-4.7-Flash"
 IMG_MODEL = "Tongyi-MAI/Z-Image-Turbo"
 STYLE = ("Vertical 9:16 Pixar-style 3D cartoon, soft cinematic lighting, vibrant warm colors, "
          "high detail, clean composition, no text, no letters, no watermark.")
+# Faces and hair never change (that is how viewers recognise them); clothes change with the episode's event.
 CHARS = {
-    "kiki": "Kiki: a cheerful little girl about 7 years old, big curly dark-brown hair, big brown eyes, "
-            "bright yellow zip jacket over a white t-shirt, light denim shorts, white socks, mustard sneakers",
-    "zuzu": "Zuzu: a curious little boy about 7 years old, short spiky black hair, big round black glasses, "
-            "plain green t-shirt, brown shorts, white sneakers with blue details",
+    "kiki": "Kiki: a cheerful little girl about 7 years old, big curly dark-brown hair, big brown eyes",
+    "zuzu": "Zuzu: a curious little boy about 7 years old, short spiky black hair, big round black glasses",
+}
+DEFAULT_OUTFITS = {
+    "kiki": "bright yellow zip jacket over a white t-shirt, light denim shorts, white socks, mustard sneakers",
+    "zuzu": "plain green t-shirt, brown shorts, white sneakers with blue details",
 }
 RIYADH = ZoneInfo("Asia/Riyadh")
 
@@ -93,9 +96,18 @@ STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جدا�
 - أي معلومة تُذكر لازم تكون صحيحة 100% ومعروفة.
 - بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس»، وبدون أسماء ماركات أو ألعاب تجارية.
 - حدد مكان واحد مناسب للحلقة كلها (setting) بالإنجليزية بتفاصيل خلفية غنية.
-- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم المضحكة والأغراض المستخدمة في المقلب أو الموقف، بدون أي نص مكتوب في الصورة.
+- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم المضحكة والأغراض المستخدمة في المقلب أو الموقف، بدون أي نص مكتوب في الصورة، وبدون وصف ملابسهم (الملابس تنكتب مرة وحدة في outfits).
+- اختر لبس كل شخصية بالإنجليزية (outfits) يناسب الحدث والمكان والوقت، ويبقى نفس اللبس في كل اللقطات:
+  العيد: لبس العيد الجديد (زوزو ثوب أبيض وشماغ أحمر صغير أو طاقية، كيكي فستان عيد محتشم بألوان مبهجة).
+  اليوم الوطني ويوم التأسيس ويوم العلم: ألوان أخضر وأبيض، أو لبس تراثي سعودي (زوزو ثوب وشماغ وبشت صغير، كيكي ثوب تراثي مطرز)، بدون علم أو شعار مطبوع على اللبس.
+  رمضان: لبس بيت مريح ومحتشم، أو ثوب وجلابية وقت الفطور والسحور.
+  المدرسة: زي مدرسي سعودي (زوزو ثوب أبيض وشنطة، كيكي مريول مدرسي).
+  الشتاء والكشتة: جاكيت وهودي وفروة صغيرة وشال. الصيف والبحر: لبس صيفي خفيف ومحتشم وكاب.
+  المناسبات والعزايم: ثوب نظيف لزوزو وفستان مرتب لكيكي. البيت العادي: لبس البيت المريح.
+  إذا ما فيه حدث معيّن استخدم لبسهم المعتاد: كيكي جاكيت أصفر وتيشيرت أبيض وشورت جينز، وزوزو تيشيرت أخضر وشورت بني.
+  اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
-{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
+{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
 
 REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعودي. راجع هذه الحلقة:
 {story}
@@ -404,7 +416,24 @@ def parse_story(text):
     words = sum(len(s["line"].split()) for s in shots)
     if not (70 <= words <= 118):
         raise ValueError(f"word count {words} out of range")
+    st["outfits"] = clean_outfits(st.get("outfits"))
     return st
+
+
+OUTFIT_BAN = re.compile(r"\b(flag|flags|emblem|logo|logos|brand|text|letters|writing|slogan|word|words|number|bikini|swimsuit|"
+                        r"crop top|sleeveless|mini ?skirt|short skirt)\b", re.I)
+
+
+def clean_outfits(o):
+    """Episode clothes from the story model; anything missing, odd, non-English, immodest or carrying a flag/logo/text
+    falls back to the character's usual clothes so the picture always stays safe and recognisable."""
+    o = o if isinstance(o, dict) else {}
+    out = {}
+    for k in ("kiki", "zuzu"):
+        v = re.sub(r"\s+", " ", str(o.get(k) or "")).strip().strip(".")
+        ok = 8 <= len(v) <= 220 and not re.search(r"[\u0600-\u06FF]", v) and not OUTFIT_BAN.search(v) and not unsafe(v)
+        out[k] = v if ok else DEFAULT_OUTFITS[k]
+    return out
 
 
 def make_story(plan):
@@ -450,17 +479,18 @@ def make_story(plan):
 
 
 # ---------------------------------------------------------------- images
-def scene_prompt(shot, setting):
-    who = [CHARS[k] for k in ("kiki", "zuzu")]
+def scene_prompt(shot, setting, outfits=None):
+    wear = outfits or DEFAULT_OUTFITS
+    who = [f"{CHARS[k]}, wearing {wear[k]}" for k in ("kiki", "zuzu")]
     return (f"{STYLE} Two characters together in the same scene, full detailed background (not plain, not white). "
-            f"{who[0]}. {who[1]}. Setting: {setting}. Action: {shot['scene']}")
+            f"{who[0]}. {who[1]}. Both keep exactly these clothes. Setting: {setting}. Action: {shot['scene']}")
 
 
-def images_modelscope(shots, seed, folder, setting):
+def images_modelscope(shots, seed, folder, setting, outfits=None):
     tasks = {}
     for i, s in enumerate(shots):
         j = ms_req("POST", "v1/images/generations",
-                   {"model": IMG_MODEL, "prompt": scene_prompt(s, setting), "size": "768x1344", "seed": seed},
+                   {"model": IMG_MODEL, "prompt": scene_prompt(s, setting, outfits), "size": "768x1344", "seed": seed},
                    {"X-ModelScope-Async-Mode": "true"})
         tasks[i] = j["task_id"]
     done, t0 = {}, time.time()
@@ -482,7 +512,7 @@ def images_modelscope(shots, seed, folder, setting):
     return [done[i] for i in range(len(shots))]
 
 
-def images_cloudflare(shots, seed, folder, setting):
+def images_cloudflare(shots, seed, folder, setting, outfits=None):
     acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
     if not (acc and tok):
         raise RuntimeError("cloudflare not configured")
@@ -490,7 +520,7 @@ def images_cloudflare(shots, seed, folder, setting):
     for i, s in enumerate(shots):
         url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-2-klein-9b"
         bnd = "zkboundary7"
-        fields = {"prompt": scene_prompt(s, setting), "width": "768", "height": "1344", "seed": str(seed)}
+        fields = {"prompt": scene_prompt(s, setting, outfits), "width": "768", "height": "1344", "seed": str(seed)}
         body = b"".join(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields.items())
         body += f"--{bnd}--\r\n".encode()
         req = urllib.request.Request(url, data=body, method="POST", headers={
@@ -506,12 +536,12 @@ def images_cloudflare(shots, seed, folder, setting):
     return out
 
 
-def make_images(shots, folder, setting):
+def make_images(shots, folder, setting, outfits=None):
     seed = int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
     last = None
     for name, fn in (("modelscope", images_modelscope), ("cloudflare", images_cloudflare)):
         try:
-            out = fn(shots, seed, folder, setting)
+            out = fn(shots, seed, folder, setting, outfits)
             event("images", name, True)
             return out, name
         except Exception as e:  # noqa: BLE001
@@ -1231,7 +1261,7 @@ def run_stage(stage, folder):
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
             shots = story["shots"]
             if stage == "images":
-                st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"])
+                st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
                 cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
                 segs, total, audio, src = make_voices(shots + [cta], folder)
@@ -1278,6 +1308,7 @@ def write_report(folder, story, st):
     report = {
         "title": story["title"], "topic": st.get("topic"), "kind": st.get("kind"), "audience": st.get("audience"),
         "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
+        "outfits": story.get("outfits", DEFAULT_OUTFITS),
         "history_count": st.get("history_count"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
