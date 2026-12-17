@@ -332,6 +332,8 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 اقترح فكرة حلقة جديدة مدتها 40 ثانية.
 النوع: {kind_name} — {kind_rules}
 الوقت والمناسبة: {calendar}
+هذي شورتس سعودية وعربية كوميدية نجحت هالأسبوع أكثر من العادة (عدد المرات = مشاهداتها مقارنة بمتوسط قناتها). استلهم منها نوع الضحك والموقف اللي يحبه الناس الحين، بدون نسخ الفكرة وبدون أي اسم شخص أو قناة:
+{trends}
 هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
 {history}
 {rejected}
@@ -341,6 +343,17 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة والقفلة بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
 
 
+def load_trends(limit=12):
+    """Outlier Shorts found once a day by the dashboard (data/trends.json in this repo, refreshed in place)."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "trends.json")
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError):
+        return "- (لا يوجد)", 0
+    rows = [x for x in d.get("items", []) if x.get("title") and not unsafe(x["title"])][:limit]
+    return ("\n".join(f"- {x['title']} ({x.get('score', '?')}x)" for x in rows) or "- (لا يوجد)"), len(rows)
+
+
 def make_idea(cal, kind, hist):
     """One new idea that is not a repeat of any past episode (checked against the whole history, not just the prompt)."""
     if kind == "custom":
@@ -348,6 +361,7 @@ def make_idea(cal, kind, hist):
     kname, _, krules = kind_info(kind)
     recent = "\n".join(f"- {h['title']}" + (f" | {h['idea']}" if h["idea"] else "") for h in hist[:150]) or "- (لا يوجد)"
     past = [h["idea"] for h in hist if h["idea"]] + [h["title"] for h in hist if h["title"]]
+    trends, n_trends = load_trends()
     rejected, best = [], None
     for attempt in range(5):
         model = CHAT_MODELS[min(attempt // 2, len(CHAT_MODELS) - 1)]
@@ -355,7 +369,7 @@ def make_idea(cal, kind, hist):
             j = ms_req("POST", "v1/chat/completions", {
                 "model": model, "max_tokens": 600, "temperature": 1.0, "enable_thinking": False,
                 "messages": [{"role": "user", "content": IDEA_PROMPT.format(
-                    kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent,
+                    kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent, trends=trends,
                     rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
                     if rejected else "")}]}, timeout=120)
             txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
@@ -373,7 +387,7 @@ def make_idea(cal, kind, hist):
             aud = d.get("audience") if d.get("audience") in AUDIENCE else "all"
             sim = max([similarity(idea, p) for p in past] or [0.0])
             event("idea", model, True, f"similar {sim:.2f}")
-            cand = {"idea": fix_names(idea), "audience": aud, "similar": round(sim, 2), "source": model}
+            cand = {"idea": fix_names(idea), "audience": aud, "similar": round(sim, 2), "source": model, "trends": n_trends}
             if best is None or sim < best["similar"]:
                 best = cand
             if sim < 0.6:
@@ -1324,7 +1338,7 @@ def run_stage(stage, folder):
             log("plan:", json.dumps(plan, ensure_ascii=False))
             story = make_story(plan)
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"],
+            st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
                        "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
                        "slot": slot, "title": story["title"], "created": now_iso(),
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
@@ -1380,7 +1394,7 @@ def write_report(folder, story, st):
         "title": story["title"], "topic": st.get("topic"), "kind": st.get("kind"), "audience": st.get("audience"),
         "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
-        "history_count": st.get("history_count"), "slot": st.get("slot"), "created": st.get("created"),
+        "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
