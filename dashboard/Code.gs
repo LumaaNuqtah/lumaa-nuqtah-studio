@@ -479,7 +479,8 @@ function autoPublish() {
     var cleaned = cleanupVideos_(rels);
     if (!todo.length) {
       cleaned += dailyJobs_();
-      try { var eng = engageComments(); if (eng) cleaned += ' — تعليقات: ' + eng; } catch (e) { cleaned += ' — التعليقات تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
+      try { var eng = engageComments(); if (eng) cleaned += ' — تعليقات: ' + eng; } catch (e) { cleaned += ' — التعليقات تعذرت: ' + String(e).slice(0, 120); }
+      try { var pls = organizePlaylists(); if (pls) cleaned += ' — ' + pls; } catch (e) { cleaned += ' — قوائم التشغيل تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -589,6 +590,62 @@ function dailyJobs_() {
     try { return ' — تعلّم: ' + learnFromNumbers(); } catch (e) { props.setProperty('learn:day', today); return ' — التعلّم تعذر: ' + String(e).slice(0, 120); }
   }
   return '';
+}
+
+// ------------------------------------------------------------------ channel page: playlists per kind + branding
+var PLAYLISTS = {
+  prank: ['مقالب زوزو وكيكي', 'كل مقالب زوزو وكيكي المضحكة في مكان واحد 😂'],
+  daily: ['مواقف يومية مضحكة', 'مواقف من يومياتنا في البيت والمدرسة والطلعات، بأسلوب زوزو وكيكي'],
+  fact: ['معلومات غريبة بطريقة مضحكة', 'معلومات صحيحة وغريبة تنقال بضحكة'],
+  riddle: ['ألغاز وتحديات', 'ألغاز وتحديات من زوزو وكيكي، جاوبوا في التعليقات'],
+  season: ['مواسم ويوميات', 'الشتاء والصيف والمدارس والإجازات مع زوزو وكيكي'],
+  occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
+  custom: ['حلقات مختارة', 'حلقات مختارة من زوزو وكيكي']
+};
+
+function playlistFor_(kind) {
+  kind = PLAYLISTS[kind] ? kind : 'fact';
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('pl:' + kind);
+  if (id) return id;
+  var pl = YouTube.Playlists.insert({ snippet: { title: PLAYLISTS[kind][0], description: PLAYLISTS[kind][1], defaultLanguage: 'ar' },
+                                      status: { privacyStatus: 'public' } }, 'snippet,status');
+  props.setProperty('pl:' + kind, pl.id);
+  return pl.id;
+}
+
+// Every published episode goes into the playlist of its kind once (marker <!--pl:...--> in its release).
+function organizePlaylists() {
+  var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
+  var added = 0;
+  rels.forEach(function (r) {
+    var mk = ytMark_(r);
+    if (!mk || /<!--pl:/.test(r.body || '')) return;
+    var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = 'fact';
+    try { kind = zk ? (JSON.parse(zk[1]).kind || 'fact') : 'fact'; } catch (e) { kind = 'fact'; }
+    var pid = playlistFor_(kind);
+    YouTube.PlaylistItems.insert({ snippet: { playlistId: pid, resourceId: { kind: 'youtube#video', videoId: mk.id } } }, 'snippet');
+    gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--pl:' + pid + '-->\n' });
+    added++;
+  });
+  return added ? 'أضاف ' + added + ' حلقة لقوائم التشغيل' : '';
+}
+
+// One-time channel page setup: Arabic description and keywords, Saudi Arabia, Arabic language (existing branding kept).
+function setupChannel() {
+  var ch = YouTube.Channels.list('brandingSettings', { id: CHANNEL_ID }).items[0];
+  var b = ch.brandingSettings || {};
+  b.channel = b.channel || {};
+  b.channel.description = 'زوزو وكيكي 😂 ثنائي سعودي مقالبهم ما تخلص!\n' +
+    'كل يوم حلقات أنيميشن قصيرة ومضحكة: مقالب، مواقف يومية، ألغاز وتحديات، ومعلومات غريبة بأسلوب يضحك، ومعها مناسباتنا السعودية.\n' +
+    'اشترك وفعّل الجرس عشان يوصلك كل جديد 🔔';
+  b.channel.keywords = '"زوزو وكيكي" "كرتون سعودي" "انيميشن سعودي" مقالب "مقالب مضحكة" ضحك "مواقف مضحكة" ألغاز تحديات كوميديا';
+  b.channel.defaultLanguage = 'ar';
+  b.channel.country = 'SA';
+  YouTube.Channels.update({ id: CHANNEL_ID, brandingSettings: b }, 'brandingSettings');
+  var back = YouTube.Channels.list('brandingSettings', { id: CHANNEL_ID }).items[0].brandingSettings.channel;
+  var msg = 'الدولة ' + back.country + '، اللغة ' + back.defaultLanguage + '، الكلمات: ' + back.keywords;
+  Logger.log(msg);
+  return msg;
 }
 
 // ------------------------------------------------------------------ comments: first comment, replies, spam
