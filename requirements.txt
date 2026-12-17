@@ -5,4 +5,16 @@ safetensors==0.5.3
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.6.0
 torchaudio==2.6.0
+torchvision==0.21.0
 chatterbox-tts==0.1.7
+onnx==1.16.1
+onnxruntime==1.19.2
+pykalman==0.9.7
+tyro==0.8.5
+rich==13.7.1
+pyyaml==6.0.1
+scipy==1.13.1
+imageio==2.34.2
+imageio-ffmpeg==0.5.1
+pillow>=10.2.0
+scikit-image==0.24.0

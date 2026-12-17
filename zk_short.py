@@ -493,6 +493,165 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(head + "\n".join(ev) + "\n")
 
 
+# ---------------------------------------------------------------- talking mouths (LivePortrait lip retargeting)
+HERE = os.path.dirname(os.path.abspath(__file__))
+FACE_MODEL = os.path.join(HERE, "assets", "models", "face_yunet.onnx")
+LP_DIR = os.environ.get("LP_DIR", os.path.join(HERE, "LivePortrait"))
+LIP_RATIOS = (0.0, 0.15, 0.3, 0.45, 0.6)  # mouth-open levels rendered per shot (0 = closed)
+_LP = None
+
+
+def _speaker_face(img, speaker):
+    fs = [f for f in _faces(img) if _owner(img, f) == speaker]
+    return fs[0] if fs else None
+
+
+def _faces(img):
+    h, w = img.shape[:2]
+    det = cv2.FaceDetectorYN.create(FACE_MODEL, "", (w, h), 0.4, 0.3, 50)
+    _, f = det.detect(img)
+    if f is None:
+        return []
+    f = sorted(f, key=lambda x: -x[2] * x[3])[:2]
+    return [{"box": tuple(int(v) for v in x[:4]), "ml": (float(x[10]), float(x[11])), "mr": (float(x[12]), float(x[13]))}
+            for x in f]
+
+
+def _owner(img, fc):
+    x, y, w, h = fc["box"]
+    reg = img[min(y + h, img.shape[0] - 1):min(y + int(2.2 * h), img.shape[0]), max(x - w // 4, 0):x + w + w // 4]
+    if reg.size == 0:
+        return ""
+    hsv = cv2.cvtColor(reg, cv2.COLOR_BGR2HSV)
+    yellow = ((hsv[..., 0] > 18) & (hsv[..., 0] < 35) & (hsv[..., 1] > 120)).mean()
+    green = ((hsv[..., 0] > 40) & (hsv[..., 0] < 85) & (hsv[..., 1] > 90)).mean()
+    return "kiki" if yellow > green else "zuzu"
+
+
+def _liveportrait():
+    """Load LivePortrait (github.com/KwaiVGI/LivePortrait, MIT) once; CPU unless a GPU is present."""
+    global _LP
+    if _LP is None:
+        import torch
+        sys.path.insert(0, LP_DIR)
+        cwd = os.getcwd()
+        os.chdir(LP_DIR)
+        try:
+            from src.config.inference_config import InferenceConfig
+            from src.config.crop_config import CropConfig
+            from src.live_portrait_wrapper import LivePortraitWrapper
+            from src.utils.cropper import Cropper
+            cfg = InferenceConfig()
+            cfg.flag_force_cpu = not torch.cuda.is_available()
+            cfg.flag_use_half_precision = not cfg.flag_force_cpu
+            wrapper = LivePortraitWrapper(inference_cfg=cfg)
+            cropper = Cropper(crop_cfg=CropConfig(), flag_force_cpu=cfg.flag_force_cpu)
+        finally:
+            os.chdir(cwd)
+        _LP = (wrapper, cropper, torch)
+    return _LP
+
+
+def lip_levels(img_path, speaker, folder, i):
+    """Render the speaker's own mouth at every LIP_RATIOS level (same face, same pose) and paste back only the
+    mouth area. Returns the list of full-size level images, or None."""
+    bgr = cv2.imread(img_path)
+    face = _speaker_face(bgr, speaker)
+    if face is None:
+        log(f"mouth {i}: speaker face not found")
+        return None
+    x, y, w, h = face["box"]
+    side = min(int(2.0 * max(w, h)), bgr.shape[0], bgr.shape[1])
+    cx, cy = x + w // 2, y + int(h * 0.45)
+    x0 = min(max(cx - side // 2, 0), bgr.shape[1] - side)
+    y0 = min(max(cy - side // 2, 0), bgr.shape[0] - side)
+    crop = cv2.cvtColor(cv2.resize(bgr[y0:y0 + side, x0:x0 + side], (256, 256), interpolation=cv2.INTER_AREA),
+                        cv2.COLOR_BGR2RGB)
+    lp, cropper, torch = _liveportrait()
+    with torch.no_grad():
+        lmk = cropper.calc_lmk_from_cropped_image(crop)
+        if lmk is None:
+            log(f"mouth {i}: no landmarks")
+            return None
+        src = lp.prepare_source(crop)
+        info = lp.get_kp_info(src)
+        feat = lp.extract_feature_3d(src)
+        xs = lp.transform_keypoint(info)
+        outs = []
+        for r in LIP_RATIOS:
+            xd = xs + lp.retarget_lip(xs, lp.calc_combined_lip_ratio([[r]], lmk)).reshape(xs.shape)
+            xd = lp.stitching(xs, xd)
+            o = lp.parse_output(lp.warp_decode(feat, xs, xd)["out"])[0]
+            outs.append(cv2.resize(cv2.cvtColor(o, cv2.COLOR_RGB2BGR), (side, side), interpolation=cv2.INTER_AREA))
+    # mouth area = where the levels differ from each other; everything else stays the original pixels
+    g = [cv2.cvtColor(o, cv2.COLOR_BGR2GRAY).astype(np.int16) for o in outs]
+    diff = np.max([np.abs(gk - g[0]) for gk in g[1:]], axis=0).astype(np.uint8)
+    diff = cv2.GaussianBlur(diff, (0, 0), 0.01 * side)
+    area = (diff > 10).astype(np.uint8)
+    if area.sum() < (0.03 * side) ** 2:
+        log(f"mouth {i}: lips did not move")
+        return None
+    area = cv2.dilate(area, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(0.08 * side) | 1,) * 2))
+    m = cv2.GaussianBlur(area.astype(np.float32), (0, 0), 0.035 * side)[..., None]
+    base = bgr[y0:y0 + side, x0:x0 + side].astype(np.float32)
+    paths = []
+    for k, o in enumerate(outs):
+        full = bgr.copy()
+        full[y0:y0 + side, x0:x0 + side] = (o.astype(np.float32) * m + base * (1 - m)).astype(np.uint8)
+        p = os.path.join(folder, f"lip{i:02d}_{k}.png")
+        cv2.imwrite(p, full)
+        paths.append(p)
+    return paths
+
+
+def make_mouths(shots, images, folder):
+    out = []
+    for i, (s, p) in enumerate(zip(shots, images)):
+        try:
+            out.append(lip_levels(p, s["speaker"], folder, i))
+        except Exception as e:  # noqa: BLE001 - mouths are optional, the video still works without them
+            log(f"mouth {i}: {str(e)[:160]}")
+            out.append(None)
+    log(f"mouths ready: {sum(1 for m in out if m)}/{len(shots)}")
+    return out
+
+
+def mouth_flags(audio_path, segments, total):
+    """Per video frame mouth openness 0..1 that follows the speaker's voice syllable by syllable:
+    loudness relative to the local peak (so it closes between syllables) times loudness relative to the line."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", audio_path, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32)
+    hop = 160  # 10 ms
+    env = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, mode="same")[::hop])
+    env = np.convolve(env, np.ones(6) / 6, mode="same")  # ~60 ms smoothing
+    n = int(round(total * FPS))
+    open_ = np.zeros(n, np.float32)
+    for seg in segments:
+        if not seg["words"]:
+            continue
+        a = int((seg["off"] + seg["words"][0][0]) * 100)
+        b = min(int((seg["off"] + seg["words"][-1][1]) * 100), len(env) - 1)
+        if b - a < 10:
+            continue
+        e = env[a:b]
+        loud = np.percentile(e, 90) + 1e-6
+        local = np.array([e[max(k - 15, 0):k + 16].max() for k in range(len(e))]) + 1e-6  # 300 ms window
+        o = (np.clip((e / local - 0.35) / 0.65, 0, 1) * np.clip(e / loud * 1.4, 0, 1)) ** 0.8
+        for f in range(int(a / 100 * FPS), min(int(b / 100 * FPS) + 1, n)):
+            k = int(round(f / FPS * 100)) - a
+            if 0 <= k < len(o):
+                open_[f] = max(open_[f], o[k])
+    sm = np.convolve(open_, np.array([1, 2, 3, 2, 1], np.float32) / 9, mode="same")  # lips glide, no flicker
+    steps = len(LIP_RATIOS) - 1
+    lv = np.round(sm * steps).astype(int)
+    held, k = lv.copy(), 0
+    while k < n:  # every mouth shape stays at least 3 frames (100 ms), like hand-timed animation
+        held[k:k + 3] = lv[k]
+        k += 3
+    return held.astype(np.float32) / steps
+
+
 # ---------------------------------------------------------------- render
 def cover(img):
     h, w = img.shape[:2]
@@ -501,8 +660,9 @@ def cover(img):
     return img
 
 
-def kenburns_frames(img, n, mode):
+def kenburns_frames(img, n, mode, levels=None, flags=None):
     big = cover(img)
+    bigs = [cover(cv2.imread(p)) for p in levels] if levels else None
     bh, bw = big.shape[:2]
     for f in range(n):
         p = f / max(n - 1, 1)
@@ -512,10 +672,14 @@ def kenburns_frames(img, n, mode):
         dy = (bh - H) / 2 * 0.35 * (0.5 - p)
         cx, cy = bw / 2 + dx, bh / 2 + dy
         m = np.array([[z, 0, W / 2 - z * cx], [0, z, H / 2 - z * cy]], dtype=np.float32)
-        yield cv2.warpAffine(big, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        src = big
+        if bigs is not None:
+            o = float(flags[f]) if (flags is not None and f < len(flags)) else 0.0
+            src = bigs[int(round(o * (len(bigs) - 1)))]
+        yield cv2.warpAffine(src, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def render(images, segments, total, ass_path, audio_path, out_path):
+def render(images, segments, total, ass_path, audio_path, out_path, mouths=None):
     raw = out_path + ".video.mp4"
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
@@ -524,13 +688,16 @@ def render(images, segments, total, ass_path, audio_path, out_path):
     xf = int(0.35 * FPS)
     total_frames = int(round(total * FPS))
     written, prev_tail, last = 0, [], None
+    flags = mouth_flags(audio_path, segments, total) if mouths and any(mouths) else None
     for i, (img_path, seg) in enumerate(zip(images, segments)):
         img = cv2.imread(img_path)
+        alt = mouths[i] if mouths and mouths[i] else None
         end_t = segments[i + 1]["t0"] if i + 1 < len(segments) else total
         n = max(int(round(end_t * FPS)) - written, 1)
         has_next = i + 1 < len(segments)
         tail = []
-        for k, fr in enumerate(kenburns_frames(img, n + (xf if has_next else 0), i)):
+        fl = flags[written:written + n] if (flags is not None and alt is not None) else None
+        for k, fr in enumerate(kenburns_frames(img, n + (xf if has_next else 0), i, alt, fl)):
             if k >= n:
                 tail.append(fr)
                 continue
@@ -579,10 +746,15 @@ def build_audio(segments, folder, total, single=False):
 def rerender(folder):
     """Rebuild captions + video for an existing episode folder without new API calls."""
     d = json.load(open(os.path.join(folder, "segments.json"), encoding="utf-8"))
+    mouths = d.get("mouths")
+    if not mouths or not any(isinstance(m, list) for m in mouths):  # older folder: build the lip levels now
+        shots = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))["shots"]
+        mouths = d["mouths"] = make_mouths(shots, d["images"], folder)
+        json.dump(d, open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
     ass = os.path.join(folder, "captions.ass")
     build_ass(d["segments"], d["title"], ass)
     render(d["images"], d["segments"], d["total"], ass, os.path.join(folder, "voice.m4a"),
-           os.path.join(folder, "short.mp4"))
+           os.path.join(folder, "short.mp4"), mouths)
     log("RERENDER DONE", folder)
 
 
@@ -601,13 +773,14 @@ def main():
     shots = story["shots"]
     images, img_src = make_images(shots, folder, story["setting"])
     segments, total, audio, vsrc = make_voices(shots, folder)
-    json.dump({"segments": segments, "total": total, "images": images, "title": story["title"]},
+    mouths = make_mouths(shots, images, folder)
+    json.dump({"segments": segments, "total": total, "images": images, "title": story["title"], "mouths": mouths},
               open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
     ass = os.path.join(folder, "captions.ass")
     build_ass(segments, story["title"], ass)
     out_mp4 = os.path.join(folder, "short.mp4")
-    render(images, segments, total, ass, audio, out_mp4)
-    report = {"title": story["title"], "topic": topic, "seconds": round(total, 1), "images": img_src, "voices": vsrc,
+    render(images, segments, total, ass, audio, out_mp4, mouths)
+    report = {"title": story["title"], "topic": topic, "seconds": round(total, 1), "images": img_src, "voices": vsrc, "talking_mouths": sum(1 for m in mouths if m),
               "file": out_mp4, "shots": len(shots)}
     json.dump(report, open(os.path.join(folder, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log("DONE", json.dumps(report, ensure_ascii=False))
