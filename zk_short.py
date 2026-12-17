@@ -139,7 +139,7 @@ SCHOOL_1448 = [
     ("2027-05-07", "2027-05-22", "إجازة عيد الأضحى"),
     ("2027-06-25", "2027-08-21", "الإجازة الصيفية"),
 ]
-SEASONS = {12: "الشتاء: برد وكشتات وجلسات نار وشاي", 1: "الشتاء: برد وكشتات وجلسات نار وشاي",
+SEASONS = {12: "الشتاء: برد وكشتات وشاي وبطانيات", 1: "الشتاء: برد وكشتات وشاي وبطانيات",
            2: "آخر الشتاء: جو حلو وطلعات برية", 3: "الربيع: أمطار وغبار أحياناً وطلعات",
            4: "الربيع: الجو يبدأ يحر", 5: "بداية الصيف: الحر يشتد", 6: "الصيف: حر شديد ومكيفات",
            7: "الصيف: حر شديد وسفر وإجازة", 8: "آخر الصيف: حر ورطوبة والاستعداد للمدارس",
@@ -237,6 +237,20 @@ def norm_ar(s):
     return " ".join(re.sub(r"[^\w\s]", " ", s).split())
 
 
+# Hard safety gate: an idea or a script that mentions any of these is thrown away and written again, whatever the models say.
+DANGER_AR = re.compile(r"(^|\s)(ال|بال|لل|وال|فال)?(نار|غاز|فيش|مقبس|سيخ|اسياخ|دوا|دواء|ادويه|حبوب)(\s|$)|"
+                       r"حطب|جمر|حريق|كبريت|ولاع|ولع|يحرق|احترق|انحرق|حرق|كهرب|سكين|سكاكين|مبيد|كلور|مفرقع|طراطيع|"
+                       r"اختنق|خنق|الالعاب الناريه")
+DANGER_EN = re.compile(r"\b(fire|flame|flames|burn|burning|burnt|campfire|bonfire|firewood|ember|embers|lighter|matches|knife|"
+                       r"knives|electric|electricity|socket|outlet|pill|pills|medicine|gas stove|firework|fireworks|skewer)\b", re.I)
+
+
+def unsafe(text):
+    t = norm_ar(text)
+    m = DANGER_AR.search(t) or DANGER_EN.search(str(text))
+    return m.group(0).strip() if m else ""
+
+
 def similarity(a, b):
     import difflib
     a, b = norm_ar(a), norm_ar(b)
@@ -298,7 +312,8 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
 {history}
 {rejected}
-الشروط: الفكرة مضحكة وجديدة، آمنة تماماً لو قلدها طفل، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد.
+الشروط: الفكرة مضحكة وجديدة، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
+الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: النار والحطب والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. المقالب تكون بأشياء آمنة مثل: تبديل الأغراض، الأصوات، الرسائل، الألوان، الأكل الآمن (ملح وسكر)، الاختباء، التمثيل، الألغاز.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
 أعد JSON فقط: {{"idea": "سطر واحد يوصف الفكرة كاملة مع القفلة", "audience": "kids أو teens أو all"}}"""
 
@@ -324,8 +339,14 @@ def make_idea(cal, kind, hist):
             m = re.search(r"\{.*\}", txt, flags=re.S)
             d = json.loads(m.group(0)) if m else {}
             idea = str(d.get("idea", "")).strip()
-            if len(idea) < 15:
-                raise ValueError("idea too short")
+            if not 15 <= len(idea) <= 260:
+                raise ValueError(f"idea length {len(idea)}")
+            bad = unsafe(idea)
+            if bad:
+                rejected.append(idea)
+                event("idea", model, False, f"unsafe: {bad}")
+                log("idea unsafe, rejected:", bad, idea[:80])
+                continue
             aud = d.get("audience") if d.get("audience") in AUDIENCE else "all"
             sim = max([similarity(idea, p) for p in past] or [0.0])
             event("idea", model, True, f"similar {sim:.2f}")
@@ -398,6 +419,9 @@ def make_story(plan):
                     for a, b in zip(st["shots"], fixed["shots"]):
                         a["line"] = b["line"]
                     st["title"] = fixed.get("title") or st["title"]
+                bad = unsafe(" ".join([st["title"], st.get("setting", "")] + [s["line"] + " " + s["scene"] for s in st["shots"]]))
+                if bad:
+                    raise ValueError(f"unsafe script: {bad}")
                 log("story OK", model, "| reviewed |", st["title"])
                 event("story", model, True)
                 st["source"] = model
