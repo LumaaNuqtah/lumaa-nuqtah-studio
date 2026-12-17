@@ -1,0 +1,369 @@
+/**
+ * لوحة تحكم «زوزو وكيكي» — Google Apps Script web app.
+ * Script properties needed: GH_TOKEN (fine-grained token for LumaaNuqtah/lumaa-nuqtah-studio:
+ * Actions read/write, Contents read/write, Metadata read), GEMINI_KEY.
+ * Deploy: Execute as "User accessing the web app", access "Anyone with Google account".
+ */
+var REPO = 'LumaaNuqtah/lumaa-nuqtah-studio';
+var WORKFLOW = 'make-short.yml';
+var CHANNEL_ID = 'UCGg6VxFB0hYhSemryYiRO6g';
+var ALLOWED = ['lumaa.nuqtah@gmail.com', 'yalsefry@gmail.com'];
+var ENGINEER_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+var STAGE_CHAINS = {
+  story: ['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash'],
+  images: ['modelscope', 'cloudflare'],
+  voices: ['gemini', 'namaa'],
+  mouths: ['liveportrait'],
+  video: ['ffmpeg'],
+  meta: ['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash', 'template']
+};
+
+function doGet() {
+  var who = currentEmail_();
+  if (ALLOWED.indexOf(who) < 0) {
+    return HtmlService.createHtmlOutput(
+      '<div dir="rtl" style="font-family:sans-serif;padding:40px;text-align:center">هذه اللوحة خاصة.<br>' +
+      'الحساب الحالي: ' + (who || 'غير معروف') + '</div>').setTitle('لوحة زوزو وكيكي');
+  }
+  return HtmlService.createTemplateFromFile('Index').evaluate()
+    .setTitle('لوحة زوزو وكيكي')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
+}
+
+function currentEmail_() {
+  return String(Session.getActiveUser().getEmail() || '').toLowerCase();
+}
+
+function guard_() {
+  if (ALLOWED.indexOf(currentEmail_()) < 0) throw new Error('غير مسموح لهذا الحساب');
+}
+
+function prop_(k) {
+  var v = PropertiesService.getScriptProperties().getProperty(k);
+  if (!v) throw new Error('القيمة ' + k + ' غير مضافة في Script properties');
+  return v;
+}
+
+function gh_(path, method, payload, raw) {
+  var opt = {
+    method: method || 'get', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + prop_('GH_TOKEN'), Accept: 'application/vnd.github+json',
+               'X-GitHub-Api-Version': '2022-11-28' }
+  };
+  if (payload !== undefined) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
+  var r = UrlFetchApp.fetch(path.indexOf('http') === 0 ? path : 'https://api.github.com' + path, opt);
+  var code = r.getResponseCode();
+  if (code >= 300) throw new Error('GitHub ' + code + ': ' + r.getContentText().slice(0, 200));
+  if (raw) return r.getContentText();
+  return code === 204 ? {} : JSON.parse(r.getContentText() || '{}');
+}
+
+function riyadhDate_(d) { return Utilities.formatDate(d, 'Asia/Riyadh', 'yyyy-MM-dd'); }
+function riyadhTime_(d) { return Utilities.formatDate(d, 'Asia/Riyadh', 'yyyy-MM-dd HH:mm'); }
+
+// ------------------------------------------------------------------ data
+function getConfig_() {
+  var f = gh_('/repos/' + REPO + '/contents/config.json');
+  var txt = Utilities.newBlob(Utilities.base64Decode(f.content.replace(/\n/g, ''))).getDataAsString('UTF-8');
+  return { cfg: JSON.parse(txt), sha: f.sha };
+}
+
+function reportFor_(rel) {
+  var cache = CacheService.getScriptCache();
+  var key = 'rep:' + rel.tag_name;
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var asset = (rel.assets || []).filter(function (a) { return a.name === 'report.json'; })[0];
+  if (!asset) return null;
+  var r = UrlFetchApp.fetch(asset.browser_download_url, { muteHttpExceptions: true, followRedirects: true });
+  if (r.getResponseCode() !== 200) return null;
+  var txt = r.getContentText('UTF-8');
+  try { cache.put(key, txt, 21600); } catch (e) { /* report bigger than cache limit: skip caching */ }
+  return JSON.parse(txt);
+}
+
+function episodes_() {
+  var rels = gh_('/repos/' + REPO + '/releases?per_page=30');
+  var props = PropertiesService.getScriptProperties();
+  return rels.filter(function (r) { return /^ep-/.test(r.tag_name); }).map(function (r) {
+    var rep = reportFor_(r) || {};
+    var mp4 = (r.assets || []).filter(function (a) { return a.name === 'short.mp4'; })[0];
+    var cover = (r.assets || []).filter(function (a) { return a.name === 'cover.jpg'; })[0];
+    var pub = JSON.parse(props.getProperty('pub:' + r.tag_name) || '{}');
+    return {
+      tag: r.tag_name, id: r.id, title: rep.title || r.name, topic: rep.topic || '', slot: rep.slot || '',
+      created: riyadhTime_(new Date(r.created_at)), day: riyadhDate_(new Date(r.created_at)),
+      seconds: rep.seconds || 0, mouths: rep.talking_mouths, shots: rep.shots,
+      description: rep.description || '', hashtags: rep.hashtags || [], sources: rep.sources || {},
+      usage: rep.usage || {}, timing: rep.timing || {},
+      failovers: (rep.events || []).filter(function (e) { return !e.ok; }),
+      video: mp4 ? mp4.browser_download_url : '', videoId: mp4 ? mp4.id : 0,
+      sizeMB: mp4 ? Math.round(mp4.size / 104857.6) / 10 : 0,
+      cover: cover ? cover.browser_download_url : '', published: pub,
+      page: r.html_url
+    };
+  });
+}
+
+function runs_() {
+  var res = gh_('/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/runs?per_page=40');
+  return (res.workflow_runs || []).map(function (w) {
+    var start = new Date(w.run_started_at || w.created_at), end = new Date(w.updated_at);
+    return { id: w.id, num: w.run_number, event: w.event, status: w.status, conclusion: w.conclusion,
+             started: riyadhTime_(start), minutes: Math.round((end - start) / 6000) / 10, url: w.html_url };
+  });
+}
+
+function jobOf_(runId) {
+  var j = gh_('/repos/' + REPO + '/actions/runs/' + runId + '/jobs');
+  return (j.jobs || [])[0] || null;
+}
+
+function engineState_(runs) {
+  var state = { running: false };
+  var live = runs.filter(function (r) { return r.status === 'in_progress' || r.status === 'queued'; });
+  for (var i = 0; i < live.length && !state.running; i++) {
+    var job = jobOf_(live[i].id);
+    var steps = (job ? job.steps || [] : []).filter(function (s) {
+      return !/^(Set up job|Post |Complete job|Run actions)/.test(s.name);
+    });
+    var story = steps.filter(function (s) { return /^1 /.test(s.name); })[0];
+    if (story && story.conclusion === 'skipped') continue;        // a 30-minute tick with nothing due
+    var cur = steps.filter(function (s) { return s.status === 'in_progress'; })[0];
+    if (cur && /^0 /.test(cur.name)) continue;                     // still deciding (a few seconds)
+    if (!job && live[i].event === 'schedule') continue;
+    state = { running: true, run: live[i], step: cur ? cur.name : (live[i].status === 'queued' ? 'في الانتظار' : 'يبدأ'),
+              steps: steps.map(function (s) { return { name: s.name, status: s.status, conclusion: s.conclusion }; }) };
+  }
+  // real episode runs = runs that took 2 minutes or more (the 30-minute ticks finish in seconds)
+  var real = runs.filter(function (r) { return r.status === 'completed' && r.minutes >= 2; });
+  state.lastRun = real[0] || null;
+  if (state.lastRun && state.lastRun.conclusion !== 'success') {
+    var job2 = jobOf_(state.lastRun.id);
+    var bad = job2 ? (job2.steps || []).filter(function (s) { return s.conclusion === 'failure'; })[0] : null;
+    state.lastRun.failedStep = bad ? bad.name : '';
+  }
+  state.recent = real.slice(0, 8);
+  return state;
+}
+
+function health_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('health');
+  if (hit) return JSON.parse(hit);
+  function probe(name, url, headers) {
+    var t = Date.now();
+    try {
+      var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: headers || {} });
+      var c = r.getResponseCode();
+      return { name: name, ok: c === 200, code: c, ms: Date.now() - t };
+    } catch (e) { return { name: name, ok: false, code: 0, ms: Date.now() - t, err: String(e).slice(0, 120) }; }
+  }
+  var out = [
+    probe('ModelScope (القصة والصور والنبذة)', 'https://api-inference.modelscope.ai/v1/models'),
+    probe('Gemini (الأصوات والمهندس)', 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
+          { 'x-goog-api-key': prop_('GEMINI_KEY') }),
+    probe('GitHub (المحرك والحلقات)', 'https://api.github.com/rate_limit',
+          { Authorization: 'Bearer ' + prop_('GH_TOKEN') }),
+    probe('Hugging Face (أوزان LivePortrait وصوت NAMAA الاحتياطي)', 'https://huggingface.co/api/models/KwaiVGI/LivePortrait'),
+    probe('YouTube (القناة)', 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID)
+  ];
+  var obj = { list: out, checked: riyadhTime_(new Date()) };
+  cache.put('health', JSON.stringify(obj), 300);
+  return obj;
+}
+
+function youtube_() {
+  try {
+    var xml = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID,
+                                { muteHttpExceptions: true }).getContentText();
+    var doc = XmlService.parse(xml), root = doc.getRootElement();
+    var atom = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+    return root.getChildren('entry', atom).slice(0, 6).map(function (e) {
+      return { title: e.getChildText('title', atom), link: e.getChild('link', atom).getAttribute('href').getValue(),
+               published: riyadhTime_(new Date(e.getChildText('published', atom))) };
+    });
+  } catch (e) { return []; }
+}
+
+function usageToday_(eps, cfg) {
+  var today = riyadhDate_(new Date());
+  var sum = {}, count = 0;
+  eps.forEach(function (e) {
+    if (e.day !== today) return;
+    count++;
+    Object.keys(e.usage).forEach(function (k) { sum[k] = (sum[k] || 0) + e.usage[k]; });
+  });
+  var lim = cfg.limits || {};
+  var perModel = Object.keys(sum).filter(function (k) { return k.indexOf('modelscope:') === 0; })
+    .map(function (k) { return { name: k.replace('modelscope:', ''), used: sum[k], limit: lim.modelscope_model_day || 0 }; });
+  return {
+    episodes: count,
+    rows: [
+      { name: 'ModelScope (كل الطلبات)', used: sum.modelscope || 0, limit: lim.modelscope_day || 0 },
+      { name: 'Gemini TTS', used: sum.gemini_tts || 0, limit: lim.gemini_tts_day || 0 },
+      { name: 'Cloudflare', used: sum.cloudflare || 0, limit: 0 },
+      { name: 'GitHub Actions', used: count, limit: 0, note: 'مجاني بدون حد للمستودع العام' }
+    ].concat(perModel)
+  };
+}
+
+function nextSlot_(cfg, eps) {
+  if (!cfg.enabled) return null;
+  var now = new Date(), today = riyadhDate_(now);
+  var nowHM = Utilities.formatDate(now, 'Asia/Riyadh', 'HH:mm');
+  var tags = eps.map(function (e) { return e.tag; });
+  for (var i = 0; i < cfg.times.length; i++) {
+    if (cfg.times[i] > nowHM && tags.indexOf('ep-' + today + '-s' + (i + 1)) < 0) return { day: 'اليوم', time: cfg.times[i] };
+  }
+  return cfg.times.length ? { day: 'بكرة', time: cfg.times[0] } : null;
+}
+
+function getDashboard() {
+  guard_();
+  var c = getConfig_();
+  var eps = episodes_();
+  var runs = runs_();
+  var latest = eps[0] || null;
+  var chains = {};
+  Object.keys(STAGE_CHAINS).forEach(function (st) {
+    chains[st] = { chain: STAGE_CHAINS[st], used: latest ? String(latest.sources[st] || '') : '' };
+  });
+  var failovers = [];
+  eps.slice(0, 10).forEach(function (e) {
+    e.failovers.forEach(function (f) { failovers.push({ ep: e.title, t: f.t, stage: f.stage, source: f.source, note: f.note }); });
+  });
+  return {
+    user: currentEmail_(), now: riyadhTime_(new Date()), config: c.cfg, engine: engineState_(runs),
+    next: nextSlot_(c.cfg, eps), episodes: eps, chains: chains, failovers: failovers.slice(0, 15),
+    health: health_(), usage: usageToday_(eps, c.cfg), youtube: youtube_()
+  };
+}
+
+// ------------------------------------------------------------------ actions
+function runNow(topic) {
+  guard_();
+  gh_('/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/dispatches', 'post',
+      { ref: 'main', inputs: { topic: String(topic || '').slice(0, 120) } });
+  return 'تم طلب حلقة جديدة، تظهر في حالة المحرك خلال دقيقة.';
+}
+
+function saveConfig(newCfg) {
+  guard_();
+  var c = getConfig_();
+  var times = (newCfg.times || []).map(function (t) { return String(t).trim(); }).filter(function (t) { return t; });
+  times.forEach(function (t) { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error('وقت غير صحيح: ' + t); });
+  times.sort();
+  if (times.length < 1 || times.length > 6) throw new Error('عدد الأوقات من 1 إلى 6');
+  var cfg = c.cfg;
+  cfg.enabled = !!newCfg.enabled;
+  cfg.times = times;
+  cfg.window_hours = Math.max(1, Math.min(6, Number(newCfg.window_hours) || 3));
+  if (newCfg.limits) {
+    cfg.limits = cfg.limits || {};
+    Object.keys(newCfg.limits).forEach(function (k) { cfg.limits[k] = Math.max(0, Number(newCfg.limits[k]) || 0); });
+  }
+  var body = Utilities.base64Encode(JSON.stringify(cfg, null, 2) + '\n', Utilities.Charset.UTF_8);
+  gh_('/repos/' + REPO + '/contents/config.json', 'put',
+      { message: 'dashboard: update schedule', content: body, sha: c.sha });
+  return 'تم حفظ الجدول.';
+}
+
+function setPublished(tag, platform, value) {
+  guard_();
+  var props = PropertiesService.getScriptProperties();
+  var pub = JSON.parse(props.getProperty('pub:' + tag) || '{}');
+  if (value) pub[platform] = riyadhTime_(new Date()); else delete pub[platform];
+  props.setProperty('pub:' + tag, JSON.stringify(pub));
+  return pub;
+}
+
+function deleteVideo(tag) {
+  guard_();
+  var rel = gh_('/repos/' + REPO + '/releases/tags/' + encodeURIComponent(tag));
+  var mp4 = (rel.assets || []).filter(function (a) { return a.name === 'short.mp4'; })[0];
+  if (!mp4) return 'الفيديو محذوف من قبل.';
+  gh_('/repos/' + REPO + '/releases/assets/' + mp4.id, 'delete');
+  return 'تم حذف ملف الفيديو، وبقي العنوان والنبذة والتقرير.';
+}
+
+function runLog(runId) {
+  guard_();
+  var job = jobOf_(runId);
+  if (!job) return '';
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/actions/jobs/' + job.id + '/logs', {
+    muteHttpExceptions: true, followRedirects: true,
+    headers: { Authorization: 'Bearer ' + prop_('GH_TOKEN'), Accept: 'application/vnd.github+json' } });
+  var txt = r.getContentText('UTF-8').replace(/^\S+Z /gm, '');
+  var lines = txt.split('\n').filter(function (l) {
+    return !/^(##\[group\]|##\[endgroup\]|\s*$)/.test(l) && !/Requirement already satisfied|Downloading |━━━/.test(l);
+  });
+  return lines.slice(-120).join('\n');
+}
+
+// ------------------------------------------------------------------ engineer
+var CONSTITUTION = [
+  'أنت «المهندس»: مهندس الدعم الفني لمحرك قناة «زوزو وكيكي». تخاطب ياسر مالك القناة.',
+  'الدستور، وهو مُلزم في كل رد:',
+  '1. الصدق أولاً: تعتمد فقط على «معرفة المشروع» و«الحالة الحية» و«السجل» المرفقة أدناه. لا تخترع رقماً ولا سبباً ولا اسم ملف ولا خطوة. إذا المعلومة غير موجودة قل بوضوح: «ما عندي هذه المعلومة» وقل أين توجد.',
+  '2. فرّق دائماً بين ما هو مؤكد من البيانات المرفقة وما هو استنتاج منك، واكتب «استنتاج:» قبل أي استنتاج.',
+  '3. عند أي عطل أجب بهذا الترتيب: وش صار (من البيانات) ← السبب كما يظهر في السجل بنصه المختصر ← هل المحرك تحوّل تلقائياً لبديل ← الحل خطوة بخطوة.',
+  '4. كل خطوة حل تذكر المكان بالضبط (اللوحة، أو GitHub مع الرابط، أو ModelScope، أو Google AI Studio) والزر المرئي، وسطر واحد ليش.',
+  '5. لا تطلب كلمات مرور ولا مفاتيح ولا رموز تحقق، ولا تعرض قيمة أي سر. لا تدّعي أنك نفذت شيئاً: أنت تقرأ وتشرح فقط، والتنفيذ بأزرار اللوحة أو بيد ياسر.',
+  '6. اللغة عربية بسيطة وقصيرة، بدون حشو ولا مجاملة ولا مقدمات. إذا السؤال قصير فالجواب قصير.',
+  '7. الأرقام (الاستهلاك، الحدود، الأوقات) تنقلها كما هي في البيانات وتذكر مصدرها: «من تقارير الحلقات» أو «قيمة مدخلة في config.json» أو «من توثيق طرف ثالث».',
+  '8. لا تقترح تغيير مصادر أو أدوات خارج ما هو موصوف في معرفة المشروع إلا إذا طلب ياسر ذلك صراحة.'
+].join('\n');
+
+function projectDoc_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('projectdoc');
+  if (hit) return hit;
+  var txt = gh_('https://raw.githubusercontent.com/' + REPO + '/main/docs/PROJECT.md', 'get', undefined, true);
+  try { cache.put('projectdoc', txt, 3600); } catch (e) { /* too big for cache */ }
+  return txt;
+}
+
+function compactState_(d) {
+  return JSON.stringify({
+    now: d.now, config: d.config, engine: d.engine, next: d.next, health: d.health, usage_today: d.usage,
+    chains: d.chains, recent_failovers: d.failovers,
+    episodes: d.episodes.slice(0, 8).map(function (e) {
+      return { tag: e.tag, title: e.title, created: e.created, seconds: e.seconds, mouths: e.mouths, sources: e.sources,
+               timing: e.timing, failovers: e.failovers, published: e.published, video_kept: !!e.video };
+    }),
+    youtube_latest: d.youtube
+  });
+}
+
+function askEngineer(history, question) {
+  guard_();
+  var d = getDashboard();
+  var log = '';
+  if (d.engine.lastRun && d.engine.lastRun.conclusion !== 'success') {
+    try { log = runLog(d.engine.lastRun.id).slice(-6000); } catch (e) { log = 'تعذر جلب السجل: ' + e; }
+  }
+  var system = CONSTITUTION + '\n\n=== معرفة المشروع ===\n' + projectDoc_() +
+    '\n\n=== الحالة الحية (JSON) ===\n' + compactState_(d) +
+    (log ? '\n\n=== سجل آخر تشغيل فاشل (آخر الأسطر) ===\n' + log : '');
+  var contents = (history || []).slice(-12).map(function (m) {
+    return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text: String(m.text).slice(0, 4000) }] };
+  });
+  contents.push({ role: 'user', parts: [{ text: String(question).slice(0, 4000) }] });
+  var key = prop_('GEMINI_KEY'), lastErr = '';
+  for (var i = 0; i < ENGINEER_MODELS.length; i++) {
+    var m = ENGINEER_MODELS[i];
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: contents,
+                                generationConfig: { temperature: 0.2, maxOutputTokens: 2048 } }) });
+    if (r.getResponseCode() === 200) {
+      var j = JSON.parse(r.getContentText());
+      var parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+      var text = parts.map(function (p) { return p.text || ''; }).join('').trim();
+      if (text) return { text: text, model: m };
+    }
+    lastErr = m + ' ' + r.getResponseCode();
+  }
+  throw new Error('المهندس غير متاح الآن (' + lastErr + ')');
+}
