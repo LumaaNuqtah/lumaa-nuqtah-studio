@@ -16,7 +16,7 @@ Ideas: every episode gets a fresh comedy idea (prank / daily-life / odd fact / r
 Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out),
      EP_DIR (episode folder for --stage), TOPIC (owner's own idea), SLOT, LP_DIR, GH_TOKEN + GITHUB_REPOSITORY (history)
 """
-import base64, datetime, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request
+import base64, datetime, json, os, random, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 import cv2
@@ -253,7 +253,7 @@ def norm_ar(s):
 # Hard safety gate: an idea or a script that mentions any of these is thrown away and written again, whatever the models say.
 DANGER_AR = re.compile(r"(^|\s)(ال|بال|لل|وال|فال)?(نار|غاز|فيش|مقبس|سيخ|اسياخ|دوا|دواء|ادويه|حبوب)(\s|$)|"
                        r"حطب|جمر|حريق|كبريت|ولاع|ولع|يحرق|احترق|انحرق|حرق|كهرب|سكين|سكاكين|مبيد|كلور|مفرقع|طراطيع|"
-                       r"اختنق|خنق|الالعاب الناريه")
+                       r"اختنق|خنق|الالعاب الناريه|تدخين|سيجار|دخان|اغماء|انتحار")
 DANGER_EN = re.compile(r"\b(fire|flame|flames|burn|burning|burnt|campfire|bonfire|firewood|ember|embers|lighter|matches|knife|"
                        r"knives|electric|electricity|socket|outlet|pill|pills|medicine|gas stove|firework|fireworks|skewer)\b", re.I)
 
@@ -1177,20 +1177,88 @@ META_PROMPT = """هذه حلقة كوميدية قصيرة من قناة الأ�
 الفكرة: {topic}
 الكلام:
 {lines}
-اكتب للنشر في تيك توك ويوتيوب:
-1) description: نبذة من سطرين باللهجة السعودية البيضاء فقط، عربي بدون أي كلمة إنجليزية، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بدعوة للتعليق.
-2) hashtags: من 6 إلى 8 وسوم عربية مناسبة للحلقة (مقالب، ضحك، كرتون سعودي، وموضوعها)، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
-أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."]}}"""
+هذي عبارات يكتبها السعوديين فعلاً في بحث يوتيوب الحين (من اقتراحات البحث):
+{keywords}
+اكتب للنشر في يوتيوب:
+1) description: نبذة من سطرين باللهجة السعودية البيضاء فقط، عربي بدون أي كلمة إنجليزية، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بسؤال يحمّس المشاهد يعلّق.
+2) hashtags: من 3 إلى 5 وسوم عربية فقط، الأهم أولاً، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
+3) tags: من 8 إلى 15 كلمة بحث عربية تصف هذي الحلقة بالضبط، مع اختلافات الكتابة اللي الناس يكتبونها (مثل مقلب ومقالب، زوزو وكيكي وزوزو و كيكي).
+استخدم من عبارات البحث فوق اللي توصف الحلقة فعلاً فقط. ممنوع أسماء أشخاص حقيقيين أو قنوات ثانية، وممنوع أي كلمة ما لها علاقة بالحلقة (هذا تضليل يعاقب عليه يوتيوب)، وممنوع كلمة «أطفال».
+أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."], "tags": ["...", "..."]}}"""
 BASE_TAGS = ["#زوزو_وكيكي", "#مقالب", "#ضحك", "#كرتون_سعودي"]
+BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "مقالب مضحكة"]
+
+# What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
+SUGGEST_SEEDS = {"prank": ["مقلب", "مقالب مضحكة"], "daily": ["مواقف مضحكة", "سوالف"], "fact": ["معلومات غريبة", "هل تعلم"],
+                 "riddle": ["الغاز", "تحدي"], "season": ["مواقف مضحكة", "سوالف"], "occasion": ["مقالب", "تحدي"],
+                 "custom": ["كرتون مضحك", "مقالب"]}
+# Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
+GENERIC_TAG_WORDS = set("""مقلب مقالب ضحك مضحك مضحكه مضحكة كرتون انيميشن أنيميشن سعودي سعوديه سعودية تحدي تحديات لغز الغاز ألغاز
+فكاهه فكاهة طقطقه طقطقة زوزو كيكي وكيكي شورتس مواقف موقف سوالف معلومات معلومه معلومة غريبه غريبة تعلم هل قصص قصه قصة
+عائلي عائلية عائليه كوميدي كوميديا""".split())
 
 
-def make_meta(story, topic):
+def yt_suggest(q):
+    url = ("https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=ar&gl=SA&q="
+           + urllib.parse.quote(q))
+    data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+                                             timeout=20).read().decode("utf-8"))
+    return [str(x) for x in (data[1] if len(data) > 1 else [])]
+
+
+def keyword_ideas(kind, title):
+    seeds = list(SUGGEST_SEEDS.get(kind, SUGGEST_SEEDS["custom"]))
+    words = [w for w in norm_ar(title).split() if len(w) > 3][:2]
+    seeds += words
+    out = []
+    for q in seeds:
+        try:
+            for x in yt_suggest(q):
+                x = x.strip()
+                if 3 <= len(x) <= 40 and x not in out and not unsafe(x) and not not_saudi(x) and not re.search(r"[A-Za-z]", x):
+                    out.append(x)
+        except Exception as e:  # noqa: BLE001 - suggestions only sharpen the wording; meta still works without them
+            event("keywords", "youtube-suggest", False, e)
+            break
+    if out:
+        event("keywords", "youtube-suggest", True, f"{len(out)} phrases")
+    return out[:30]
+
+
+def relevant(tag, episode_words):
+    ws = [w for w in norm_ar(str(tag).replace("#", " ").replace("_", " ")).split() if len(w) > 2]
+    return bool(ws) and all(w in episode_words or norm_ar(w) in GENERIC_NORM for w in ws)
+
+
+GENERIC_NORM = {norm_ar(w) for w in GENERIC_TAG_WORDS}
+
+
+def fit_tags(tags, limit=480):
+    """YouTube counts 500 characters for all tags together, a tag with a space costs 2 more (it gets quoted)."""
+    out, used = [], 0
+    for t in tags:
+        t = re.sub(r"\s+", " ", str(t).replace("#", " ").replace("_", " ")).strip()
+        if len(t) < 2 or len(t) > 100 or t in out or re.search(r"[<>A-Za-z]", t):
+            continue
+        cost = len(t) + (2 if " " in t else 0) + (1 if out else 0)
+        if used + cost > limit:
+            break
+        out.append(t)
+        used += cost
+    return out
+
+
+def make_meta(story, topic, kind=""):
     lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
+    kw = keyword_ideas(kind, story["title"])
+    episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
     for model in CHAT_MODELS:
         try:
             j = ms_req("POST", "v1/chat/completions", {
                 "model": model, "max_tokens": 800, "temperature": 0.6, "enable_thinking": False,
-                "messages": [{"role": "user", "content": META_PROMPT.format(title=story["title"], topic=topic, lines=lines)}]},
+                "messages": [{"role": "user", "content": META_PROMPT.format(
+                    title=story["title"], topic=topic, lines=lines,
+                    keywords="\n".join(f"- {k}" for k in kw) or "- (لا يوجد)")}]},
                 timeout=120)
             txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
             m = re.search(r"\{.*\}", txt, flags=re.S)
@@ -1199,18 +1267,21 @@ def make_meta(story, topic):
             desc = re.sub(r"\s*[—–-]?\s*[A-Za-z][A-Za-z0-9 ,'’!?.:;-]*", " ", desc)      # Arabic only: drop any English
             desc = re.sub(r"[ \t]{2,}", " ", desc).strip()
             tags = ["#" + re.sub(r"[#\s]+", "_", str(t)).strip("_") for t in (d.get("hashtags") or []) if str(t).strip()]
-            tags = [t for t in tags if not re.search(r"[A-Za-z]", t)]
-            if len(desc) < 20 or len(tags) < 3 or not_saudi(desc):
+            tags = [t for t in tags if not re.search(r"[A-Za-z]", t) and relevant(t, episode_words)]
+            if len(desc) < 20 or len(tags) < 2 or not_saudi(desc) or re.search(r"[<>]", desc):
                 raise ValueError("meta too short")
-            tags = list(dict.fromkeys(BASE_TAGS[:1] + tags))[:9]
-            event("meta", model, True)
-            return {"description": desc, "hashtags": tags, "source": model}
+            tags = list(dict.fromkeys(BASE_TAGS[:1] + tags))[:5]
+            kws = [t for t in (d.get("tags") or []) if relevant(t, episode_words) and not unsafe(t) and not not_saudi(t)]
+            kws = fit_tags(BASE_KEYWORDS + kws)
+            dropped = len(d.get("tags") or []) - (len(kws) - len(BASE_KEYWORDS))
+            event("meta", model, True, f"{len(kws)} tags, {dropped} off-topic dropped")
+            return {"description": desc, "hashtags": tags, "tags": kws, "keywords_seen": kw[:15], "source": model}
         except Exception as e:  # noqa: BLE001
             event("meta", model, False, e)
             log("meta fail", model, str(e)[:160])
     event("meta", "template", True)
     return {"description": f"{story['title']}! شوفوا وش صار بين زوزو وكيكي، وقولوا لنا رأيكم في التعليقات!",
-            "hashtags": BASE_TAGS, "source": "template"}
+            "hashtags": BASE_TAGS, "tags": fit_tags(BASE_KEYWORDS), "keywords_seen": kw[:15], "source": "template"}
 
 
 STAGES = ["story", "images", "voices", "mouths", "video", "meta"]
@@ -1286,7 +1357,7 @@ def run_stage(stage, folder):
                             interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
                 event("video", "ffmpeg", True, f"{st['total']:.1f}s")
             elif stage == "meta":
-                meta = make_meta(story, st.get("topic", ""))
+                meta = make_meta(story, st.get("topic", ""), st.get("kind", ""))
                 st["meta"] = meta
                 st["sources"]["meta"] = meta["source"]
                 write_report(folder, story, st)
@@ -1312,7 +1383,8 @@ def write_report(folder, story, st):
         "history_count": st.get("history_count"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
-        "description": meta["description"], "hashtags": meta["hashtags"],
+        "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
+        "keywords_seen": meta.get("keywords_seen", []),
         "lines": [{"speaker": s["speaker"], "line": s["line"]} for s in story["shots"]],
         "timing": st.get("timing", {}), "usage": st.get("usage", {}), "events": st.get("events", []) + EVENTS,
     }
