@@ -345,6 +345,8 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 الوقت والمناسبة: {calendar}
 هذي شورتس سعودية وعربية كوميدية نجحت هالأسبوع أكثر من العادة (عدد المرات = مشاهداتها مقارنة بمتوسط قناتها). استلهم منها نوع الضحك والموقف اللي يحبه الناس الحين، بدون نسخ الفكرة وبدون أي اسم شخص أو قناة:
 {trends}
+وهذا اللي يبحث عنه الناس في السعودية اليوم في قوقل. اختياري: استخدمه فقط إذا يركب طبيعي على الفكرة كخلفية للموقف، وبدون أي اسم:
+{search}
 هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
 {history}
 {rejected}
@@ -369,6 +371,61 @@ def load_trends(limit=12):
     return text, len(rows)
 
 
+BLOCK_WORDS = re.compile(
+    r"(?<!\w)(?:و|ب|ل|ف)?(?:ال)?(?:ملك|ملكة|أمير|امير|أميرة|ولي العهد|وزير|وزارة|رئيس|حكومة|سياسة|سياسي|برلمان|انتخابات|"
+    r"حرب|قصف|جيش|هجوم|صاروخ|شهيد|وفاة|توفي|مقتل|قتل|حادث|انفجار|زلزال|غرق|حريق|إعدام|سجن|محكمة|جريمة|مرض|وباء|"
+    r"نبي|رسول|مسجد|صلاة|دين|فتوى|إسرائيل|اسرائيل|غزة|فلسطين|إيران|ايران)(?!\w)|"
+    r"\b(?:king|prince|princess|minister|president|government|election|war|attack|killed|dead|death|died|crash|israel|gaza|iran)\b",
+    re.I)
+
+SEARCH_PROMPT = """هذي أكثر المواضيع بحثاً في قوقل بالسعودية اليوم. نبي نستخدمها كخلفية خفيفة لحلقة كوميدية عائلية بدون ذكر أي اسم.
+القواعد: تجاهل تماماً أي موضوع عن السياسة أو الحكومة أو الملوك والأمراء أو الدين أو الحروب أو الحوادث والوفيات أو الجرائم أو الأمراض أو المشاهير والأشخاص الحقيقيين أو المراهنات.
+من الباقي، حوّل كل موضوع يصلح لموقف يومي مضحك في البيت إلى جملة عامة قصيرة باللهجة السعودية بدون أي اسم شخص أو نادي أو شركة أو برنامج أو مكان، مثل: «الكل يتابع مباراة كبيرة الليلة» أو «موجة برد مفاجئة» أو «نتائج الاختبارات طلعت».
+إذا ما فيه شيء يصلح أعد قائمة فاضية.
+{items}
+أعد JSON فقط: {{"hooks": ["جملة بحد أقصى 10 كلمات"]}} بحد أقصى 4 جمل، وكل جملة عن موضوع مختلف."""
+
+
+def load_search_trends(limit=20):
+    """What people in Saudi Arabia are searching on Google right now (trendspyg RSS, geo SA), turned into nameless
+    everyday hooks. Politics, royalty, religion, real people and bad news are dropped by word filter + model filter.
+    Any failure means no hooks; the episode is made the same way without them."""
+    try:
+        import trendspyg
+        rows = trendspyg.download_google_trends_rss(geo="SA", include_images=False, include_articles=True,
+                                                    max_articles_per_trend=1, cache=False) or []
+    except Exception as e:  # noqa: BLE001 - optional source
+        event("search_trends", "trendspyg", False, e)
+        return [], 0
+    items = []
+    for r in rows[:limit]:
+        t = str(r.get("trend", "")).strip()
+        arts = r.get("news_articles") or []
+        head = str(arts[0].get("headline", "")).strip() if arts and isinstance(arts[0], dict) else ""
+        both = f"{t} {head}"
+        if not t or unsafe(both) or BLOCK_WORDS.search(both):
+            continue
+        items.append(f"- {t}" + (f" ({head})" if head else ""))
+    if not items:
+        event("search_trends", "trendspyg", True, f"{len(rows)} trends, 0 usable")
+        return [], len(rows)
+    for model in CHAT_MODELS:
+        try:
+            j = ms_req("POST", "v1/chat/completions", {
+                "model": model, "max_tokens": 400, "temperature": 0.3, "enable_thinking": False,
+                "messages": [{"role": "user", "content": SEARCH_PROMPT.format(items="\n".join(items))}]}, timeout=90)
+            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            hooks = json.loads(m.group(0)).get("hooks", []) if m else []
+            hooks = [h.strip() for h in hooks if isinstance(h, str) and 4 <= len(h.strip()) <= 80
+                     and not unsafe(h) and not BLOCK_WORDS.search(h) and not re.search(r"[A-Za-z]", h)][:4]
+            event("search_trends", model, True, f"{len(rows)} trends, {len(hooks)} hooks")
+            return hooks, len(rows)
+        except Exception as e:  # noqa: BLE001 - failover to the next model, then give up quietly
+            event("search_trends", model, False, e)
+    return [], len(rows)
+
+
 def make_idea(cal, kind, hist):
     """One new idea that is not a repeat of any past episode (checked against the whole history, not just the prompt)."""
     if kind == "custom":
@@ -377,6 +434,8 @@ def make_idea(cal, kind, hist):
     recent = "\n".join(f"- {h['title']}" + (f" | {h['idea']}" if h["idea"] else "") for h in hist[:150]) or "- (لا يوجد)"
     past = [h["idea"] for h in hist if h["idea"]] + [h["title"] for h in hist if h["title"]]
     trends, n_trends = load_trends()
+    hooks, _ = load_search_trends()
+    search = "\n".join(f"- {h}" for h in hooks) or "- (لا يوجد)"
     rejected, best = [], None
     for attempt in range(5):
         model = CHAT_MODELS[min(attempt // 2, len(CHAT_MODELS) - 1)]
@@ -384,7 +443,7 @@ def make_idea(cal, kind, hist):
             j = ms_req("POST", "v1/chat/completions", {
                 "model": model, "max_tokens": 600, "temperature": 1.0, "enable_thinking": False,
                 "messages": [{"role": "user", "content": IDEA_PROMPT.format(
-                    kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent, trends=trends,
+                    kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent, trends=trends, search=search,
                     rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
                     if rejected else "")}]}, timeout=120)
             txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
@@ -402,7 +461,8 @@ def make_idea(cal, kind, hist):
             aud = d.get("audience") if d.get("audience") in AUDIENCE else "all"
             sim = max([similarity(idea, p) for p in past] or [0.0])
             event("idea", model, True, f"similar {sim:.2f}")
-            cand = {"idea": fix_names(idea), "audience": aud, "similar": round(sim, 2), "source": model, "trends": n_trends}
+            cand = {"idea": fix_names(idea), "audience": aud, "similar": round(sim, 2), "source": model, "trends": n_trends,
+                    "search": hooks}
             if best is None or sim < best["similar"]:
                 best = cand
             if sim < 0.6:
@@ -1524,7 +1584,7 @@ def run_stage(stage, folder):
             story = make_story(plan)
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
-                       "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
+                       "search_trends": idea.get("search", []), "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
                        "slot": slot, "title": story["title"], "created": now_iso(),
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
@@ -1581,7 +1641,7 @@ def write_report(folder, story, st):
         "title": story["title"], "topic": st.get("topic"), "kind": st.get("kind"), "audience": st.get("audience"),
         "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
-        "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
+        "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "search_trends": st.get("search_trends", []), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),

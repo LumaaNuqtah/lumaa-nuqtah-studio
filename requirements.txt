@@ -19,3 +19,4 @@ imageio-ffmpeg==0.5.1
 pillow>=10.2.0
 scikit-image==0.24.0
 hijridate==2.6.0
+trendspyg==1.9.0
