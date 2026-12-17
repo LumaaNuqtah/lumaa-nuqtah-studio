@@ -39,12 +39,32 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: LivePortrait code (lip movement, github.com/KwaiVGI/LivePortrait, MIT)
+        run: |
+          git init -q LivePortrait
+          git -C LivePortrait fetch -q --depth 1 https://github.com/KwaiVGI/LivePortrait.git 9b294b3d0536135442ea73cb01e6cb3ca7029dd3
+          git -C LivePortrait checkout -q FETCH_HEAD
+
+      - name: LivePortrait weights (cached)
+        id: lpw
+        uses: actions/cache@v4
+        with:
+          path: LivePortrait/pretrained_weights
+          key: liveportrait-weights-v1
+
+      - name: Download LivePortrait weights
+        if: steps.lpw.outputs.cache-hit != 'true'
+        run: |
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('KwaiVGI/LivePortrait', local_dir='LivePortrait/pretrained_weights', allow_patterns=['liveportrait/*', 'insightface/*'])"
+          ls -R LivePortrait/pretrained_weights | head -40
+
       - name: Make the short
         env:
           MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           TOPIC: ${{ github.event.inputs.topic }}
           OUT_DIR: out
+          LP_DIR: ${{ github.workspace }}/LivePortrait
         run: python zk_short.py
 
       - name: Keep the result
