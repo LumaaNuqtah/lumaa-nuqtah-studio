@@ -1,0 +1,120 @@
+{
+ "title": "وش سر طيران الطير؟",
+ "topic": "كيف يطير الطير",
+ "slot": "m3",
+ "created": "2026-12-17T16:56:02+03:00",
+ "seconds": 29.6,
+ "shots": 7,
+ "talking_mouths": 7,
+ "sources": {
+  "story": "Qwen/Qwen4-35B-A3B",
+  "images": "modelscope",
+  "voices": "gemini",
+  "mouths": "liveportrait 7/7",
+  "meta": "Qwen/Qwen3.8-27B"
+ },
+ "description": "اكتشفوا مع زوزو وكيكي سر طيران الطيور وكيف يساعد شكل الجناح المقوس على الرفع! شرح بسيط وممتع يفتح أعين الصغار على عجائب الطبيعة. جربوا تجيبوا: وش أكبر طير يقدر يطير في العالم؟",
+ "hashtags": [
+  "#زوزو_وكيكي",
+  "#طيران_الطيور",
+  "#معلومات_علمية",
+  "#تعليم_الأطفال",
+  "#أطفال_سعوديون",
+  "#ثقافة_عامة"
+ ],
+ "lines": [
+  {
+   "speaker": "zuzu",
+   "line": "وش اللي يخلي الطير يطير في السما بدون ما يتعب؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "سؤال زين يا زوزو! الجناح هو السر، بس كيف يشتغل؟"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "أحسب إن الجناح ينزل الطير تحت عشان يطير فوق؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "لا لا! الجناح شكله مقوّس من فوق ومسطوح من تحت."
+  },
+  {
+   "speaker": "zuzu",
+   "line": "يعني الهواء يمر فوق الجناح المقوّس ويرفع الطير لفوق؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "ضبط يا زوزو! وريش الطير خفيف عشان يقدر يحملونه بسهولة."
+  },
+  {
+   "speaker": "zuzu",
+   "line": "تتوقعون وش أكبر طير يقدر يطير في العالم؟"
+  }
+ ],
+ "timing": {
+  "story": 15.6,
+  "images": 93.6,
+  "voices": 13.4,
+  "mouths": 317.8,
+  "video": 33.6
+ },
+ "usage": {
+  "modelscope": 36,
+  "modelscope:Qwen/Qwen4-35B-A3B": 3,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
+  "gemini_tts": 1,
+  "modelscope:Qwen/Qwen3.8-27B": 1
+ },
+ "events": [
+  {
+   "t": "2026-12-17T16:56:02+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "t": "2026-12-17T16:57:36+03:00",
+   "stage": "images",
+   "source": "modelscope",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "t": "2026-12-17T16:57:49+03:00",
+   "stage": "voices",
+   "source": "gemini",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "t": "2026-12-17T17:03:08+03:00",
+   "stage": "mouths",
+   "source": "liveportrait",
+   "ok": true,
+   "note": "7/7 shots"
+  },
+  {
+   "t": "2026-12-17T17:03:42+03:00",
+   "stage": "video",
+   "source": "ffmpeg",
+   "ok": true,
+   "note": "29.6s"
+  },
+  {
+   "t": "2026-12-17T17:03:43+03:00",
+   "stage": "meta",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": false,
+   "note": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "t": "2026-12-17T17:03:47+03:00",
+   "stage": "meta",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}
