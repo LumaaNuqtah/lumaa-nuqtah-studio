@@ -532,18 +532,47 @@ function huntOutliers() {
   }).filter(function (x) { return x.views >= 10000; });
   items.sort(function (a, b) { return b.score - a.score; });
   items = items.slice(0, 20);
+  var themes = [];
+  try { themes = trendThemes_(items); } catch (e) { Logger.log('themes: ' + e); }
   var body = JSON.stringify({ updated: riyadhTime_(new Date()), method: 'views / channel average views per video',
-                              searched: ids.length, items: items }, null, 1);
+                              searched: ids.length, themes: themes, items: items }, null, 1);
   var sha = null;
   try { sha = gh_('/repos/' + REPO + '/contents/' + TREND_FILE).sha; } catch (e) { sha = null; }
   var put = { message: 'trends ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
   if (sha) put.sha = sha;
   gh_('/repos/' + REPO + '/contents/' + TREND_FILE, 'put', put);
   PropertiesService.getScriptProperties().setProperty('trends:day', riyadhDate_(new Date()));
-  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح' +
+  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح و' + themes.length + ' نمط' +
             (items[0] ? ' — الأعلى: ' + items[0].title + ' (' + items[0].score + 'x)' : '');
   Logger.log(msg);
   return msg;
+}
+
+// Gemini reads the winning titles and turns them into reusable comedy patterns (the YouTube Topic Insights idea:
+// summarise what the top videos have in common), with names, politics and religion left out.
+function trendThemes_(items) {
+  if (!items.length) return [];
+  var prompt = 'هذي عناوين شورتس كوميدية عربية نجحت هالأسبوع أكثر من متوسط قنواتها، مع عدد المرات:\n' +
+    items.map(function (x) { return '- ' + x.title + ' (' + x.score + 'x)'; }).join('\n') +
+    '\n\nاستخرج من 5 إلى 8 أنماط ضحك مشتركة تنفع قناة أنيميشن سعودية عائلية بطلاها ولد وبنت (زوزو وكيكي).' +
+    ' كل نمط سطر واحد باللهجة السعودية يوصف نوع الموقف أو المقلب أو التحدي، بدون أسماء أشخاص أو قنوات أو دول،' +
+    ' وبدون سياسة أو دين أو تدخين أو نار أو أي شيء خطير. أعد JSON فقط: {"themes": ["...", "..."]}';
+  var key = prop_('GEMINI_KEY');
+  for (var i = 0; i < ENGINEER_MODELS.length; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + ENGINEER_MODELS[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                                generationConfig: { temperature: 0.4, maxOutputTokens: 1024, responseMimeType: 'application/json' } }) });
+    if (r.getResponseCode() !== 200) continue;
+    try {
+      var j = JSON.parse(r.getContentText());
+      var text = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
+      var t = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).themes || [];
+      t = t.map(function (x) { return String(x).trim(); }).filter(function (x) { return x.length > 8 && x.length < 200; });
+      if (t.length) return t.slice(0, 8);
+    } catch (e) { /* next model */ }
+  }
+  return [];
 }
 
 function dailyHunt_() {
