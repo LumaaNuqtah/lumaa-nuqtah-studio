@@ -8,7 +8,9 @@
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/script.scriptapp",
-    "https://www.googleapis.com/auth/youtube"
+    "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+    "https://www.googleapis.com/auth/youtube.force-ssl"
   ],
   "webapp": {
     "executeAs": "USER_ACCESSING",
@@ -20,6 +22,11 @@
         "userSymbol": "YouTube",
         "serviceId": "youtube",
         "version": "v3"
+      },
+      {
+        "userSymbol": "YouTubeAnalytics",
+        "serviceId": "youtubeAnalytics",
+        "version": "v2"
       }
     ]
   }

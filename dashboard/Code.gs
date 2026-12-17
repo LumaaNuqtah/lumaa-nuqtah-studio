@@ -476,8 +476,9 @@ function autoPublish() {
       var hasMp4 = (r.assets || []).some(function (a) { return a.name === 'short.mp4'; });
       return hasMp4 && !props.getProperty('yt:' + r.tag_name) && !ytMark_(r);
     }).reverse();  // oldest first
-    var cleaned = cleanupVideos_(rels) + dailyHunt_();
-    if (!todo.length) { props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
+    var cleaned = cleanupVideos_(rels);
+    if (!todo.length) {
+      cleaned += dailyJobs_(); props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -557,9 +558,9 @@ function trendThemes_(items) {
     '\n\nاستخرج من 5 إلى 8 أنماط ضحك مشتركة تنفع قناة أنيميشن سعودية عائلية بطلاها ولد وبنت (زوزو وكيكي).' +
     ' كل نمط سطر واحد باللهجة السعودية يوصف نوع الموقف أو المقلب أو التحدي، بدون أسماء أشخاص أو قنوات أو دول،' +
     ' وبدون سياسة أو دين أو تدخين أو نار أو أي شيء خطير. أعد JSON فقط: {"themes": ["...", "..."]}';
-  var key = prop_('GEMINI_KEY');
-  for (var i = 0; i < ENGINEER_MODELS.length; i++) {
-    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + ENGINEER_MODELS[i] + ':generateContent', {
+  var key = prop_('GEMINI_KEY'), models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
+  for (var i = 0; i < models.length; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
       payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
                                 generationConfig: { temperature: 0.4, maxOutputTokens: 1024, responseMimeType: 'application/json' } }) });
@@ -575,11 +576,92 @@ function trendThemes_(items) {
   return [];
 }
 
-function dailyHunt_() {
-  var props = PropertiesService.getScriptProperties();
+// Daily jobs, one per quiet tick (a tick that had nothing to upload), so a tick never runs past Apps Script's limit.
+function dailyJobs_() {
+  var props = PropertiesService.getScriptProperties(), today = riyadhDate_(new Date());
   var hour = Number(Utilities.formatDate(new Date(), 'Asia/Riyadh', 'H'));
-  if (props.getProperty('trends:day') === riyadhDate_(new Date()) || hour < 6) return '';
-  try { return ' — ترندات: ' + huntOutliers(); } catch (e) { return ' — صيد الترندات تعذر: ' + String(e).slice(0, 120); }
+  if (hour < 6) return '';
+  if (props.getProperty('trends:day') !== today) {
+    try { return ' — ترندات: ' + huntOutliers(); } catch (e) { props.setProperty('trends:day', today); return ' — صيد الترندات تعذر: ' + String(e).slice(0, 120); }
+  }
+  if (props.getProperty('learn:day') !== today) {
+    try { return ' — تعلّم: ' + learnFromNumbers(); } catch (e) { props.setProperty('learn:day', today); return ' — التعلّم تعذر: ' + String(e).slice(0, 120); }
+  }
+  return '';
+}
+
+// ------------------------------------------------------------------ learning from the channel's own numbers
+// Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
+// stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
+// episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
+var BASE_WEIGHTS = { prank: 45, daily: 20, fact: 15, riddle: 10, season: 10 };
+var WEIGHTS_FILE = 'data/weights.json';
+
+function learnFromNumbers() {
+  var rels = gh_('/repos/' + REPO + '/releases?per_page=100').filter(function (r) { return /^ep-/.test(r.tag_name); });
+  var now = Date.now(), todo = [], scored = [];
+  rels.forEach(function (r) {
+    var mk = ytMark_(r);
+    if (!mk) return;
+    var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '';
+    try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
+    var perf = /<!--perf (\{.*?\})-->/.exec(r.body || '');
+    if (perf) { try { var p = JSON.parse(perf[1]); scored.push({ kind: p.kind || kind, reward: Number(p.reward) || 0 }); } catch (e) {} return; }
+    if (now - mk.t >= 8 * 86400000) todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind });
+  });
+  var fresh = 0;
+  todo.slice(0, 15).forEach(function (x) {
+    var m = {};
+    try {
+      var rep = YouTubeAnalytics.Reports.query({ ids: 'channel==MINE', startDate: riyadhDate_(new Date(x.t)),
+        endDate: riyadhDate_(new Date(x.t + 6 * 86400000)), dimensions: 'video', filters: 'video==' + x.id,
+        metrics: 'engagedViews,views,averageViewPercentage,likes,comments,subscribersGained' });
+      var row = (rep.rows || [])[0];
+      if (row) (rep.columnHeaders || []).forEach(function (h, i) { if (h.name !== 'video') m[h.name] = row[i]; });
+      m.source = 'analytics';
+    } catch (e) { m.error = String(e).slice(0, 80); }
+    if (m.engagedViews === undefined) {
+      var it = (YouTube.Videos.list('statistics', { id: x.id }).items || [])[0];
+      var st = it ? it.statistics : {};
+      m.views = Number(st.viewCount) || 0; m.likes = Number(st.likeCount) || 0; m.comments = Number(st.commentCount) || 0;
+      m.engagedViews = m.views; m.source = 'data-api';
+    }
+    m.kind = x.kind;
+    m.reward = Math.round((Math.log(1 + Number(m.engagedViews || 0)) + 0.02 * Number(m.averageViewPercentage || 0)) * 1000) / 1000;
+    gh_('/repos/' + REPO + '/releases/' + x.rel.id, 'patch', { body: (x.rel.body || '') + '\n<!--perf ' + JSON.stringify(m) + '-->\n' });
+    scored.push({ kind: x.kind, reward: m.reward });
+    fresh++;
+  });
+  var w = computeWeights_(scored.slice(0, 60));
+  var body = JSON.stringify({ updated: riyadhTime_(new Date()), scored: scored.length, means: w.means, counts: w.counts,
+                              weights: w.weights, rule: 'kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
+  var sha = null;
+  try { sha = gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE).sha; } catch (e) { sha = null; }
+  var put = { message: 'weights ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
+  if (sha) put.sha = sha;
+  gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE, 'put', put);
+  PropertiesService.getScriptProperties().setProperty('learn:day', riyadhDate_(new Date()));
+  var msg = 'قاس ' + fresh + ' حلقة جديدة، والمجموع ' + scored.length + ' — النسب: ' +
+    Object.keys(w.weights).map(function (k) { return k + ' ' + w.weights[k] + '%'; }).join('، ');
+  Logger.log(msg);
+  return msg;
+}
+
+function computeWeights_(scored) {
+  var sums = {}, counts = {}, all = 0, n = 0;
+  scored.forEach(function (s) {
+    if (!(s.kind in BASE_WEIGHTS)) return;
+    sums[s.kind] = (sums[s.kind] || 0) + s.reward; counts[s.kind] = (counts[s.kind] || 0) + 1; all += s.reward; n++;
+  });
+  var mean = n ? all / n : 0, means = {}, raw = {}, total = 0;
+  Object.keys(BASE_WEIGHTS).forEach(function (k) {
+    means[k] = counts[k] ? Math.round(sums[k] / counts[k] * 1000) / 1000 : null;
+    var f = (counts[k] >= 3 && mean > 0) ? Math.min(2, Math.max(0.5, means[k] / mean)) : 1;
+    raw[k] = BASE_WEIGHTS[k] * f; total += raw[k];
+  });
+  var weights = {};
+  Object.keys(raw).forEach(function (k) { weights[k] = Math.max(8, Math.round(raw[k] / total * 100)); });
+  return { weights: weights, means: means, counts: counts };
 }
 
 // Two days after an episode reaches YouTube its video file is deleted from GitHub; the release keeps the title,
