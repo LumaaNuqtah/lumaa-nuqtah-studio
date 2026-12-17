@@ -7,6 +7,12 @@ on:
         description: "موضوع الحلقة (اتركه فاضي للموضوع التلقائي)"
         required: false
         default: ""
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+  actions: read
 
 concurrency:
   group: make-short
@@ -16,64 +22,109 @@ jobs:
   make:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      EP_DIR: out/ep
+      OUT_DIR: out
+      LP_DIR: ${{ github.workspace }}/LivePortrait
+      MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+      GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+      TOPIC: ${{ github.event.inputs.topic }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: "0 هل في حلقة مستحقة الآن"
+        id: plan
+        run: python3 plan.py
+
       - uses: actions/setup-python@v5
+        if: steps.plan.outputs.run == 'true'
         with:
           python-version: "3.11"
           cache: pip
 
-      - name: System tools and fonts
+      - name: "تجهيز: أدوات النظام والخطوط"
+        if: steps.plan.outputs.run == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg fonts-noto-core
           mkdir -p ~/.local/share/fonts
           cp assets/fonts/*.ttf ~/.local/share/fonts/
           fc-cache -f
-          fc-match "Lalezar"
-          fc-match "Baloo Bhaijaan 2"
 
-      - name: Python packages
+      - name: "تجهيز: مكتبات بايثون"
+        if: steps.plan.outputs.run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: LivePortrait code (lip movement, github.com/KwaiVGI/LivePortrait, MIT)
+      - name: "تجهيز: LivePortrait"
+        if: steps.plan.outputs.run == 'true'
         run: |
           git init -q LivePortrait
           git -C LivePortrait fetch -q --depth 1 https://github.com/KwaiVGI/LivePortrait.git 9b294b3d0536135442ea73cb01e6cb3ca7029dd3
           git -C LivePortrait checkout -q FETCH_HEAD
 
-      - name: LivePortrait weights (cached)
+      - name: "تجهيز: أوزان LivePortrait المحفوظة"
         id: lpw
+        if: steps.plan.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: LivePortrait/pretrained_weights
           key: liveportrait-weights-v1
 
-      - name: Download LivePortrait weights
-        if: steps.lpw.outputs.cache-hit != 'true'
-        run: |
-          python -c "from huggingface_hub import snapshot_download; snapshot_download('KwaiVGI/LivePortrait', local_dir='LivePortrait/pretrained_weights', allow_patterns=['liveportrait/*', 'insightface/*'])"
-          ls -R LivePortrait/pretrained_weights | head -40
+      - name: "تجهيز: تنزيل أوزان LivePortrait"
+        if: steps.plan.outputs.run == 'true' && steps.lpw.outputs.cache-hit != 'true'
+        run: python -c "from huggingface_hub import snapshot_download; snapshot_download('KwaiVGI/LivePortrait', local_dir='LivePortrait/pretrained_weights', allow_patterns=['liveportrait/*', 'insightface/*'])"
 
-      - name: Make the short
+      - name: "1 القصة"
+        if: steps.plan.outputs.run == 'true'
         env:
-          MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
-          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
-          TOPIC: ${{ github.event.inputs.topic }}
-          OUT_DIR: out
-          LP_DIR: ${{ github.workspace }}/LivePortrait
-        run: python zk_short.py
+          SLOT: ${{ steps.plan.outputs.slot }}
+        run: python zk_short.py --stage story
 
-      - name: Keep the result
-        if: always()
+      - name: "2 الصور"
+        if: steps.plan.outputs.run == 'true'
+        run: python zk_short.py --stage images
+
+      - name: "3 الأصوات"
+        if: steps.plan.outputs.run == 'true'
+        run: python zk_short.py --stage voices
+
+      - name: "4 حركة الفم"
+        if: steps.plan.outputs.run == 'true'
+        run: python zk_short.py --stage mouths
+
+      - name: "5 تركيب الفيديو"
+        if: steps.plan.outputs.run == 'true'
+        run: python zk_short.py --stage video
+
+      - name: "6 العنوان والنبذة والوسوم"
+        if: steps.plan.outputs.run == 'true'
+        run: python zk_short.py --stage meta
+
+      - name: "7 حفظ الحلقة في الإصدارات"
+        if: steps.plan.outputs.run == 'true'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          gh release create "$TAG" "$EP_DIR/short.mp4" "$EP_DIR/report.json" "$EP_DIR/cover.jpg" \
+            --title "$(cat "$EP_DIR/title.txt")" --notes-file "$EP_DIR/notes.md"
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/data/last.json" --jq .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/data/last.json" -f message="episode $TAG" \
+              -f content="$(base64 -w0 "$EP_DIR/report.json")" -f sha="$SHA" > /dev/null
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/data/last.json" -f message="episode $TAG" \
+              -f content="$(base64 -w0 "$EP_DIR/report.json")" > /dev/null
+          fi
+
+      - name: "حفظ حالة الحلقة عند الفشل"
+        if: failure() && steps.plan.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: short-${{ github.run_number }}
+          name: failed-${{ github.run_number }}
           path: |
-            out/**/short.mp4
-            out/**/story.json
-            out/**/report.json
-          retention-days: 3
+            out/ep/state.json
+            out/ep/story.json
+          retention-days: 7
