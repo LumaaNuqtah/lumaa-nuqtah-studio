@@ -1,0 +1,59 @@
+name: make-short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "موضوع الحلقة (اتركه فاضي للموضوع التلقائي)"
+        required: false
+        default: ""
+
+concurrency:
+  group: make-short
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: System tools and fonts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-core
+          mkdir -p ~/.local/share/fonts
+          cp assets/fonts/*.ttf ~/.local/share/fonts/
+          fc-cache -f
+          fc-match "Lalezar"
+          fc-match "Baloo Bhaijaan 2"
+
+      - name: Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Make the short
+        env:
+          MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          OUT_DIR: out
+        run: python zk_short.py
+
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}
+          path: |
+            out/**/short.mp4
+            out/**/story.json
+            out/**/report.json
+          retention-days: 3
