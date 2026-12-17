@@ -1,0 +1,8 @@
+numpy<2.0.0
+opencv-python-headless==4.10.0.84
+huggingface_hub
+safetensors==0.5.3
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0
+torchaudio==2.6.0
+chatterbox-tts==0.1.7
