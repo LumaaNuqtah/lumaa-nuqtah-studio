@@ -107,7 +107,7 @@ STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جدا�
   إذا ما فيه حدث معيّن استخدم لبسهم المعتاد: كيكي جاكيت أصفر وتيشيرت أبيض وشورت جينز، وزوزو تيشيرت أخضر وشورت بني.
   اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
-{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
+{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "punch": رقم اللقطة اللي فيها القفلة من 1 إلى 7, "reaction": "laugh أو shock أو idea أو spooky حسب نوع القفلة", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
 
 REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعودي. راجع هذه الحلقة:
 {story}
@@ -446,6 +446,11 @@ def parse_story(text):
     if not (70 <= words <= 118):
         raise ValueError(f"word count {words} out of range")
     st["outfits"] = clean_outfits(st.get("outfits"))
+    try:
+        st["punch"] = min(max(int(st.get("punch") or 6), 1), len(shots))
+    except (TypeError, ValueError):
+        st["punch"] = min(6, len(shots))
+    st["reaction"] = st.get("reaction") if st.get("reaction") in REACTIONS else "laugh"
     return st
 
 
@@ -1158,6 +1163,97 @@ def overlay_bell(frame, t):
     return (frame.astype(np.float32) * (1 - a) + warped[..., :3].astype(np.float32) * a).astype(np.uint8)
 
 
+# ---------------------------------------------------------------- punchline effects
+# At the punchline: a 3D reaction emoji pops (Microsoft Fluent Emoji, MIT), the camera punches in with a short shake,
+# and a cartoon sound plays (BigSoundBank, CC0). See assets/CREDITS.md.
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+REACTIONS = {
+    "laugh": (["face_with_tears_of_joy", "rolling_on_the_floor_laughing", "grinning_squinting_face"],
+              ["boing1", "boing2", "boing3", "planted"]),
+    "shock": (["astonished_face", "face_screaming_in_fear", "exploding_head", "face_with_open_mouth"],
+              ["boing2", "block", "planted"]),
+    "idea": (["light_bulb"], ["ding"]),
+    "spooky": (["ghost"], ["spooky"]),
+}
+_EMOJI = {}
+
+
+def punch_fx(story, segments):
+    """Time and assets of the punchline effect, or None if anything is missing."""
+    try:
+        real = [sg for sg in segments if not sg.get("cta")]
+        k = min(max(int(story.get("punch") or 6), 1), len(real)) - 1
+        seg = real[k]
+        if not seg["words"]:
+            return None
+        t = seg["off"] + seg["words"][-1][1] - 0.2
+        emo, snd = REACTIONS.get(story.get("reaction"), REACTIONS["laugh"])
+        rnd = random.Random(story.get("title", ""))
+        e, a = os.path.join(ASSETS, "emoji", rnd.choice(emo) + ".png"), os.path.join(ASSETS, "sfx", rnd.choice(snd) + ".wav")
+        if not (os.path.exists(e) and os.path.exists(a)):
+            return None
+        return {"t": round(t, 3), "emoji": e, "sfx": a, "reaction": story.get("reaction", "laugh")}
+    except Exception as ex:  # noqa: BLE001 - effects are extra; never block an episode
+        log("punch fx skipped:", str(ex)[:120])
+        return None
+
+
+def punch_camera(frame, dt):
+    """Punch-in zoom (ease out, then settle) with a short shake, dt = seconds since the punchline."""
+    if dt < 0 or dt > 0.9:
+        return frame
+    z = 1.0 + 0.12 * (np.sin(min(dt / 0.25, 1) * np.pi / 2) if dt < 0.25 else max(0.0, 1 - (dt - 0.25) / 0.65))
+    sx = 14 * np.sin(dt * 70) * (1 - dt / 0.4) if dt < 0.4 else 0.0
+    sy = 10 * np.cos(dt * 83) * (1 - dt / 0.4) if dt < 0.4 else 0.0
+    m = np.float32([[z, 0, (1 - z) * W / 2 + sx], [0, z, (1 - z) * H / 2 + sy]])
+    return cv2.warpAffine(frame, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+
+def overlay_emoji(frame, path, dt, size=300, center=(W - 230, 560)):
+    """Emoji pops in with a springy overshoot, wobbles, then fades out; dt = seconds since the punchline."""
+    if dt < 0 or dt > 1.4:
+        return frame
+    if path not in _EMOJI:
+        _EMOJI[path] = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+    em = _EMOJI[path]
+    if em is None or em.shape[2] != 4:
+        return frame
+    p = min(dt / 0.18, 1.0)
+    scale = (1 - np.exp(-6 * p) * np.cos(2.5 * np.pi * p)) if dt < 0.5 else 1.0
+    alpha = 1.0 if dt < 1.1 else max(0.0, 1 - (dt - 1.1) / 0.3)
+    ang = 10 * np.sin(dt * 12) * np.exp(-dt * 2)
+    s = size * max(scale, 0.05) / em.shape[1]
+    m = cv2.getRotationMatrix2D((em.shape[1] / 2, em.shape[0] / 2), ang, s)
+    m[0, 2] += center[0] - em.shape[1] / 2
+    m[1, 2] += center[1] - em.shape[0] / 2
+    warped = cv2.warpAffine(em, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    a = warped[..., 3:4].astype(np.float32) / 255.0 * alpha
+    return (frame.astype(np.float32) * (1 - a) + warped[..., :3].astype(np.float32) * a).astype(np.uint8)
+
+
+def final_audio(audio_path, fx, total, out_path):
+    """Voice + punchline sound, then two-pass loudness normalisation to -14 LUFS (true peak -1.5 dB)."""
+    inputs, graph = ["-i", audio_path], "[0:a]aresample=44100[v]"
+    if fx:
+        ms = int(fx["t"] * 1000)
+        inputs += ["-i", fx["sfx"]]
+        graph += f";[1:a]aresample=44100,volume=0.55,adelay={ms}|{ms}[s];[v][s]amix=inputs=2:normalize=0:duration=first[v]"
+    graph += f";[v]apad,atrim=0:{total:.3f}[m]"
+    probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *inputs, "-filter_complex",
+                            graph + ";[m]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[o]", "-map", "[o]", "-f", "null", "-"],
+                           capture_output=True, text=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", probe.stderr, flags=re.S)
+    if m:
+        j = json.loads(m.group(0))
+        ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+              f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+    else:
+        ln = "loudnorm=I=-14:TP=-1.5:LRA=11"
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs, "-filter_complex",
+                    graph + f";[m]{ln},aresample=48000[o]", "-map", "[o]", "-c:a", "aac", "-b:a", "192k", out_path], check=True)
+    return out_path
+
+
 # ---------------------------------------------------------------- render
 def cover(img):
     h, w = img.shape[:2]
@@ -1185,11 +1281,12 @@ def kenburns_frames(img, n, mode, levels=None, flags=None):
         yield cv2.warpAffine(src, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def render(images, segments, total, ass_path, audio_path, out_path, mouths=None):
+def render(images, segments, total, ass_path, audio_path, out_path, mouths=None, fx=None):
     raw = out_path + ".video.mp4"
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
-           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
-           "-pix_fmt", "yuv420p", raw]
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p",
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", raw]
     pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     xf = int(0.35 * FPS)
     total_frames = int(round(total * FPS))
@@ -1213,6 +1310,9 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None)
                 a = (k + 1) / (len(prev_tail) + 1)
                 fr = cv2.addWeighted(prev_tail[k], 1 - a, fr, a, 0)
             clean = fr
+            if fx:
+                dt = written / FPS - fx["t"]
+                fr = overlay_emoji(punch_camera(fr, dt), fx["emoji"], dt)
             if cta_t0 is not None and written / FPS >= cta_t0:
                 fr = overlay_bell(fr, written / FPS - cta_t0)
             pr.stdin.write(fr.tobytes())
@@ -1226,12 +1326,14 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None)
     pr.stdin.close()
     if pr.wait() != 0:
         raise RuntimeError("video encode failed")
+    mixed = final_audio(audio_path, fx, total, out_path + ".audio.m4a")
     ass_arg = ass_path.replace("\\", "/").replace(":", "\\:")
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", audio_path,
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-i", mixed,
                     "-vf", f"ass='{ass_arg}'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
-                    out_path], check=True)
+                    "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-color_range", "tv", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out_path], check=True)
     os.remove(raw)
+    os.remove(mixed)
 
 
 def build_audio(segments, folder, total, single=False):
@@ -1448,8 +1550,10 @@ def run_stage(stage, folder):
                           open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
                 ass = os.path.join(folder, "captions.ass")
                 build_ass(st["segments"], story["title"], ass)
+                fx = punch_fx(story, st["segments"])
+                st["fx"] = {k: (os.path.basename(v) if k in ("emoji", "sfx") else v) for k, v in (fx or {}).items()}
                 render(st["images"], st["segments"], st["total"], ass, st["audio"], os.path.join(folder, "short.mp4"),
-                       st["mouths"])
+                       st["mouths"], fx)
                 cv2.imwrite(os.path.join(folder, "cover.jpg"), cv2.resize(cv2.imread(st["images"][0]), (360, 640),
                             interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
                 event("video", "ffmpeg", True, f"{st['total']:.1f}s")
@@ -1477,7 +1581,7 @@ def write_report(folder, story, st):
         "title": story["title"], "topic": st.get("topic"), "kind": st.get("kind"), "audience": st.get("audience"),
         "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
-        "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "slot": st.get("slot"), "created": st.get("created"),
+        "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
