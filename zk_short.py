@@ -351,7 +351,11 @@ def load_trends(limit=12):
     except (OSError, ValueError):
         return "- (لا يوجد)", 0
     rows = [x for x in d.get("items", []) if x.get("title") and not unsafe(x["title"])][:limit]
-    return ("\n".join(f"- {x['title']} ({x.get('score', '?')}x)" for x in rows) or "- (لا يوجد)"), len(rows)
+    themes = [t for t in d.get("themes", []) if isinstance(t, str) and not unsafe(t)][:8]
+    text = "\n".join(f"- {x['title']} ({x.get('score', '?')}x)" for x in rows) or "- (لا يوجد)"
+    if themes:
+        text += "\nأنماط الضحك المشتركة في الناجح هالأسبوع:\n" + "\n".join(f"- {t}" for t in themes)
+    return text, len(rows)
 
 
 def make_idea(cal, kind, hist):
