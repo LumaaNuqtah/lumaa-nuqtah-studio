@@ -102,7 +102,8 @@ function episodes_() {
       failovers: (rep.events || []).filter(function (e) { return !e.ok; }),
       video: mp4 ? mp4.browser_download_url : '', videoId: mp4 ? mp4.id : 0,
       sizeMB: mp4 ? Math.round(mp4.size / 104857.6) / 10 : 0,
-      cover: cover ? cover.browser_download_url : '', published: pub, ytId: props.getProperty('yt:' + r.tag_name) || '',
+      cover: cover ? cover.browser_download_url : '', published: pub,
+      ytId: props.getProperty('yt:' + r.tag_name) || (ytMark_(r) || {}).id || '', kind: rep.kind || '', audience: rep.audience || '',
       page: r.html_url
     };
   });
@@ -402,22 +403,36 @@ function channelTitles_() {
   return titles;
 }
 
+// The YouTube id and upload time live in the release body itself (<!--yt:ID:ms-->), so nothing piles up in script properties.
+function ytMark_(rel) {
+  var m = /<!--yt:([\w-]+):(\d+)-->/.exec(rel.body || '');
+  return m ? { id: m[1], t: Number(m[2]) } : null;
+}
+
+function markRelease_(rel, id, t) {
+  if (ytMark_(rel)) return;
+  var body = (rel.body || '') + '\n<!--yt:' + id + ':' + (t || Date.now()) + '-->\n';
+  gh_('/repos/' + REPO + '/releases/' + rel.id, 'patch', { body: body });
+  rel.body = body;
+}
+
 function publishOne_(rel, rep, titles) {
   var props = PropertiesService.getScriptProperties();
   var mp4 = (rel.assets || []).filter(function (a) { return a.name === 'short.mp4'; })[0];
   if (!mp4) return null;
   var title = String(rep.title || rel.name).slice(0, 100);
-  if (titles[title]) { props.setProperty('yt:' + rel.tag_name, titles[title]); return { tag: rel.tag_name, id: titles[title], skipped: true }; }
+  if (titles[title]) { props.setProperty('yt:' + rel.tag_name, titles[title]); markRelease_(rel, titles[title]); return { tag: rel.tag_name, id: titles[title], skipped: true }; }
   var tags = (rep.hashtags || []).map(function (t) { return String(t).replace(/^#/, '').replace(/_/g, ' '); }).slice(0, 30);
   var resource = {
     snippet: { title: title, description: (String(rep.description || '') + '\n\n' + (rep.hashtags || []).join(' ')).slice(0, 4900),
-               tags: tags, categoryId: '27', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
+               tags: tags, categoryId: '23', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
     status: { privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true }
   };
   var r = UrlFetchApp.fetch(mp4.browser_download_url, { followRedirects: true, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('تعذر تنزيل الفيديو ' + rel.tag_name + ' (' + r.getResponseCode() + ')');
   var video = YouTube.Videos.insert(resource, 'snippet,status', r.getBlob().setName('short.mp4').setContentType('video/mp4'));
   props.setProperty('yt:' + rel.tag_name, video.id);
+  markRelease_(rel, video.id);
   var pub = JSON.parse(props.getProperty('pub:' + rel.tag_name) || '{}');
   pub.youtube = riyadhTime_(new Date());
   props.setProperty('pub:' + rel.tag_name, JSON.stringify(pub));
@@ -455,8 +470,12 @@ function autoPublish() {
   try {
     var props = PropertiesService.getScriptProperties();
     var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
-    var todo = rels.filter(function (r) { return !props.getProperty('yt:' + r.tag_name); }).reverse();  // oldest first
-    if (!todo.length) { props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' })); return 'لا شيء جديد للنشر'; }
+    var todo = rels.filter(function (r) {
+      var hasMp4 = (r.assets || []).some(function (a) { return a.name === 'short.mp4'; });
+      return hasMp4 && !props.getProperty('yt:' + r.tag_name) && !ytMark_(r);
+    }).reverse();  // oldest first
+    var cleaned = cleanupVideos_(rels);
+    if (!todo.length) { props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -464,7 +483,7 @@ function autoPublish() {
       var res = publishOne_(todo[i], rep, titles);
       if (res) { done.push(res); titles[rep.title] = res.id; }
     }
-    var msg = done.length ? done.map(function (d) { return d.tag + ' ← ' + d.id + (d.skipped ? ' (موجود من قبل)' : ' (' + d.status + ')'); }).join('، ') : 'لا شيء جاهز للنشر';
+    var msg = (done.length ? done.map(function (d) { return d.tag + ' ← ' + d.id + (d.skipped ? ' (موجود من قبل)' : ' (' + d.status + ')'); }).join('، ') : 'لا شيء جاهز للنشر') + cleaned;
     props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: msg, ok: true }));
     return msg;
   } catch (e) {
@@ -473,6 +492,37 @@ function autoPublish() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Two days after an episode reaches YouTube its video file is deleted from GitHub; the release keeps the title,
+// description, report.json and the one-line idea the engine reads to avoid repeats. Old script properties are pruned.
+var KEEP_VIDEO_HOURS = 48;
+function cleanupVideos_(rels) {
+  var props = PropertiesService.getScriptProperties(), removed = 0;
+  try {
+    rels.forEach(function (r) {
+      var mark = ytMark_(r), id = props.getProperty('yt:' + r.tag_name);
+      if (!mark && id) {                                   // episodes published before the marker existed
+        var pub = JSON.parse(props.getProperty('pub:' + r.tag_name) || '{}');
+        var t = pub.youtube ? new Date(pub.youtube.replace(' ', 'T') + ':00+03:00').getTime() : Date.now();
+        markRelease_(r, id, t);
+        mark = ytMark_(r);
+      }
+      if (!mark || Date.now() - mark.t < KEEP_VIDEO_HOURS * 3600000) return;
+      var mp4 = (r.assets || []).filter(function (a) { return a.name === 'short.mp4'; })[0];
+      if (mp4) { gh_('/repos/' + REPO + '/releases/assets/' + mp4.id, 'delete'); removed++; }
+    });
+    var keep = {};
+    rels.forEach(function (r) { keep[r.tag_name] = true; });
+    var all = props.getProperties();
+    Object.keys(all).forEach(function (k) {
+      var m = /^(yt|pub):(ep-.+)$/.exec(k);
+      if (m && !keep[m[2]]) props.deleteProperty(k);
+    });
+  } catch (e) {
+    return ' — تنظيف الفيديوهات تعذر: ' + String(e).slice(0, 120);
+  }
+  return removed ? ' — حُذف ملف ' + removed + ' فيديو من GitHub بعد يومين من نشره' : '';
 }
 
 function setupAutoPublish() {
