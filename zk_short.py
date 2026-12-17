@@ -625,6 +625,74 @@ def approx_words(text, a, b):
     return out
 
 
+# Exact word timings by forced alignment of the known script against the voice (wav2vec2 Arabic CTC model +
+# torchaudio forced_align), so each caption word appears the moment it is spoken. Falls back to approx_words.
+ALIGN_MODEL = os.environ.get("ALIGN_DIR") or "jonatasgrosman/wav2vec2-large-xlsr-53-arabic"
+_ALIGNER = None
+
+
+def _aligner():
+    global _ALIGNER
+    if _ALIGNER is None:
+        from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor, logging as tf_logging
+        tf_logging.set_verbosity_error()
+        proc = Wav2Vec2Processor.from_pretrained(ALIGN_MODEL)
+        model = Wav2Vec2ForCTC.from_pretrained(ALIGN_MODEL).eval()
+        _ALIGNER = (proc, model)
+    return _ALIGNER
+
+
+def align_words(text, wav_path, a, b, pad=0.2):
+    """Word (start, end, word) times inside [a, b] seconds of wav_path; any failure returns approx_words."""
+    try:
+        import soundfile as sf
+        import torch
+        import torchaudio.functional as F
+        proc, model = _aligner()
+        audio, sr = sf.read(wav_path, dtype="float32")
+        if audio.ndim > 1:
+            audio = audio.mean(1)
+        s0, s1 = max(0.0, a - pad), min(len(audio) / sr, b + pad)
+        x = torch.from_numpy(audio[int(s0 * sr):int(s1 * sr)].copy())
+        if sr != 16000:
+            x = F.resample(x, sr, 16000)
+        with torch.inference_mode():
+            em = torch.log_softmax(model(x[None]).logits, -1)
+        vocab = proc.tokenizer.get_vocab()
+        words = text.split()
+        keep = ["".join(c for c in w if c in vocab and c != "|") for w in words]
+        idx = [i for i, w in enumerate(keep) if w]
+        if not idx:
+            raise ValueError("no alignable letters")
+        toks = []
+        for n, i in enumerate(idx):
+            toks += [vocab[c] for c in keep[i]]
+            if n < len(idx) - 1:
+                toks.append(vocab["|"])
+        if em.shape[1] < len(toks):
+            raise ValueError("audio too short for text")
+        ali, scores = F.forced_align(em, torch.tensor([toks], dtype=torch.int32), blank=vocab["<pad>"])
+        spans = F.merge_tokens(ali[0], scores[0].exp())
+        sec = x.shape[0] / 16000 / em.shape[1]
+        times, k = {}, 0
+        for n, i in enumerate(idx):
+            m = len(keep[i])
+            ws = spans[k:k + m]
+            times[i] = (s0 + ws[0].start * sec, s0 + ws[-1].end * sec)
+            k += m + (1 if n < len(idx) - 1 else 0)
+        out, last = [], (a, a)
+        for i, w in enumerate(words):
+            t = times.get(i)
+            if t is None:                       # a word with no letters (emoji, punctuation): stick it to the previous one
+                t = (last[1], last[1] + 0.05)
+            out.append((round(t[0], 3), round(max(t[1], t[0] + 0.06), 3), w))
+            last = t
+        return out
+    except Exception as e:  # noqa: BLE001 - timing is cosmetic; the episode never fails because of it
+        log("align fallback:", str(e)[:120])
+        return approx_words(text, a, b)
+
+
 def _find_audio(o):
     if isinstance(o, dict):
         for k in ("data", "audio"):
@@ -753,7 +821,7 @@ def make_voices(shots, folder, lead=0.45, gap=0.30):
         for i, (s, (a, b)) in enumerate(zip(shots, spans)):
             t0 = 0.0 if i == 0 else lead + (spans[i - 1][1] + a) / 2
             segments.append({"speaker": s["speaker"], "audio": path, "off": lead, "t0": t0,
-                             "words": approx_words(s["line"], a, b)})
+                             "words": align_words(s["line"], path, a, b)})
         total = lead + dur + 0.5
         for i, seg in enumerate(segments):
             seg["t1"] = segments[i + 1]["t0"] if i + 1 < len(segments) else total
@@ -769,7 +837,7 @@ def make_voices(shots, folder, lead=0.45, gap=0.30):
         namaa_line(s["line"], s["speaker"], path)
         a, b, _ = speech_span(path)
         off = t + (lead if i == 0 else 0)
-        segments.append({"speaker": s["speaker"], "audio": path, "words": approx_words(s["line"], a, b),
+        segments.append({"speaker": s["speaker"], "audio": path, "words": align_words(s["line"], path, a, b),
                          "off": off, "t0": t, "t1": off + b + gap})
         t = off + b + gap
         log(f"voice {i} OK via namaa")
