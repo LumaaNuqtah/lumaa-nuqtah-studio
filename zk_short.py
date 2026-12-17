@@ -321,7 +321,18 @@ def pick_kind(cal, rnd):
     if any(k <= 3 for _, k in cal["soon"]) and rnd.random() < 0.3:
         return "occasion"
     names = list(KINDS)
-    return rnd.choices(names, weights=[KINDS[n][1] for n in names])[0]
+    learned = load_weights()
+    return rnd.choices(names, weights=[learned.get(n, KINDS[n][1]) for n in names])[0]
+
+
+def load_weights():
+    """Kind shares learned from the channel's own first-week numbers (data/weights.json, written by the dashboard)."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "weights.json")
+    try:
+        w = json.load(open(p, encoding="utf-8")).get("weights", {})
+        return {k: float(v) for k, v in w.items() if k in KINDS and float(v) > 0}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
 
 
 def kind_info(kind):
