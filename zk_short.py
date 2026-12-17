@@ -80,7 +80,8 @@ STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جدا�
 الوقت والمناسبة: {calendar}
 الشروط:
 - الضحك هو الأساس: افتتاحية تشد من أول ثانية، وتصاعد، ثم «قفلة» أو قلبة مفاجئة تضحك في اللقطة السادسة أو السابعة.
-- اللهجة سعودية بيضاء طبيعية مثل كلام البيت، بدون فصحى ولا كلام كتب.
+- اللهجة سعودية بيضاء طبيعية مثل كلام البيت، بدون فصحى ولا كلام كتب، وممنوع كلمات اللهجات الثانية مثل: هسه، دلوقتي، عايز، عاوز، إزاي، ليه، كده، بدي، شو، هيك، منيح، كتير، مش.
+- بدون شتائم ولا كلمات جارحة (مثل غبي، حمار، أهبل)، الضحك من الموقف نفسه.
 - 7 لقطات بالضبط، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 8 إلى 16 كلمة.
 - المجموع الكلي للكلام بين 85 و110 كلمة حتى تكون الحلقة قرابة 40 ثانية.
 - آخر لقطة تختم بسؤال أو تحدي للمشاهد يجاوب عليه في التعليقات.
@@ -100,7 +101,7 @@ REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعود
 {story}
 1) إذا فيها مقلب ممكن يؤذي أحد لو قلده طفل (نار، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) غيّره لمقلب آمن بنفس روح النكتة.
 2) صحح أي معلومة غير صحيحة بحيث تصير صحيحة 100%.
-3) صحح الأخطاء الإملائية والنحوية، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح) بمقابلها السعودي.
+3) صحح الأخطاء الإملائية والنحوية، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح، هسه، دلوقتي، عايز، ليه، كده، مش) بمقابلها السعودي، واحذف أي شتيمة أو كلمة جارحة مثل غبي.
 4) حافظ على الضحك والقفلة ولا تحوّل الحلقة لكلام وعظي أو تعليمي.
 5) لا تغيّر عدد اللقطات ولا المتكلم ولا وصف المشاهد، وخل طول كل سطر من 8 إلى 16 كلمة.
 6) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
@@ -245,6 +246,16 @@ DANGER_EN = re.compile(r"\b(fire|flame|flames|burn|burning|burnt|campfire|bonfir
                        r"knives|electric|electricity|socket|outlet|pill|pills|medicine|gas stove|firework|fireworks|skewer)\b", re.I)
 
 
+# Words from other dialects or insults: a script that keeps any of them after review is written again.
+NOT_SAUDI = re.compile(r"(^|\s)(و|ف)?(هسه|هسع|هلا?ق|هلأ|دلوقتي|عايز|عايزه|عاوز|عاوزه|ازاي|ليه|كده|كدا|بدي|بدك|شو|هيك|منيح|كتير|"
+                       r"مش|بتاع|اوي|خلاص كده|يا بنتي|يا ابني|غبي|غبيه|حمار|حماره|اهبل|تافه)(\s|$)")
+
+
+def not_saudi(text):
+    m = NOT_SAUDI.search(norm_ar(text))
+    return m.group(0).strip() if m else ""
+
+
 def unsafe(text):
     t = norm_ar(text)
     m = DANGER_AR.search(t) or DANGER_EN.search(str(text))
@@ -315,7 +326,7 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 الشروط: الفكرة مضحكة وجديدة، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
 الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: النار والحطب والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. المقالب تكون بأشياء آمنة مثل: تبديل الأغراض، الأصوات، الرسائل، الألوان، الأكل الآمن (ملح وسكر)، الاختباء، التمثيل، الألغاز.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
-أعد JSON فقط: {{"idea": "سطر واحد يوصف الفكرة كاملة مع القفلة", "audience": "kids أو teens أو all"}}"""
+أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة والقفلة بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
 
 
 def make_idea(cal, kind, hist):
@@ -391,7 +402,7 @@ def parse_story(text):
         if not s["line"].strip() or not str(s.get("scene", "")).strip():
             raise ValueError("empty line/scene")
     words = sum(len(s["line"].split()) for s in shots)
-    if not (60 <= words <= 140):
+    if not (70 <= words <= 118):
         raise ValueError(f"word count {words} out of range")
     return st
 
@@ -402,7 +413,7 @@ def make_story(plan):
                                  audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"])
     last = None
     for model in CHAT_MODELS:
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 j = ms_req("POST", "v1/chat/completions", {
                     "model": model, "max_tokens": 2500, "temperature": 0.8, "enable_thinking": False,
@@ -422,6 +433,9 @@ def make_story(plan):
                 bad = unsafe(" ".join([st["title"], st.get("setting", "")] + [s["line"] + " " + s["scene"] for s in st["shots"]]))
                 if bad:
                     raise ValueError(f"unsafe script: {bad}")
+                odd = not_saudi(" ".join([st["title"]] + [s["line"] for s in st["shots"]]))
+                if odd:
+                    raise ValueError(f"non-Saudi or rude word: {odd}")
                 log("story OK", model, "| reviewed |", st["title"])
                 event("story", model, True)
                 st["source"] = model
@@ -1134,7 +1148,7 @@ META_PROMPT = """هذه حلقة كوميدية قصيرة من قناة الأ�
 الكلام:
 {lines}
 اكتب للنشر في تيك توك ويوتيوب:
-1) description: نبذة من سطرين باللهجة السعودية البيضاء، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بدعوة للتعليق.
+1) description: نبذة من سطرين باللهجة السعودية البيضاء فقط، عربي بدون أي كلمة إنجليزية، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بدعوة للتعليق.
 2) hashtags: من 6 إلى 8 وسوم عربية مناسبة للحلقة (مقالب، ضحك، كرتون سعودي، وموضوعها)، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
 أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."]}}"""
 BASE_TAGS = ["#زوزو_وكيكي", "#مقالب", "#ضحك", "#كرتون_سعودي"]
@@ -1152,8 +1166,11 @@ def make_meta(story, topic):
             m = re.search(r"\{.*\}", txt, flags=re.S)
             d = json.loads(m.group(0)) if m else {}
             desc = fix_names(str(d.get("description", "")).strip())
+            desc = re.sub(r"\s*[—–-]?\s*[A-Za-z][A-Za-z0-9 ,'’!?.:;-]*", " ", desc)      # Arabic only: drop any English
+            desc = re.sub(r"[ \t]{2,}", " ", desc).strip()
             tags = ["#" + re.sub(r"[#\s]+", "_", str(t)).strip("_") for t in (d.get("hashtags") or []) if str(t).strip()]
-            if len(desc) < 20 or len(tags) < 3:
+            tags = [t for t in tags if not re.search(r"[A-Za-z]", t)]
+            if len(desc) < 20 or len(tags) < 3 or not_saudi(desc):
                 raise ValueError("meta too short")
             tags = list(dict.fromkeys(BASE_TAGS[:1] + tags))[:9]
             event("meta", model, True)
