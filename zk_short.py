@@ -2,6 +2,7 @@
 """ZuzuWaKiki short-video engine: story -> images -> voices -> captions -> 9:16 video.
 
 Sources (each with automatic failover to the next):
+  idea  : ModelScope chat, same chain, repeat-checked against all past episodes
   story : ModelScope chat (Qwen4-35B-A3B -> Qwen3.8-27B -> GLM-4.7-Flash)
   images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist)
   voices: Gemini TTS (whole episode, 2 voices, 1 request) -> NAMAA Saudi TTS on CPU (per line)
@@ -10,10 +11,12 @@ Sources (each with automatic failover to the next):
 Run all stages:   python zk_short.py
 Run one stage:    python zk_short.py --stage story|images|voices|mouths|video|meta   (folder = EP_DIR)
 Every stage records which source worked, every failover, request counts and timing in state.json/report.json.
+Ideas: every episode gets a fresh comedy idea (prank / daily-life / odd fact / riddle / season, or a Saudi occasion
+       from the Umm al-Qura + national-days calendar), checked against every past episode read from the GitHub releases.
 Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out),
-     EP_DIR (episode folder for --stage), TOPIC, SLOT, LP_DIR
+     EP_DIR (episode folder for --stage), TOPIC (owner's own idea), SLOT, LP_DIR, GH_TOKEN + GITHUB_REPOSITORY (history)
 """
-import base64, datetime, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import base64, datetime, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 import cv2
@@ -69,69 +72,278 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
 
 
 # ---------------------------------------------------------------- story
-STORY_PROMPT = """اكتب حلقة قصيرة جداً لقناة يوتيوب شورتس للأطفال اسمها «زوزو وكيكي».
-الشخصيات: كيكي (بنت، مرحة وسريعة البديهة) وزوزو (ولد، فضولي ويحب الأسئلة، يلبس نظارة).
-الموضوع: {topic}
+STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جداً لقناة يوتيوب «زوزو وكيكي» (أنيميشن عائلي يتابعه الأطفال والمراهقين والكبار).
+الشخصيات: كيكي (بنت، مرحة وذكية ومقالبها ما تخلص) وزوزو (ولد، فضولي ويلبس نظارة، يطيح في المقالب ويرد الصاع صاعين).
+نوع الحلقة: {kind_name} — {kind_rules}
+فكرة الحلقة: {idea}
+الجمهور: {audience_rules}
+الوقت والمناسبة: {calendar}
 الشروط:
-- اللهجة سعودية بيضاء مفهومة للأطفال، جمل قصيرة وواضحة، بدون كلمات صعبة.
+- الضحك هو الأساس: افتتاحية تشد من أول ثانية، وتصاعد، ثم «قفلة» أو قلبة مفاجئة تضحك في اللقطة السادسة أو السابعة.
+- اللهجة سعودية بيضاء طبيعية مثل كلام البيت، بدون فصحى ولا كلام كتب.
 - 7 لقطات بالضبط، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 8 إلى 16 كلمة.
 - المجموع الكلي للكلام بين 85 و110 كلمة حتى تكون الحلقة قرابة 40 ثانية.
-- أول لقطة تبدأ بسؤال أو موقف مشوّق يشد الطفل من أول ثانية.
-- في الوسط معلومة صحيحة ومفيدة يفهمها طفل عمره 6 سنوات.
-- آخر لقطة تختم بسؤال لطيف للمشاهد عن نفس الموضوع يجاوب عليه في التعليقات.
+- آخر لقطة تختم بسؤال أو تحدي للمشاهد يجاوب عليه في التعليقات.
 - استخدم كلمات سعودية فقط: «وش» بدل «شو»، «كذا» بدل «هيك»، «زين» بدل «منيح»، «وش رأيك» أو «تتوقعون» بدل «تفتكرون».
 - كل شخصية ترد على الثانية، ولا تسأل الشخصية وتجاوب نفسها في نفس السطر.
-- بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس».
-- المعلومات العلمية لازم تكون صحيحة 100% ومعروفة، لا تخترع ولا تبسّط لدرجة الخطأ.
-- حدد مكان واحد مناسب للموضوع للحلقة كلها (setting) بالإنجليزية بتفاصيل خلفية غنية، مثل حديقة فيها زهور ونحل وخلية.
-- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيات وتعابير وجوههم وعناصر الموضوع الظاهرة في الصورة (مثل النحل والزهور)، بدون أي نص مكتوب في الصورة.
+- أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم) يُذكر بالكلام فقط ولا يظهر في الصور.
+- المقالب آمنة تماماً ولا يتأذى منها أحد إذا قلدها طفل: ممنوع النار والكهرباء والأدوية والسكاكين والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
+- ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
+- أي معلومة تُذكر لازم تكون صحيحة 100% ومعروفة.
+- بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس»، وبدون أسماء ماركات أو ألعاب تجارية.
+- حدد مكان واحد مناسب للحلقة كلها (setting) بالإنجليزية بتفاصيل خلفية غنية.
+- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم المضحكة والأغراض المستخدمة في المقلب أو الموقف، بدون أي نص مكتوب في الصورة.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
-{{"title": "عنوان قصير جذاب", "setting": "English setting description", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
+{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
 
-REVIEW_PROMPT = """أنت مدقق علمي ولغوي لمحتوى أطفال. راجع هذه الحلقة:
+REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعودي. راجع هذه الحلقة:
 {story}
-1) صحح أي معلومة علمية غير دقيقة أو خاطئة في الكلام (line) بحيث تصير صحيحة 100% وبنفس الأسلوب واللهجة السعودية البيضاء.
-2) صحح الأخطاء الإملائية والنحوية، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح) بمقابلها السعودي.
-3) لا تغيّر عدد اللقطات ولا المتكلم ولا وصف المشاهد، وخل طول كل سطر من 8 إلى 16 كلمة.
-4) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
+1) إذا فيها مقلب ممكن يؤذي أحد لو قلده طفل (نار، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) غيّره لمقلب آمن بنفس روح النكتة.
+2) صحح أي معلومة غير صحيحة بحيث تصير صحيحة 100%.
+3) صحح الأخطاء الإملائية والنحوية، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح) بمقابلها السعودي.
+4) حافظ على الضحك والقفلة ولا تحوّل الحلقة لكلام وعظي أو تعليمي.
+5) لا تغيّر عدد اللقطات ولا المتكلم ولا وصف المشاهد، وخل طول كل سطر من 8 إلى 16 كلمة.
+6) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
 أعد JSON فقط بنفس الشكل تماماً بدون أي شرح."""
 
-TOPICS = [
-    # السماء والفضاء
-    "ليش السماء لونها أزرق", "ليش القمر يتغير شكله", "ليش الشمس تطلع من الشرق", "وش هي النجوم", "ليش يصير الليل والنهار",
-    "ليش نشوف القمر أحياناً بالنهار", "وش هو قوس قزح", "ليش الغيوم بيضاء", "من وين يجي المطر", "وش هو البرق والرعد",
-    "ليش الهواء يتحرك ويصير ريح", "كيف تصير الفصول الأربعة", "ليش الشمس حارة", "وش هي الأرض وكيف شكلها", "ليش ما نطيح من الأرض",
-    # الماء والطبيعة
-    "ليش البحر مالح", "كيف يصير الثلج", "وين يروح ماء المطر", "ليش الماء يغلي", "ليش الثلج يذوب", "كيف تطفو السفينة على الماء",
-    "ليش الصحراء فيها رمل كثير", "كيف تتكون الجبال", "وش هو الصدى في الجبال", "ليش الأشياء تطفو أو تغرق",
-    # النباتات
-    "كيف تطلع النبتة من البذرة", "ليش أوراق الشجر خضراء", "كيف تشرب النبتة الماء", "ليش النخلة تحب الشمس", "من وين يجي التمر",
-    "ليش الورد له ريحة حلوة", "كيف يطلع التفاح من الشجرة", "ليش نزرع الأشجار", "ليش بعض الأشجار تطيح أوراقها",
-    # الحيوانات
-    "كيف النحلة تسوي العسل", "ليش الجمل يصبر على العطش", "كيف يطير الطير", "كيف تتنفس السمكة تحت الماء", "ليش القطة تخرخر",
-    "ليش الزرافة رقبتها طويلة", "كيف تبني النملة بيتها", "ليش الفيل عنده خرطوم", "كيف يتغير لون الحرباء", "ليش البطريق ما يطير",
-    "كيف تصير الفراشة من اليرقة", "ليش الصقر نظره قوي", "كيف ينام الحصان", "ليش الدجاجة تبيض", "كيف تمشي السلحفاة وبيتها معها",
-    "ليش الكلب يحرك ذيله", "كيف يعيش الحوت في البحر", "ليش البومة تصحى بالليل",
-    # جسم الإنسان والصحة
-    "وش يصير لما ننام", "ليش لازم نشرب ماء كثير", "ليش نغسل أيدينا قبل الأكل", "ليش نفرش أسناننا", "كيف يدق القلب",
-    "ليش نتنفس", "كيف نشوف بعيوننا", "كيف نسمع بآذاننا", "ليش نعطس", "ليش نتثاوب", "ليش ناكل خضار وفواكه",
-    "ليش نحتاج نلعب ونتحرك", "ليش يطولون الأطفال ويكبرون", "ليش نحس بالجوع", "ليش الحليب مفيد للعظام",
-    # السلوك والقيم
-    "ليش لازم نرتب ألعابنا", "ليش نقول شكراً ولو سمحت", "كيف نكون أصدقاء طيبين", "ليش نساعد أهلنا في البيت",
-    "ليش نصدق في كلامنا", "كيف نتعامل لما نزعل", "ليش نشارك ألعابنا", "ليش نحافظ على نظافة الشارع",
-    "ليش نوفر الماء", "ليش نطفي الأنوار لما نطلع", "كيف نعتذر لما نغلط", "ليش نسمع كلام المعلم", "ليش نصبر وننتظر دورنا",
-    "كيف نعبر الشارع بأمان", "ليش نلبس حزام الأمان في السيارة",
-    # أشياء حولنا
-    "كيف يشتغل المغناطيس", "ليش الظل يتغير طوله", "كيف يطير البالون", "كيف تطير الطيارة", "ليش الثلاجة باردة",
-    "كيف يصير الصوت", "ليش الكورة تنط", "كيف تشتغل المرآة", "من وين يجي الخبز", "كيف يصير الورق",
+# ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
+KINDS = {
+    "prank": ("مقلب", 45, "مقلب حقيقي تسويه كيكي في زوزو أو العكس، أو يسوونه مع بعض على شخص يُذكر بالكلام. "
+              "المقلب ذكي ويضحك، وفي النهاية ينكشف أو ينقلب على صاحبه بطريقة مضحكة."),
+    "daily": ("موقف يومي", 20, "موقف مضحك من حياة السعوديين اليومية: المدرسة والواجبات، البيت والمطبخ، الجوال والألعاب، "
+              "السيارة والمشاوير، السوق، الاستراحة والطلعات، العزايم، الأهل والإخوان."),
+    "fact": ("معلومة غريبة", 15, "معلومة غريبة وصحيحة 100% ومعروفة، تنقال بأسلوب مضحك ومقلب صغير أو رهان بين الاثنين."),
+    "riddle": ("لغز وتحدي", 10, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة السادسة، "
+               "واللقطة السابعة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
+    "season": ("موسم ويوميات", 10, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
+}
+OCCASION_KIND = ("مناسبة", 0, "حلقة مضحكة وفرحة عن المناسبة المذكورة في الوقت والمناسبة، بروح العائلة السعودية "
+                 "(العيدية، اللبس الجديد، الحلويات، التجمعات، الأخضر والفخر بالوطن). الضحك على المواقف وليس على المناسبة نفسها، "
+                 "والشعائر الدينية والعلم السعودي يُحترمون ولا يُمزح عليهم.")
+CUSTOM_KIND = ("موضوع مختار", 0, "حلقة مضحكة عن الموضوع اللي اختاره صاحب القناة.")
+AUDIENCE = {
+    "kids": "الأطفال الصغار: جمل قصيرة وبسيطة وكلمات سهلة، ضحك واضح ومباشر.",
+    "teens": "المراهقين: كلام شبابي سعودي سريع وحيوي (مثل: مرة، يا شيخ، كفو، أبد، عاد، قسم)، مواقف المدرسة والجوال والألعاب والطلعات.",
+    "all": "العائلة كلها: ضحك يفهمه الصغير والكبير، بدون كلمات صعبة ولا تلميحات للكبار.",
+}
+
+# Saudi school calendar 1448 (2026-2027) from the Ministry of Education calendar; later years use the usual pattern.
+SCHOOL_1448 = [
+    ("2026-08-23", "2026-08-29", "أول أسبوع في المدارس بعد الإجازة الصيفية"),
+    ("2026-09-23", "2026-09-26", "إجازة اليوم الوطني"),
+    ("2026-11-20", "2026-11-28", "إجازة الخريف"),
+    ("2027-01-08", "2027-01-16", "إجازة منتصف العام"),
+    ("2027-01-17", "2027-01-21", "أول أسبوع في الفصل الدراسي الثاني"),
+    ("2027-02-19", "2027-02-22", "إجازة يوم التأسيس"),
+    ("2027-02-26", "2027-03-13", "إجازة عيد الفطر"),
+    ("2027-05-07", "2027-05-22", "إجازة عيد الأضحى"),
+    ("2027-06-25", "2027-08-21", "الإجازة الصيفية"),
 ]
+SEASONS = {12: "الشتاء: برد وكشتات وجلسات نار وشاي", 1: "الشتاء: برد وكشتات وجلسات نار وشاي",
+           2: "آخر الشتاء: جو حلو وطلعات برية", 3: "الربيع: أمطار وغبار أحياناً وطلعات",
+           4: "الربيع: الجو يبدأ يحر", 5: "بداية الصيف: الحر يشتد", 6: "الصيف: حر شديد ومكيفات",
+           7: "الصيف: حر شديد وسفر وإجازة", 8: "آخر الصيف: حر ورطوبة والاستعداد للمدارس",
+           9: "نهاية الصيف: حر يخف شوي", 10: "الخريف: الجو يبرد بالليل", 11: "الخريف: بداية البرد"}
+WEEKDAYS_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
 
 
-def topic_for_today():
-    """A different topic for every slot: walks the list day by day (3 slots a day) so topics do not repeat for a month."""
-    day = datetime.datetime.now(RIYADH).toordinal()
-    digits = re.sub(r"\D", "", os.environ.get("SLOT", "") or "") or "0"
-    return TOPICS[(day * 3 + int(digits)) % len(TOPICS)]
+def _hijri(d):
+    from hijridate import Gregorian
+    h = Gregorian(d.year, d.month, d.day).to_hijri()
+    return h.year, h.month, h.day
+
+
+def day_events(d):
+    """Occasions on one date: Hijri ones by the Umm al-Qura calendar, Saudi national days by fixed dates."""
+    ev = []
+    try:
+        _, hm, hd = _hijri(d)
+    except Exception:  # noqa: BLE001 - outside the Umm al-Qura table: Hijri occasions skipped, the rest still work
+        hm = hd = 0
+    if hm == 9:
+        ev.append(("رمضان" + (" (العشر الأواخر)" if hd >= 21 else ""), False))
+    if hm == 10 and hd <= 3:
+        ev.append(("عيد الفطر", True))
+    if hm == 12 and 8 <= hd <= 12:
+        ev.append(("موسم الحج", False))
+    if hm == 12 and hd == 9:
+        ev.append(("يوم عرفة", True))
+    if hm == 12 and 10 <= hd <= 13:
+        ev.append(("عيد الأضحى", True))
+    if hm == 1 and hd == 1:
+        ev.append(("بداية السنة الهجرية", False))
+    fixed = {(2, 22): "يوم التأسيس السعودي", (3, 11): "يوم العلم السعودي", (9, 23): "اليوم الوطني السعودي"}
+    if (d.month, d.day) in fixed:
+        ev.append((fixed[(d.month, d.day)], True))
+    return ev
+
+
+def school_status(d):
+    iso = d.isoformat()
+    if "2026-08-23" <= iso <= "2027-08-21":
+        for a, b, name in SCHOOL_1448:
+            if a <= iso <= b:
+                return name
+        return "أيام دراسة"
+    # other years: the usual Saudi pattern (summer from late June, school back in the last third of August)
+    if (d.month == 6 and d.day >= 25) or d.month == 7 or (d.month == 8 and d.day < 20):
+        return "الإجازة الصيفية"
+    if d.month == 8 and d.day >= 20:
+        return "العودة للمدارس"
+    return "أيام دراسة"
+
+
+def saudi_calendar(now=None):
+    now = now or datetime.datetime.now(RIYADH)
+    d = now.date()
+    today = day_events(d)
+    soon = []
+    for k in range(1, 8):
+        for name, major in day_events(d + datetime.timedelta(days=k)):
+            if major and name not in [n for n, _ in today] and name not in [n for n, _ in soon]:
+                soon.append((name, k))
+    try:
+        hy, hm, hd = _hijri(d)
+        hijri = f"{hd}/{hm}/{hy}هـ"
+    except Exception:  # noqa: BLE001
+        hijri = ""
+    wd = WEEKDAYS_AR[d.weekday()]
+    weekend = "نهاية الأسبوع" if d.weekday() in (4, 5) else ("ليلة الويكند" if d.weekday() == 3 else "")
+    hour = now.hour
+    part = "الصباح" if hour < 12 else "الظهر" if hour < 15 else "العصر" if hour < 18 else "المساء"
+    return {"date": d.isoformat(), "hijri": hijri, "weekday": wd, "weekend": weekend, "daypart": part,
+            "season": SEASONS[d.month], "school": school_status(d),
+            "today": [n for n, _ in today], "major_today": [n for n, m in today if m], "soon": soon}
+
+
+def calendar_line(cal):
+    parts = [f"اليوم {cal['weekday']} {cal['date']} ({cal['hijri']})" if cal["hijri"] else f"اليوم {cal['weekday']} {cal['date']}",
+             f"وقت النشر {cal['daypart']}", cal["season"], f"المدارس: {cal['school']}"]
+    if cal["weekend"]:
+        parts.append(cal["weekend"])
+    if cal["today"]:
+        parts.append("مناسبة اليوم: " + "، ".join(cal["today"]))
+    if cal["soon"]:
+        parts.append("قريباً: " + "، ".join(f"{n} " + ("بكرة" if k == 1 else "بعد يومين" if k == 2 else f"بعد {k} أيام")
+                                         for n, k in cal["soon"]))
+    return "، ".join(parts) + "."
+
+
+_AR_NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي", "ؤ": "و", "ئ": "ي"})
+
+
+def norm_ar(s):
+    s = re.sub(r"[\u064B-\u0652\u0640]", "", str(s)).translate(_AR_NORM)
+    return " ".join(re.sub(r"[^\w\s]", " ", s).split())
+
+
+def similarity(a, b):
+    import difflib
+    a, b = norm_ar(a), norm_ar(b)
+    if not a or not b:
+        return 0.0
+    ta, tb = set(w for w in a.split() if len(w) > 2), set(w for w in b.split() if len(w) > 2)
+    jac = len(ta & tb) / max(1, len(ta | tb))
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), jac)
+
+
+def episode_history(max_pages=60):
+    """Every past episode, newest first, read from the GitHub releases themselves (no extra file kept anywhere).
+    Each release body carries one hidden line <!--zk {...}--> with the episode's kind and one-line idea."""
+    repo, tok = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "")
+    if not repo:
+        return []
+    out = []
+    for page in range(1, max_pages + 1):
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}",
+                                     headers={"Accept": "application/vnd.github+json",
+                                              **({"Authorization": f"Bearer {tok}"} if tok else {})})
+        data = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+        for r in data:
+            if not str(r.get("tag_name", "")).startswith("ep-"):
+                continue
+            m = re.search(r"<!--zk (\{.*?\})-->", r.get("body") or "", flags=re.S)
+            info = {}
+            if m:
+                try:
+                    info = json.loads(m.group(1))
+                except ValueError:
+                    info = {}
+            out.append({"title": r.get("name") or "", "kind": info.get("kind", ""), "idea": info.get("idea", ""),
+                        "created": r.get("created_at", "")})
+        if len(data) < 100:
+            break
+    return out
+
+
+def pick_kind(cal, rnd):
+    if os.environ.get("TOPIC"):
+        return "custom"
+    if cal["major_today"] and rnd.random() < 0.67:
+        return "occasion"
+    if any(k <= 3 for _, k in cal["soon"]) and rnd.random() < 0.3:
+        return "occasion"
+    names = list(KINDS)
+    return rnd.choices(names, weights=[KINDS[n][1] for n in names])[0]
+
+
+def kind_info(kind):
+    return {"occasion": OCCASION_KIND, "custom": CUSTOM_KIND}.get(kind) or KINDS[kind]
+
+
+IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعودية اسمها «زوزو وكيكي» (كيكي بنت مقالبها ما تخلص، وزوزو ولد فضولي بنظارة).
+اقترح فكرة حلقة جديدة مدتها 40 ثانية.
+النوع: {kind_name} — {kind_rules}
+الوقت والمناسبة: {calendar}
+هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
+{history}
+{rejected}
+الشروط: الفكرة مضحكة وجديدة، آمنة تماماً لو قلدها طفل، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد.
+اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
+أعد JSON فقط: {{"idea": "سطر واحد يوصف الفكرة كاملة مع القفلة", "audience": "kids أو teens أو all"}}"""
+
+
+def make_idea(cal, kind, hist):
+    """One new idea that is not a repeat of any past episode (checked against the whole history, not just the prompt)."""
+    if kind == "custom":
+        return {"idea": os.environ["TOPIC"].strip(), "audience": "all", "similar": 0.0, "source": "manual"}
+    kname, _, krules = kind_info(kind)
+    recent = "\n".join(f"- {h['title']}" + (f" | {h['idea']}" if h["idea"] else "") for h in hist[:150]) or "- (لا يوجد)"
+    past = [h["idea"] for h in hist if h["idea"]] + [h["title"] for h in hist if h["title"]]
+    rejected, best = [], None
+    for attempt in range(5):
+        model = CHAT_MODELS[min(attempt // 2, len(CHAT_MODELS) - 1)]
+        try:
+            j = ms_req("POST", "v1/chat/completions", {
+                "model": model, "max_tokens": 600, "temperature": 1.0, "enable_thinking": False,
+                "messages": [{"role": "user", "content": IDEA_PROMPT.format(
+                    kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent,
+                    rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
+                    if rejected else "")}]}, timeout=120)
+            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            d = json.loads(m.group(0)) if m else {}
+            idea = str(d.get("idea", "")).strip()
+            if len(idea) < 15:
+                raise ValueError("idea too short")
+            aud = d.get("audience") if d.get("audience") in AUDIENCE else "all"
+            sim = max([similarity(idea, p) for p in past] or [0.0])
+            event("idea", model, True, f"similar {sim:.2f}")
+            cand = {"idea": fix_names(idea), "audience": aud, "similar": round(sim, 2), "source": model}
+            if best is None or sim < best["similar"]:
+                best = cand
+            if sim < 0.6:
+                return cand
+            rejected.append(idea)
+            log("idea too close to an old one", f"{sim:.2f}", idea[:80])
+        except Exception as e:  # noqa: BLE001 - failover on any source error
+            event("idea", model, False, e)
+            log("idea fail", model, str(e)[:160])
+            if "429" in str(e):
+                time.sleep(35)
+    if best:
+        return best
+    raise RuntimeError("no idea from any source")
 
 
 NAME_FIX = {"كيتي": "كيكي", "كيكى": "كيكي", "كيكيّ": "كيكي", "زوزوو": "زوزو", "زوزي": "زوزو"}
@@ -163,17 +375,20 @@ def parse_story(text):
     return st
 
 
-def make_story(topic):
+def make_story(plan):
+    kname, _, krules = kind_info(plan["kind"])
+    prompt = STORY_PROMPT.format(kind_name=kname, kind_rules=krules, idea=plan["idea"],
+                                 audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"])
     last = None
     for model in CHAT_MODELS:
         for attempt in range(2):
             try:
                 j = ms_req("POST", "v1/chat/completions", {
                     "model": model, "max_tokens": 2500, "temperature": 0.8, "enable_thinking": False,
-                    "messages": [{"role": "user", "content": STORY_PROMPT.format(topic=topic)}]}, timeout=180)
+                    "messages": [{"role": "user", "content": prompt}]}, timeout=180)
                 msg = j["choices"][0]["message"]
                 st = parse_story(msg.get("content") or "")
-                st.setdefault("setting", "a bright cozy place related to the topic, rich detailed background")
+                st.setdefault("setting", "a bright cozy Saudi family home, rich detailed background")
                 rv = ms_req("POST", "v1/chat/completions", {
                     "model": model, "max_tokens": 2500, "temperature": 0.2, "enable_thinking": False,
                     "messages": [{"role": "user", "content": REVIEW_PROMPT.format(
@@ -890,15 +1105,15 @@ def rerender(folder):
     log("RERENDER DONE", folder)
 
 
-META_PROMPT = """هذه حلقة أطفال قصيرة من قناة «زوزو وكيكي» بعنوان: {title}
-الموضوع: {topic}
+META_PROMPT = """هذه حلقة كوميدية قصيرة من قناة الأنيميشن السعودية «زوزو وكيكي» بعنوان: {title}
+الفكرة: {topic}
 الكلام:
 {lines}
 اكتب للنشر في تيك توك ويوتيوب:
-1) description: نبذة من سطرين باللهجة السعودية البيضاء، مشوّقة للأهل والأطفال، بدون مبالغة، وتنتهي بدعوة للإجابة في التعليقات.
-2) hashtags: من 6 إلى 8 وسوم عربية مناسبة للموضوع وللأطفال، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
+1) description: نبذة من سطرين باللهجة السعودية البيضاء، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بدعوة للتعليق.
+2) hashtags: من 6 إلى 8 وسوم عربية مناسبة للحلقة (مقالب، ضحك، كرتون سعودي، وموضوعها)، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
 أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."]}}"""
-BASE_TAGS = ["#زوزو_وكيكي", "#قصص_أطفال", "#تعليم_الأطفال", "#كرتون_أطفال"]
+BASE_TAGS = ["#زوزو_وكيكي", "#مقالب", "#ضحك", "#كرتون_سعودي"]
 
 
 def make_meta(story, topic):
@@ -923,7 +1138,7 @@ def make_meta(story, topic):
             event("meta", model, False, e)
             log("meta fail", model, str(e)[:160])
     event("meta", "template", True)
-    return {"description": f"{story['title']} زوزو وكيكي يكتشفون مع بعض {topic}. وش رأيكم؟ اكتبوا جوابكم في التعليقات!",
+    return {"description": f"{story['title']}! شوفوا وش صار بين زوزو وكيكي، وقولوا لنا رأيكم في التعليقات!",
             "hashtags": BASE_TAGS, "source": "template"}
 
 
@@ -952,12 +1167,25 @@ def run_stage(stage, folder):
     log("stage", stage)
     try:
         if stage == "story":
-            topic = os.environ.get("TOPIC") or topic_for_today()
-            log("topic:", topic)
-            story = make_story(topic)
+            cal = saudi_calendar()
+            slot = os.environ.get("SLOT", "manual")
+            rnd = random.Random(f"{cal['date']}-{slot}")
+            try:
+                hist = episode_history()
+                event("history", "github", True, f"{len(hist)} episodes")
+            except Exception as e:  # noqa: BLE001 - no history only weakens the repeat check, the episode still gets made
+                hist = []
+                event("history", "github", False, e)
+            kind = pick_kind(cal, rnd)
+            idea = make_idea(cal, kind, hist)
+            plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal)}
+            log("plan:", json.dumps(plan, ensure_ascii=False))
+            story = make_story(plan)
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            st.update({"topic": topic, "slot": os.environ.get("SLOT", "manual"), "title": story["title"],
-                       "created": now_iso(), "sources": {"story": story.get("source", "")}})
+            st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"],
+                       "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
+                       "slot": slot, "title": story["title"], "created": now_iso(),
+                       "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
             shots = story["shots"]
@@ -1007,7 +1235,9 @@ def run_stage(stage, folder):
 def write_report(folder, story, st):
     meta = st["meta"]
     report = {
-        "title": story["title"], "topic": st.get("topic"), "slot": st.get("slot"), "created": st.get("created"),
+        "title": story["title"], "topic": st.get("topic"), "kind": st.get("kind"), "audience": st.get("audience"),
+        "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
+        "history_count": st.get("history_count"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": round(st["total"], 1), "shots": len(story["shots"]),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"],
@@ -1018,7 +1248,9 @@ def write_report(folder, story, st):
         report["usage"][k] = report["usage"].get(k, 0) + v
     json.dump(report, open(os.path.join(folder, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
-        f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n")
+        f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n\n")
+        f.write("<!--zk " + json.dumps({"kind": st.get("kind"), "idea": st.get("topic"), "aud": st.get("audience")},
+                                       ensure_ascii=False).replace("--", "- -") + "-->\n")
     with open(os.path.join(folder, "title.txt"), "w", encoding="utf-8") as f:
         f.write(story["title"])
     log("DONE", json.dumps({k: report[k] for k in ("title", "seconds", "talking_mouths", "sources")}, ensure_ascii=False))
