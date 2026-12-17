@@ -478,7 +478,8 @@ function autoPublish() {
     }).reverse();  // oldest first
     var cleaned = cleanupVideos_(rels);
     if (!todo.length) {
-      cleaned += dailyJobs_(); props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
+      cleaned += dailyJobs_();
+      try { var eng = engageComments(); if (eng) cleaned += ' — تعليقات: ' + eng; } catch (e) { cleaned += ' — التعليقات تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -588,6 +589,98 @@ function dailyJobs_() {
     try { return ' — تعلّم: ' + learnFromNumbers(); } catch (e) { props.setProperty('learn:day', today); return ' — التعلّم تعذر: ' + String(e).slice(0, 120); }
   }
   return '';
+}
+
+// ------------------------------------------------------------------ comments: first comment, replies, spam
+// Official YouTube Data API only, as the channel itself. Spam lists: github.com/ThioJoe/YT-Spam-Lists (MIT).
+var SPAM_FILES = ['SpamDomainsList.txt', 'SpamAccountsList.txt', 'SpamThreadsList.txt'];
+var REPLIES_PER_DAY = 30, FIRST_COMMENTS_PER_TICK = 3;
+
+function spamWords_() {
+  var cache = CacheService.getScriptCache(), words = [];
+  SPAM_FILES.forEach(function (f) {
+    var txt = cache.get('spam:' + f);
+    if (!txt) {
+      var r = UrlFetchApp.fetch('https://raw.githubusercontent.com/ThioJoe/YT-Spam-Lists/main/' + f, { muteHttpExceptions: true });
+      txt = r.getResponseCode() === 200 ? r.getContentText() : '';
+      if (txt) cache.put('spam:' + f, txt.slice(0, 90000), 21600);
+    }
+    txt.split('\n').forEach(function (l) { l = l.trim().toLowerCase(); if (l && l.charAt(0) !== '#' && l.length > 3) words.push(l); });
+  });
+  return words;
+}
+
+function geminiShort_(prompt) {
+  var key = prop_('GEMINI_KEY'), models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
+  for (var i = 0; i < models.length; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                                generationConfig: { temperature: 0.8, maxOutputTokens: 200 } }) });
+    if (r.getResponseCode() !== 200) continue;
+    var j = JSON.parse(r.getContentText());
+    var t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ''; }).join('').trim();
+    if (t) return t;
+  }
+  return '';
+}
+
+function cleanReply_(t) {
+  t = String(t || '').replace(/["«»]/g, '').replace(/\s+/g, ' ').trim();
+  if (t === 'SKIP' || t.length < 2 || t.length > 220 || /https?:|www\.|\.com|@/i.test(t) || /[A-Za-z]{4,}/.test(t)) return '';
+  if (/اشترك|لايك|subscribe/i.test(t)) return '';
+  return t;
+}
+
+function engageComments() {
+  var props = PropertiesService.getScriptProperties(), today = riyadhDate_(new Date()), out = [];
+  if (props.getProperty('cm:day') !== today) { props.setProperty('cm:day', today); props.setProperty('cm:count', '0'); }
+  var used = Number(props.getProperty('cm:count') || 0);
+
+  // 1) first comment from the channel under each new episode: a question that invites answers
+  var rels = gh_('/repos/' + REPO + '/releases?per_page=15').filter(function (r) { return /^ep-/.test(r.tag_name); });
+  var posted = 0;
+  rels.forEach(function (r) {
+    var mk = ytMark_(r);
+    if (!mk || posted >= FIRST_COMMENTS_PER_TICK || /<!--fc:/.test(r.body || '') || Date.now() - mk.t < 10 * 60000) return;
+    if (Date.now() - mk.t > 3 * 86400000) return;
+    var q = cleanReply_(geminiShort_('اكتب تعليق واحد قصير جداً (سطر واحد) باللهجة السعودية من قناة «زوزو وكيكي» تحت حلقتها «' + r.name +
+      '»، يكون سؤال مضحك يخلي المشاهدين يجاوبون في الردود، بدون روابط وبدون طلب اشتراك أو لايك، وبدون إنجليزي. اكتب التعليق فقط.')) ||
+      'لو كنتوا مكان زوزو وكيكي وش بتسوون؟ 😂 جاوبونا تحت';
+    var c = YouTube.CommentThreads.insert({ snippet: { videoId: mk.id, topLevelComment: { snippet: { textOriginal: q } } } }, 'snippet');
+    gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--fc:' + c.id + '-->\n' });
+    posted++;
+  });
+  if (posted) out.push('أول تعليق تحت ' + posted + ' حلقة');
+
+  // 2) new viewer comments: spam out, friendly short replies in
+  var since = props.getProperty('cm:last') || new Date(Date.now() - 86400000).toISOString(), newest = since;
+  var list = YouTube.CommentThreads.list('snippet', { allThreadsRelatedToChannelId: CHANNEL_ID, order: 'time', maxResults: 50, textFormat: 'plainText' });
+  var spam = null, rejected = 0, held = 0, replied = 0;
+  (list.items || []).forEach(function (th) {
+    var top = th.snippet.topLevelComment, sn = top.snippet;
+    if (sn.publishedAt <= since) return;
+    if (sn.publishedAt > newest) newest = sn.publishedAt;
+    if ((sn.authorChannelId || {}).value === CHANNEL_ID) return;
+    var text = String(sn.textOriginal || sn.textDisplay || ''), low = text.toLowerCase();
+    spam = spam || spamWords_();
+    if (spam.some(function (w) { return low.indexOf(w) >= 0; })) {
+      YouTube.Comments.setModerationStatus(top.id, 'rejected', { banAuthor: true }); rejected++; return;
+    }
+    if (/https?:\/\/|www\./i.test(text)) { YouTube.Comments.setModerationStatus(top.id, 'heldForReview'); held++; return; }
+    if (used >= REPLIES_PER_DAY || th.snippet.totalReplyCount > 0) return;
+    var reply = cleanReply_(geminiShort_('أنت قناة الأنيميشن السعودية «زوزو وكيكي». رد على تعليق المشاهد هذا برد واحد قصير جداً (أقل من 15 كلمة) ' +
+      'باللهجة السعودية، لطيف ومضحك، بدون روابط وبدون طلب اشتراك أو لايك وبدون إنجليزي. إذا التعليق مسيء أو غير مفهوم أو فيه شيء غير لائق اكتب SKIP فقط.\nالتعليق: ' + text.slice(0, 500)));
+    if (!reply) return;
+    YouTube.Comments.insert({ snippet: { parentId: top.id, textOriginal: reply } }, 'snippet');
+    used++; replied++;
+  });
+  props.setProperty('cm:last', newest);
+  props.setProperty('cm:count', String(used));
+  if (replied) out.push('رد على ' + replied + ' تعليق (اليوم ' + used + ' من ' + REPLIES_PER_DAY + ')');
+  if (rejected) out.push('حذف ' + rejected + ' سبام');
+  if (held) out.push('حجز ' + held + ' تعليق فيه رابط للمراجعة');
+  return out.join('، ');
 }
 
 // ------------------------------------------------------------------ learning from the channel's own numbers
