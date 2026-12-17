@@ -30,6 +30,9 @@ jobs:
       GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
       TOPIC: ${{ github.event.inputs.topic }}
       GH_TOKEN: ${{ github.token }}
+      ALIGN_DIR: ${{ github.workspace }}/models/aligner
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      TRANSFORMERS_VERBOSITY: error
     steps:
       - uses: actions/checkout@v4
 
@@ -76,6 +79,18 @@ jobs:
       - name: "تجهيز: تنزيل أوزان LivePortrait"
         if: steps.plan.outputs.run == 'true' && steps.lpw.outputs.cache-hit != 'true'
         run: python -c "from huggingface_hub import snapshot_download; snapshot_download('KwaiVGI/LivePortrait', local_dir='LivePortrait/pretrained_weights', allow_patterns=['liveportrait/*', 'insightface/*'])"
+
+      - name: "تجهيز: نموذج توقيت الكلمات المحفوظ"
+        id: alw
+        if: steps.plan.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: models/aligner
+          key: aligner-wav2vec2-ar-v1
+
+      - name: "تجهيز: تنزيل نموذج توقيت الكلمات"
+        if: steps.plan.outputs.run == 'true' && steps.alw.outputs.cache-hit != 'true'
+        run: python -c "from huggingface_hub import snapshot_download; snapshot_download('jonatasgrosman/wav2vec2-large-xlsr-53-arabic', local_dir='models/aligner', allow_patterns=['*.json', 'pytorch_model.bin'])"
 
       - name: "1 القصة"
         if: steps.plan.outputs.run == 'true'
