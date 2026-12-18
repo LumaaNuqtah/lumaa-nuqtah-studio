@@ -605,16 +605,21 @@ function removeAutoCaptions() {
   var now = Date.now(), out = [];
   rels.forEach(function (r) {
     var mk = ytMark_(r), age = mk ? now - mk.t : 0;
-    if (!mk || /<!--nocc-->/.test(r.body || '') || age < 3600000 || age > 3 * 86400000) return;
-    var last = Number(props.getProperty('cc:' + mk.id) || 0);
+    if (!mk || /<!--nocc-->/.test(r.body || '') || props.getProperty('nocc:' + mk.id) || age < 3600000 || age > 3 * 86400000) return;
+    var last = Number(props.getProperty('ccx:' + mk.id) || 0);
     if (now - last < 3 * 3600000) return;
-    props.setProperty('cc:' + mk.id, String(now));
     var tracks = YouTube.Captions.list('snippet', mk.id).items || [];
     var auto = tracks.filter(function (c) { return String(c.snippet.trackKind).toLowerCase() === 'asr'; });
-    if (!auto.length) { out.push(mk.id + ': لا توجد ترجمة تلقائية بعد'); return; }
+    if (!auto.length) {
+      props.setProperty('ccx:' + mk.id, String(now));  // YouTube has not made it yet: look again in 3 hours
+      out.push(mk.id + ': لا توجد ترجمة تلقائية (' + tracks.length + ' مسار)');
+      return;
+    }
     auto.forEach(function (c) { YouTube.Captions.remove(c.id); });
-    gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--nocc-->\n' });
-    props.deleteProperty('cc:' + mk.id);
+    props.setProperty('nocc:' + mk.id, '1');
+    props.deleteProperty('ccx:' + mk.id);
+    try { gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--nocc-->\n' }); props.deleteProperty('nocc:' + mk.id); }
+    catch (e) { /* the script property keeps the episode marked until the release can be written */ }
     out.push(mk.id + ': حذف ' + auto.length + ' ترجمة تلقائية (' + auto.map(function (c) { return c.snippet.language; }).join('،') + ')');
   });
   if (out.length) Logger.log(out.join('\n'));
