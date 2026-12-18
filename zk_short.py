@@ -1225,16 +1225,18 @@ def overlay_bell(frame, t):
 
 # ---------------------------------------------------------------- punchline effects
 # At the punchline: a 3D reaction emoji pops (Microsoft Fluent Emoji, MIT), the camera punches in with a short shake,
-# and a cartoon sound plays (BigSoundBank, CC0). See assets/CREDITS.md.
+# a cartoon sound plays (BigSoundBank and Kenney Interface Sounds, CC0) and a short Kenney "pop" lands with the emoji.
+# See assets/CREDITS.md.
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 REACTIONS = {
     "laugh": (["face_with_tears_of_joy", "rolling_on_the_floor_laughing", "grinning_squinting_face"],
-              ["boing1", "boing2", "boing3", "planted"]),
+              ["boing1", "boing2", "boing3", "planted", "k_scratch"]),
     "shock": (["astonished_face", "face_screaming_in_fear", "exploding_head", "face_with_open_mouth"],
-              ["boing2", "block", "planted"]),
-    "idea": (["light_bulb"], ["ding"]),
+              ["boing2", "block", "planted", "k_error", "k_scratch"]),
+    "idea": (["light_bulb"], ["ding", "k_confirm", "k_question"]),
     "spooky": (["ghost"], ["spooky"]),
 }
+POP_SFX = "k_pop"
 _EMOJI = {}
 
 
@@ -1252,7 +1254,11 @@ def punch_fx(story, segments):
         e, a = os.path.join(ASSETS, "emoji", rnd.choice(emo) + ".png"), os.path.join(ASSETS, "sfx", rnd.choice(snd) + ".wav")
         if not (os.path.exists(e) and os.path.exists(a)):
             return None
-        return {"t": round(t, 3), "emoji": e, "sfx": a, "reaction": story.get("reaction", "laugh")}
+        fx = {"t": round(t, 3), "emoji": e, "sfx": a, "reaction": story.get("reaction", "laugh")}
+        pop = os.path.join(ASSETS, "sfx", POP_SFX + ".wav")
+        if os.path.exists(pop):
+            fx["pop"] = pop
+        return fx
     except Exception as ex:  # noqa: BLE001 - effects are extra; never block an episode
         log("punch fx skipped:", str(ex)[:120])
         return None
@@ -1292,12 +1298,16 @@ def overlay_emoji(frame, path, dt, size=300, center=(W - 230, 560)):
 
 
 def final_audio(audio_path, fx, total, out_path):
-    """Voice + punchline sound, then two-pass loudness normalisation to -14 LUFS (true peak -1.5 dB)."""
+    """Voice + punchline sound (+ the emoji pop), then two-pass loudness normalisation to -14 LUFS (true peak -1.5 dB)."""
     inputs, graph = ["-i", audio_path], "[0:a]aresample=44100[v]"
     if fx:
         ms = int(fx["t"] * 1000)
         inputs += ["-i", fx["sfx"]]
         graph += f";[1:a]aresample=44100,volume=0.55,adelay={ms}|{ms}[s];[v][s]amix=inputs=2:normalize=0:duration=first[v]"
+        if fx.get("pop"):
+            pm = ms + 40  # the emoji reaches full size ~0.05 s after the punchline
+            inputs += ["-i", fx["pop"]]
+            graph += f";[2:a]aresample=44100,volume=0.45,adelay={pm}|{pm}[p];[v][p]amix=inputs=2:normalize=0:duration=first[v]"
     graph += f";[v]apad,atrim=0:{total:.3f}[m]"
     probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *inputs, "-filter_complex",
                             graph + ";[m]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[o]", "-map", "[o]", "-f", "null", "-"],
@@ -1611,7 +1621,7 @@ def run_stage(stage, folder):
                 ass = os.path.join(folder, "captions.ass")
                 build_ass(st["segments"], story["title"], ass)
                 fx = punch_fx(story, st["segments"])
-                st["fx"] = {k: (os.path.basename(v) if k in ("emoji", "sfx") else v) for k, v in (fx or {}).items()}
+                st["fx"] = {k: (os.path.basename(v) if k in ("emoji", "sfx", "pop") else v) for k, v in (fx or {}).items()}
                 render(st["images"], st["segments"], st["total"], ass, st["audio"], os.path.join(folder, "short.mp4"),
                        st["mouths"], fx)
                 cv2.imwrite(os.path.join(folder, "cover.jpg"), cv2.resize(cv2.imread(st["images"][0]), (360, 640),
