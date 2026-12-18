@@ -481,8 +481,7 @@ function autoPublish() {
       cleaned += dailyJobs_();
       try { var eng = engageComments(); if (eng) cleaned += ' — تعليقات: ' + eng; } catch (e) { cleaned += ' — التعليقات تعذرت: ' + String(e).slice(0, 120); }
       try { var pls = organizePlaylists(); if (pls) cleaned += ' — ' + pls; } catch (e) { cleaned += ' — قوائم التشغيل تعذرت: ' + String(e).slice(0, 120); }
-      try { var d1n = firstDayNumbers(); if (d1n) cleaned += ' — ' + d1n; } catch (e) { cleaned += ' — أرقام أول يوم تعذرت: ' + String(e).slice(0, 120); }
-      try { var ncc = removeAutoCaptions(); if (ncc) cleaned += ' — ' + ncc; } catch (e) { cleaned += ' — حذف الترجمة التلقائية تعذر: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
+      try { var d1n = firstDayNumbers(); if (d1n) cleaned += ' — ' + d1n; } catch (e) { cleaned += ' — أرقام أول يوم تعذرت: ' + String(e).slice(0, 120); } props.setProperty('yt:last', JSON.stringify({ t: riyadhTime_(new Date()), msg: 'لا شيء جديد' + cleaned })); return 'لا شيء جديد للنشر' + cleaned; }
     var titles = channelTitles_(), done = [];
     for (var i = 0; i < todo.length && done.length < PUBLISH_PER_TICK; i++) {
       var rep = reportFor_(todo[i]);
@@ -592,38 +591,6 @@ function dailyJobs_() {
     try { return ' — تعلّم: ' + learnFromNumbers(); } catch (e) { props.setProperty('learn:day', today); return ' — التعلّم تعذر: ' + String(e).slice(0, 120); }
   }
   return '';
-}
-
-// ------------------------------------------------------------------ no automatic captions
-// The episodes already carry their own big Arabic captions, so YouTube's automatic (speech-recognition) caption track
-// is deleted from every published episode. YouTube makes that track some time after publishing, so each episode is
-// checked from 1 hour after publishing, at most every 3 hours, for 3 days (captions.list and captions.delete cost 50
-// quota units each). Once deleted, the release gets <!--nocc--> and is not checked again.
-function removeAutoCaptions() {
-  var props = PropertiesService.getScriptProperties();
-  var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
-  var now = Date.now(), out = [];
-  rels.forEach(function (r) {
-    var mk = ytMark_(r), age = mk ? now - mk.t : 0;
-    if (!mk || /<!--nocc-->/.test(r.body || '') || props.getProperty('nocc:' + mk.id) || age < 3600000 || age > 3 * 86400000) return;
-    var last = Number(props.getProperty('ccx:' + mk.id) || 0);
-    if (now - last < 3 * 3600000) return;
-    var tracks = YouTube.Captions.list('snippet', mk.id).items || [];
-    var auto = tracks.filter(function (c) { return String(c.snippet.trackKind).toLowerCase() === 'asr'; });
-    if (!auto.length) {
-      props.setProperty('ccx:' + mk.id, String(now));  // YouTube has not made it yet: look again in 3 hours
-      out.push(mk.id + ': لا توجد ترجمة تلقائية (' + tracks.length + ' مسار)');
-      return;
-    }
-    auto.forEach(function (c) { YouTube.Captions.remove(c.id); });
-    props.setProperty('nocc:' + mk.id, '1');
-    props.deleteProperty('ccx:' + mk.id);
-    try { gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--nocc-->\n' }); props.deleteProperty('nocc:' + mk.id); }
-    catch (e) { /* the script property keeps the episode marked until the release can be written */ }
-    out.push(mk.id + ': حذف ' + auto.length + ' ترجمة تلقائية (' + auto.map(function (c) { return c.snippet.language; }).join('،') + ')');
-  });
-  if (out.length) Logger.log(out.join('\n'));
-  return out.join(' — ');
 }
 
 // ------------------------------------------------------------------ channel page: playlists per kind + branding
