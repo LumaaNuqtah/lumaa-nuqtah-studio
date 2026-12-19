@@ -16,7 +16,7 @@ Ideas: every episode gets a fresh comedy idea (prank / daily-life / odd fact / r
 Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out),
      EP_DIR (episode folder for --stage), TOPIC (owner's own idea), SLOT, LP_DIR, GH_TOKEN + GITHUB_REPOSITORY (history)
 """
-import base64, datetime, json, os, random, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, json, os, random, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 import cv2
@@ -78,11 +78,11 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
 STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة يوتيوب «زوزو وكيكي» (أنيميشن عائلي يتابعه الأطفال والمراهقين والكبار).
 الشخصيات: كيكي (بنت، مرحة وذكية ومقالبها ما تخلص) وزوزو (ولد، فضولي ويلبس نظارة، يطيح في المقالب ويرد الصاع صاعين).
 نوع الحلقة: {kind_name} — {kind_rules}
-فكرة الحلقة: {idea}
+فكرة الحلقة: {idea}{series_rules}
 الجمهور: {audience_rules}
 الوقت والمناسبة: {calendar}
 الشروط:
-- أول سطر يبدأ من وسط الحدث أو المشكلة مباشرة، بدون تحية ولا تمهيد ولا شرح ولا نداء بالاسم في أوله، والمشاهد يفهم الموقف من أول ثانية. ومشهد اللقطة الأولى فيه حركة واضحة وتعابير قوية.
+- {hook_rule} بدون تحية ولا تمهيد ولا شرح، والمشاهد يفهم الموقف من أول ثانية. ومشهد اللقطة الأولى فيه حركة واضحة وتعابير قوية.
 - كل سطر يزيد شيء جديد أو يقلب الموقف أو يفتح سؤال، حتى ما يحس المشاهد إن الحلقة خلصت قبل النهاية.
 {tone_rules}
 - من 5 إلى 6 لقطات، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 5 إلى 11 كلمة.
@@ -137,7 +137,7 @@ KINDS = {
     "riddle": ("لغز وتحدي", 8, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة قبل الأخيرة، "
                "واللقطة الأخيرة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
     "season": ("موسم ويوميات", 7, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
-    "story": ("حكاية", 25, "حكاية قصيرة من أي نوع: مغامرة، غموض وتحقيق، حكاية شعبية أو خيالية، رحلة واكتشاف، حكمة، أو قصة من الحياة. "
+    "story": ("حكاية", 10, "حكاية قصيرة من أي نوع: مغامرة، غموض وتحقيق، حكاية شعبية أو خيالية، رحلة واكتشاف، حكمة، أو قصة من الحياة. "
               "زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. لها مشكلة من أول سطر وذروة وحل، ونهايتها طبيعية حسب القصة "
               "(إيجاد الشي، كشف السر، حل المشكلة، أو حكمة) وما يلزم تكون مضحكة. كل حكاية جديدة بنوعها ومكانها وزمانها. "
               "بدون عنف ولا سلاح ولا رعب، وكل شخصياتها خيالية (الملك والتاجر والسارق من خيال الحكاية، مو أشخاص حقيقيين)."),
@@ -319,7 +319,7 @@ def episode_history(max_pages=60):
                 except ValueError:
                     info = {}
             out.append({"title": r.get("name") or "", "kind": info.get("kind", ""), "idea": info.get("idea", ""),
-                        "created": r.get("created_at", "")})
+                        "created": r.get("created_at", ""), "series": info.get("series")})
         if len(data) < 100:
             break
     return out
@@ -337,18 +337,96 @@ def pick_kind(cal, rnd):
     return rnd.choices(names, weights=[learned.get(n, KINDS[n][1]) for n in names])[0]
 
 
-def load_weights():
-    """Kind shares learned from the channel's own first-week numbers (data/weights.json, written by the dashboard)."""
+def load_weights(section="weights", allowed=None):
+    """Shares learned from the channel's own numbers (data/weights.json, written by the dashboard): kinds under
+    "weights", openings under "hooks"."""
+    allowed = KINDS if allowed is None else allowed
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "weights.json")
     try:
-        w = json.load(open(p, encoding="utf-8")).get("weights", {})
-        return {k: float(v) for k, v in w.items() if k in KINDS and float(v) > 0}
+        w = json.load(open(p, encoding="utf-8")).get(section, {})
+        return {k: float(v) for k, v in w.items() if k in allowed and float(v) > 0}
     except (OSError, ValueError, AttributeError, TypeError):
         return {}
 
 
 def kind_info(kind):
     return {"occasion": OCCASION_KIND, "custom": CUSTOM_KIND}.get(kind) or KINDS[kind]
+
+
+# Opening experiment: every episode gets one of four openings; the dashboard measures, per opening, the share of viewers
+# who stayed past it (engaged views / views) and writes learned shares to data/weights.json ("hooks").
+# "result" opens on the episode's own punchline (cut from the finished episode); the others open on their first line.
+HOOKS = {
+    "result": ("النتيجة أول", 25, "أول سطر يبدأ من وسط الحدث أو المشكلة مباشرة، بدون نداء بالاسم في أوله."),
+    "mid": ("وسط الحدث", 25, "أول سطر صرخة أو ردة فعل قوية من وسط الحدث (مثل: «وقّف! لا تفتحه!» أو «مين حط هذا هنا؟!»)."),
+    "question": ("سؤال", 25, "أول سطر سؤال مثير يخلي المشاهد يبي يعرف الجواب (مثل: «تتوقعون وش اللي داخل هالصندوق؟»)."),
+    "fail": ("ورطة", 25, "أول سطر يبدأ بورطة أو فشل يصير الحين قدامنا (مثل: «لا لا لا! طاح كل شي!»)."),
+}
+
+
+def pick_hook(rnd):
+    learned = load_weights("hooks", HOOKS)
+    names = list(HOOKS)
+    return rnd.choices(names, weights=[learned.get(n, HOOKS[n][1]) for n in names])[0]
+
+
+SERIES_PROMPT = """هذي فكرة حكاية لقناة «زوزو وكيكي» (زوزو وكيكي يمثّلون أدوارها): {idea}
+قسّمها إلى جزئين أو ثلاثة أجزاء (حسب ما تحتاج القصة)، كل جزء حلقة شورتس 25 ثانية.
+كل جزء له حدث واضح، وكل جزء غير الأخير ينتهي بلحظة تشويق تخلي المشاهد يبي الجزء الجاي، والجزء الأخير فيه الذروة والنهاية الطبيعية للحكاية.
+أعد JSON فقط: {{"title": "اسم الحكاية بثلاث كلمات بحد أقصى", "parts": ["ملخص الجزء الأول بسطر", "ملخص الجزء الثاني بسطر"]}}"""
+SERIES_HOURS = 72
+ORDINAL = {1: "الأول", 2: "الثاني", 3: "الثالث"}
+
+
+def open_series(hist):
+    """The tale series still running: the newest episode with a series, if it has parts left and is recent."""
+    for h in hist:
+        sr = h.get("series")
+        if not sr:
+            continue
+        try:
+            age = (datetime.datetime.now(datetime.timezone.utc)
+                   - datetime.datetime.fromisoformat(h["created"].replace("Z", "+00:00"))).total_seconds() / 3600
+        except (KeyError, ValueError):
+            return None
+        if int(sr.get("part", 0)) < int(sr.get("of", 0)) and age <= SERIES_HOURS:
+            return sr
+        return None
+    return None
+
+
+def make_series(idea):
+    """Outline of a new tale in 2-3 parts; None (a one-part tale) if no model gives a usable outline."""
+    for model in CHAT_MODELS:
+        try:
+            j = ms_req("POST", "v1/chat/completions", {
+                "model": model, "max_tokens": 600, "temperature": 0.7, "enable_thinking": False,
+                "messages": [{"role": "user", "content": SERIES_PROMPT.format(idea=idea)}]}, timeout=120)
+            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            d = json.loads(m.group(0)) if m else {}
+            parts = [str(x).strip()[:160] for x in d.get("parts", []) if str(x).strip()]
+            title = str(d.get("title", "")).strip()[:40]
+            if not (2 <= len(parts) <= 3) or not title or re.search(r"[A-Za-z]", title + " ".join(parts)) \
+                    or any(unsafe(x) for x in parts + [title]):
+                raise ValueError(f"bad outline: {len(parts)} parts")
+            event("series", model, True, f"{len(parts)} parts")
+            return {"title": fix_names(title), "parts": [fix_names(x) for x in parts]}
+        except Exception as e:  # noqa: BLE001 - failover to the next model, then a one-part tale
+            event("series", model, False, e)
+    return None
+
+
+def series_rules(sr):
+    if not sr:
+        return ""
+    n, total = sr["part"], len(sr["parts"])
+    beats = "\n".join(f"  {i}) {b}" for i, b in enumerate(sr["parts"], 1))
+    end = ("آخر لقطة توقف على لحظة تشويق للجزء الجاي (بدون ما تكشف وش بيصير)، والسؤال للمشاهدين: وش تتوقعون يصير؟"
+           if n < total else "هذا الجزء الأخير: فيه الذروة والنهاية الطبيعية للحكاية.")
+    recap = "" if n == 1 else " أول سطر يذكّر بسرعة وين وقفنا بكلمتين ويكمل من وسط الحدث."
+    return (f"\nهذي حكاية «{sr['title']}» من {total} أجزاء، وهذي الحلقة الجزء {ORDINAL.get(n, n)}. أجزاء الحكاية:\n{beats}\n"
+            f"اكتب الجزء {ORDINAL.get(n, n)} فقط بنفس الشخصيات واللبس والمكان.{recap} {end}")
 
 
 IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمها «زوزو وكيكي» (كيكي بنت مقالبها ما تخلص، وزوزو ولد فضولي بنظارة).
@@ -545,10 +623,12 @@ def clean_outfits(o):
 
 
 def make_story(plan):
+    """plan: kind, idea, audience, calendar, hook (opening type), series (None or the tale outline with its part)."""
     kname, _, krules = kind_info(plan["kind"])
     prompt = STORY_PROMPT.format(kind_name=kname, kind_rules=krules, idea=plan["idea"],
                                  audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"],
-                                 tone_rules=STORY_TONE if plan["kind"] == "story" else COMEDY_TONE)
+                                 tone_rules=STORY_TONE if plan["kind"] == "story" else COMEDY_TONE,
+                                 hook_rule=HOOKS[plan.get("hook", "result")][2], series_rules=series_rules(plan.get("series")))
     last = None
     for model in CHAT_MODELS:
         for attempt in range(3):
@@ -1188,6 +1268,7 @@ def mouth_flags(audio_path, segments, total):
 
 # ---------------------------------------------------------------- subscribe call at the end
 CTA_LINE = "اشتركوا وفعّلوا الجرس عشان يوصلكم كل جديد!"
+CTA_NEXT_PART = "اشتركوا وفعّلوا الجرس عشان يوصلكم الجزء الجاي!"
 _BELL = None
 
 
@@ -1385,15 +1466,18 @@ def hook_check(path):
         return {"risk": None, "error": str(e)[:120]}
 
 
-def hook_first(story, segments, fx, total, body, out):
-    """Build the final short with the punch-first opening; returns (cold_open, hookcheck)."""
+def hook_first(story, segments, fx, total, body, out, cold=True):
+    """Build the final short: with the punch-first opening when cold is True (the "result" opening), else as rendered.
+    Returns (cold_open, hookcheck)."""
+    co = None
     try:
+        if not cold:
+            raise LookupError("opening type without cold open")
         t = hook_time(story, segments, fx)
-    except Exception as e:  # noqa: BLE001 - no usable punch time: publish the episode as rendered
-        log("cold open skipped:", str(e)[:120])
-        os.replace(body, out)
-        return None, hook_check(out)
-    co = add_cold_open(body, t, total, out)
+        co = add_cold_open(body, t, total, out)
+    except Exception as e:  # noqa: BLE001 - no cold open wanted or no punch time: the episode as rendered
+        log("cold open:", str(e)[:120])
+        shutil.copyfile(body, out)
     hc = hook_check(out)
     if hc.get("risk") == "high":
         cand = hook_check(body).get("candidate")
@@ -1402,12 +1486,13 @@ def hook_first(story, segments, fx, total, body, out):
             co2 = add_cold_open(body, cand, total, alt, start=max(0.0, cand - 0.3))
             hc2 = hook_check(alt)
             if RISK_ORDER.get(hc2.get("risk"), 3) < RISK_ORDER["high"]:
+                co2["repair"] = True
                 os.replace(alt, out)
                 co, hc = co2, hc2
             else:
                 os.remove(alt)
     os.remove(body)
-    log("hook check:", hc.get("risk"), "| opening from", co["from"], "s")
+    log("hook check:", hc.get("risk"), "| opening from", (co or {}).get("from", 0), "s")
     return co, hc
 
 
@@ -1678,15 +1763,32 @@ def run_stage(stage, folder):
             except Exception as e:  # noqa: BLE001 - no history only weakens the repeat check, the episode still gets made
                 hist = []
                 event("history", "github", False, e)
-            kind = pick_kind(cal, rnd)
-            idea = make_idea(cal, kind, hist)
-            plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal)}
+            hook = pick_hook(rnd)
+            sr = None if os.environ.get("TOPIC") else open_series(hist)
+            if sr:                                                     # the tale running now continues in this slot
+                kind = "story"
+                sr = dict(sr, part=int(sr["part"]) + 1)
+                idea = {"idea": sr["parts"][sr["part"] - 1], "audience": sr.get("aud", "all"), "similar": 0.0,
+                        "source": "series"}
+                event("series", "history", True, f"part {sr['part']}/{sr['of']}")
+            else:
+                kind = pick_kind(cal, rnd)
+                idea = make_idea(cal, kind, hist)
+                if kind == "story":
+                    outline = make_series(idea["idea"])
+                    if outline:
+                        sr = {"id": f"{cal['date']}-{slot}", "title": outline["title"], "parts": outline["parts"],
+                              "part": 1, "of": len(outline["parts"]), "aud": idea["audience"]}
+            plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal),
+                    "hook": hook, "series": sr}
             log("plan:", json.dumps(plan, ensure_ascii=False))
             story = make_story(plan)
+            if sr:
+                story["title"] = f"{sr['title']}: الجزء {ORDINAL.get(sr['part'], sr['part'])}"
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
                        "search_trends": idea.get("search", []), "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
-                       "slot": slot, "title": story["title"], "created": now_iso(),
+                       "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook, "series": sr,
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
@@ -1694,7 +1796,9 @@ def run_stage(stage, folder):
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
-                cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
+                sr = st.get("series")
+                last = CTA_NEXT_PART if sr and sr["part"] < sr["of"] else CTA_LINE
+                cta = {"speaker": shots[-1]["speaker"], "line": last, "scene": shots[-1].get("scene", "")}
                 segs, total, audio, src = make_voices(shots + [cta], folder)
                 segs[-1]["cta"] = True
                 st.update({"segments": segs, "total": total, "audio": audio})
@@ -1716,7 +1820,8 @@ def run_stage(stage, folder):
                 body = os.path.join(folder, "body.mp4")
                 render(st["images"], st["segments"], st["total"], ass, st["audio"], body, st["mouths"], fx)
                 st["cold_open"], st["hookcheck"] = hook_first(story, st["segments"], fx, st["total"], body,
-                                                              os.path.join(folder, "short.mp4"))
+                                                              os.path.join(folder, "short.mp4"),
+                                                              cold=st.get("hook", "result") == "result")
                 event("hook", "hookcheck", st["hookcheck"].get("risk") is not None, st["hookcheck"].get("risk"))
                 cv2.imwrite(os.path.join(folder, "cover.jpg"), cv2.resize(cv2.imread(st["images"][0]), (360, 640),
                             interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
@@ -1748,7 +1853,7 @@ def write_report(folder, story, st):
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
         "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "search_trends": st.get("search_trends", []), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": st.get("seconds") or round(st["total"], 1), "shots": len(story["shots"]),
-        "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
+        "hook": st.get("hook"), "series": st.get("series"), "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),
@@ -1760,7 +1865,8 @@ def write_report(folder, story, st):
     json.dump(report, open(os.path.join(folder, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
         f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n\n")
-        f.write("<!--zk " + json.dumps({"kind": st.get("kind"), "idea": st.get("topic"), "aud": st.get("audience")},
+        f.write("<!--zk " + json.dumps({"kind": st.get("kind"), "idea": st.get("topic"), "aud": st.get("audience"),
+                                        "hook": st.get("hook"), "series": st.get("series")},
                                        ensure_ascii=False).replace("--", "- -") + "-->\n")
     with open(os.path.join(folder, "title.txt"), "w", encoding="utf-8") as f:
         f.write(story["title"])
