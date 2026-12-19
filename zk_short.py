@@ -78,7 +78,7 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
 STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة يوتيوب «زوزو وكيكي» (أنيميشن عائلي يتابعه الأطفال والمراهقين والكبار).
 الشخصيات: كيكي (بنت، مرحة وذكية ومقالبها ما تخلص) وزوزو (ولد، فضولي ويلبس نظارة، يطيح في المقالب ويرد الصاع صاعين).
 نوع الحلقة: {kind_name} — {kind_rules}
-فكرة الحلقة: {idea}{series_rules}
+فكرة الحلقة: {idea}
 الجمهور: {audience_rules}
 الوقت والمناسبة: {calendar}
 الشروط:
@@ -93,7 +93,7 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 - بدون شتائم ولا كلمات جارحة (مثل غبي، حمار، أهبل).
 - استخدم كلمات سعودية فقط: «وش» بدل «شو»، «كذا» بدل «هيك»، «زين» بدل «منيح»، «وش رأيك» أو «تتوقعون» بدل «تفتكرون».
 - كل شخصية ترد على الثانية، ولا تسأل الشخصية وتجاوب نفسها في نفس السطر.
-- أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم، الملك، السارق) يُذكر بالكلام فقط ولا يظهر في الصور، أو يمثّل دوره زوزو أو كيكي.
+- أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم، الملك، السارق) يُذكر بالكلام فقط ولا يظهر في الصور، أو يمثّل دوره زوزو أو كيكي. أما الحيوانات والكائنات والأشياء السحرية في الحكايات فتظهر في الصور عادي.
 - المحتوى آمن تماماً ولا يتأذى منه أحد إذا قلده طفل: ممنوع النار والكهرباء والأدوية والكريمات والبهارات على الجسم والسكاكين والسلاح والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
 - ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
 - أي معلومة تُذكر لازم تكون صحيحة 100% ومعروفة.
@@ -107,7 +107,7 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
   المدرسة: زي مدرسي سعودي (زوزو ثوب أبيض وشنطة، كيكي مريول مدرسي).
   الشتاء والكشتة: جاكيت وهودي وفروة صغيرة وشال. الصيف والبحر: لبس صيفي خفيف ومحتشم وكاب.
   المناسبات والعزايم: ثوب نظيف لزوزو وفستان مرتب لكيكي. البيت العادي: لبس البيت المريح.
-  الحكايات: لبس دور كل واحد في الحكاية (مثل ملك بتاج وعباءة، محقق بقبعة، صياد، تاجر، مستكشف، فارس بدون سلاح) محتشم ومناسب لزمن الحكاية ومكانها.
+  الحكايات: لبس دور كل واحد في الحكاية (مثل ملك بتاج وعباءة، بحّار، صياد، تاجر، مستكشف، ساحر طيب، فارس بدون سلاح) محتشم ومناسب لعالم الحكاية.
   إذا ما فيه حدث معيّن استخدم لبسهم المعتاد: كيكي جاكيت أصفر وتيشيرت أبيض وشورت جينز، وزوزو تيشيرت أخضر وشورت بني.
   اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات أو سلاح.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
@@ -137,10 +137,12 @@ KINDS = {
     "riddle": ("لغز وتحدي", 8, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة قبل الأخيرة، "
                "واللقطة الأخيرة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
     "season": ("موسم ويوميات", 7, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
-    "story": ("حكاية", 10, "حكاية قصيرة من أي نوع: مغامرة، غموض وتحقيق، حكاية شعبية أو خيالية، رحلة واكتشاف، حكمة، أو قصة من الحياة. "
-              "زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. لها مشكلة من أول سطر وذروة وحل، ونهايتها طبيعية حسب القصة "
-              "(إيجاد الشي، كشف السر، حل المشكلة، أو حكمة) وما يلزم تكون مضحكة. كل حكاية جديدة بنوعها ومكانها وزمانها. "
-              "بدون عنف ولا سلاح ولا رعب، وكل شخصياتها خيالية (الملك والتاجر والسارق من خيال الحكاية، مو أشخاص حقيقيين)."),
+    "story": ("حكاية", 25, "حكاية خيالية أو أسطورية كاملة في نفس الحلقة: أساطير وحكايات شعبية، عجائب البحار والجزر والسفن، "
+              "أشياء جامدة تتكلم أو تتحرك، حيوانات وكائنات سحرية (مثل الدجاجة اللي تبيض ذهب، السمكة اللي تحقق الأمنيات، المصباح، "
+              "البساط الطاير)، كنوز ومغارات وممالك خيالية. زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. "
+              "أول سطر هو أقوى لحظة مشوّقة من داخل الحكاية نفسها (مفاجأة أو سر أو خطر خيالي)، ثم تتصاعد، "
+              "والذروة والنهاية في نفس الحلقة (اكتشاف أو حل أو مفاجأة أو حكمة)، وما يلزم تكون مضحكة. "
+              "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وكل شخصياتها خيالية.")
 }
 OCCASION_KIND = ("مناسبة", 0, "حلقة مضحكة وفرحة عن المناسبة المذكورة في الوقت والمناسبة، بروح العائلة السعودية "
                  "(العيدية، اللبس الجديد، الحلويات، التجمعات، الأخضر والفخر بالوطن). الضحك على المواقف وليس على المناسبة نفسها، "
@@ -319,7 +321,7 @@ def episode_history(max_pages=60):
                 except ValueError:
                     info = {}
             out.append({"title": r.get("name") or "", "kind": info.get("kind", ""), "idea": info.get("idea", ""),
-                        "created": r.get("created_at", ""), "series": info.get("series")})
+                        "created": r.get("created_at", "")})
         if len(data) < 100:
             break
     return out
@@ -368,65 +370,6 @@ def pick_hook(rnd):
     learned = load_weights("hooks", HOOKS)
     names = list(HOOKS)
     return rnd.choices(names, weights=[learned.get(n, HOOKS[n][1]) for n in names])[0]
-
-
-SERIES_PROMPT = """هذي فكرة حكاية لقناة «زوزو وكيكي» (زوزو وكيكي يمثّلون أدوارها): {idea}
-قسّمها إلى جزئين أو ثلاثة أجزاء (حسب ما تحتاج القصة)، كل جزء حلقة شورتس 25 ثانية.
-كل جزء له حدث واضح، وكل جزء غير الأخير ينتهي بلحظة تشويق تخلي المشاهد يبي الجزء الجاي، والجزء الأخير فيه الذروة والنهاية الطبيعية للحكاية.
-أعد JSON فقط: {{"title": "اسم الحكاية بثلاث كلمات بحد أقصى", "parts": ["ملخص الجزء الأول بسطر", "ملخص الجزء الثاني بسطر"]}}"""
-SERIES_HOURS = 72
-ORDINAL = {1: "الأول", 2: "الثاني", 3: "الثالث"}
-
-
-def open_series(hist):
-    """The tale series still running: the newest episode with a series, if it has parts left and is recent."""
-    for h in hist:
-        sr = h.get("series")
-        if not sr:
-            continue
-        try:
-            age = (datetime.datetime.now(datetime.timezone.utc)
-                   - datetime.datetime.fromisoformat(h["created"].replace("Z", "+00:00"))).total_seconds() / 3600
-        except (KeyError, ValueError):
-            return None
-        if int(sr.get("part", 0)) < int(sr.get("of", 0)) and age <= SERIES_HOURS:
-            return sr
-        return None
-    return None
-
-
-def make_series(idea):
-    """Outline of a new tale in 2-3 parts; None (a one-part tale) if no model gives a usable outline."""
-    for model in CHAT_MODELS:
-        try:
-            j = ms_req("POST", "v1/chat/completions", {
-                "model": model, "max_tokens": 600, "temperature": 0.7, "enable_thinking": False,
-                "messages": [{"role": "user", "content": SERIES_PROMPT.format(idea=idea)}]}, timeout=120)
-            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
-            m = re.search(r"\{.*\}", txt, flags=re.S)
-            d = json.loads(m.group(0)) if m else {}
-            parts = [str(x).strip()[:160] for x in d.get("parts", []) if str(x).strip()]
-            title = str(d.get("title", "")).strip()[:40]
-            if not (2 <= len(parts) <= 3) or not title or re.search(r"[A-Za-z]", title + " ".join(parts)) \
-                    or any(unsafe(x) for x in parts + [title]):
-                raise ValueError(f"bad outline: {len(parts)} parts")
-            event("series", model, True, f"{len(parts)} parts")
-            return {"title": fix_names(title), "parts": [fix_names(x) for x in parts]}
-        except Exception as e:  # noqa: BLE001 - failover to the next model, then a one-part tale
-            event("series", model, False, e)
-    return None
-
-
-def series_rules(sr):
-    if not sr:
-        return ""
-    n, total = sr["part"], len(sr["parts"])
-    beats = "\n".join(f"  {i}) {b}" for i, b in enumerate(sr["parts"], 1))
-    end = ("آخر لقطة توقف على لحظة تشويق للجزء الجاي (بدون ما تكشف وش بيصير)، والسؤال للمشاهدين: وش تتوقعون يصير؟"
-           if n < total else "هذا الجزء الأخير: فيه الذروة والنهاية الطبيعية للحكاية.")
-    recap = "" if n == 1 else " أول سطر يذكّر بسرعة وين وقفنا بكلمتين ويكمل من وسط الحدث."
-    return (f"\nهذي حكاية «{sr['title']}» من {total} أجزاء، وهذي الحلقة الجزء {ORDINAL.get(n, n)}. أجزاء الحكاية:\n{beats}\n"
-            f"اكتب الجزء {ORDINAL.get(n, n)} فقط بنفس الشخصيات واللبس والمكان.{recap} {end}")
 
 
 IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمها «زوزو وكيكي» (كيكي بنت مقالبها ما تخلص، وزوزو ولد فضولي بنظارة).
@@ -623,12 +566,12 @@ def clean_outfits(o):
 
 
 def make_story(plan):
-    """plan: kind, idea, audience, calendar, hook (opening type), series (None or the tale outline with its part)."""
+    """plan: kind, idea, audience, calendar, hook (opening type)."""
     kname, _, krules = kind_info(plan["kind"])
     prompt = STORY_PROMPT.format(kind_name=kname, kind_rules=krules, idea=plan["idea"],
                                  audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"],
                                  tone_rules=STORY_TONE if plan["kind"] == "story" else COMEDY_TONE,
-                                 hook_rule=HOOKS[plan.get("hook", "result")][2], series_rules=series_rules(plan.get("series")))
+                                 hook_rule=HOOKS[plan.get("hook", "result")][2])
     last = None
     for model in CHAT_MODELS:
         for attempt in range(3):
@@ -1268,7 +1211,6 @@ def mouth_flags(audio_path, segments, total):
 
 # ---------------------------------------------------------------- subscribe call at the end
 CTA_LINE = "اشتركوا وفعّلوا الجرس عشان يوصلكم كل جديد!"
-CTA_NEXT_PART = "اشتركوا وفعّلوا الجرس عشان يوصلكم الجزء الجاي!"
 _BELL = None
 
 
@@ -1764,31 +1706,16 @@ def run_stage(stage, folder):
                 hist = []
                 event("history", "github", False, e)
             hook = pick_hook(rnd)
-            sr = None if os.environ.get("TOPIC") else open_series(hist)
-            if sr:                                                     # the tale running now continues in this slot
-                kind = "story"
-                sr = dict(sr, part=int(sr["part"]) + 1)
-                idea = {"idea": sr["parts"][sr["part"] - 1], "audience": sr.get("aud", "all"), "similar": 0.0,
-                        "source": "series"}
-                event("series", "history", True, f"part {sr['part']}/{sr['of']}")
-            else:
-                kind = pick_kind(cal, rnd)
-                idea = make_idea(cal, kind, hist)
-                if kind == "story":
-                    outline = make_series(idea["idea"])
-                    if outline:
-                        sr = {"id": f"{cal['date']}-{slot}", "title": outline["title"], "parts": outline["parts"],
-                              "part": 1, "of": len(outline["parts"]), "aud": idea["audience"]}
+            kind = pick_kind(cal, rnd)
+            idea = make_idea(cal, kind, hist)
             plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal),
-                    "hook": hook, "series": sr}
+                    "hook": hook}
             log("plan:", json.dumps(plan, ensure_ascii=False))
             story = make_story(plan)
-            if sr:
-                story["title"] = f"{sr['title']}: الجزء {ORDINAL.get(sr['part'], sr['part'])}"
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
                        "search_trends": idea.get("search", []), "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
-                       "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook, "series": sr,
+                       "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook,
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
@@ -1796,9 +1723,7 @@ def run_stage(stage, folder):
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
-                sr = st.get("series")
-                last = CTA_NEXT_PART if sr and sr["part"] < sr["of"] else CTA_LINE
-                cta = {"speaker": shots[-1]["speaker"], "line": last, "scene": shots[-1].get("scene", "")}
+                cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
                 segs, total, audio, src = make_voices(shots + [cta], folder)
                 segs[-1]["cta"] = True
                 st.update({"segments": segs, "total": total, "audio": audio})
@@ -1853,7 +1778,7 @@ def write_report(folder, story, st):
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
         "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "search_trends": st.get("search_trends", []), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": st.get("seconds") or round(st["total"], 1), "shots": len(story["shots"]),
-        "hook": st.get("hook"), "series": st.get("series"), "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
+        "hook": st.get("hook"), "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),
@@ -1866,7 +1791,7 @@ def write_report(folder, story, st):
     with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
         f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n\n")
         f.write("<!--zk " + json.dumps({"kind": st.get("kind"), "idea": st.get("topic"), "aud": st.get("audience"),
-                                        "hook": st.get("hook"), "series": st.get("series")},
+                                        "hook": st.get("hook")},
                                        ensure_ascii=False).replace("--", "- -") + "-->\n")
     with open(os.path.join(folder, "title.txt"), "w", encoding="utf-8") as f:
         f.write(story["title"])
