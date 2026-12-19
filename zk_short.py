@@ -27,6 +27,10 @@ TOK = os.environ.get("MS_TOKEN", "")
 OUT = os.path.abspath(os.environ.get("OUT_DIR", "out"))
 W, H, FPS = 1080, 1920, 30
 CHAT_MODELS = ["Qwen/Qwen4-35B-A3B", "Qwen/Qwen3.8-27B", "zai-org/GLM-4.7-Flash"]
+# When ModelScope retires or renames a model, the engine replaces it on its own (see heal_models): newest models of these
+# families that write text, skipping vision, image, audio, code and quantised builds.
+MODEL_FAMILIES = ("Qwen/Qwen", "deepseek-ai/DeepSeek", "zai-org/GLM", "ZhipuAI/GLM", "moonshotai/Kimi", "MiniMax/MiniMax")
+MODEL_SKIP = re.compile(r"VL|Vision|Image|Omni|Audio|TTS|ASR|OCR|Coder|Embed|Math|GGUF|AWQ|GPTQ|Base|Judge|Research", re.I)
 IMG_MODEL = "Tongyi-MAI/Z-Image-Turbo"
 STYLE = ("Vertical 9:16 Pixar-style 3D cartoon, soft cinematic lighting, vibrant warm colors, "
          "high detail, clean composition, no text, no letters, no watermark.")
@@ -298,33 +302,91 @@ def similarity(a, b):
     return max(difflib.SequenceMatcher(None, a, b).ratio(), jac)
 
 
-def episode_history(max_pages=60):
-    """Every past episode, newest first, read from the GitHub releases themselves (no extra file kept anywhere).
-    Each release body carries one hidden line <!--zk {...}--> with the episode's kind and one-line idea."""
-    repo, tok = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "")
-    if not repo:
-        return []
+HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "history.jsonl")
+
+
+def _utc(ts):
+    """Any ISO time as UTC 'YYYY-MM-DDTHH:MM:SSZ', so file and release times sort together."""
+    try:
+        d = datetime.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=RIYADH)
+        return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return ""
+
+
+def read_history_file():
+    """The repo's own permanent list of every episode (data/history.jsonl, one line per episode, oldest first).
+    It is a small text file inside this repo: no service, no quota, no limit on how far back it goes."""
     out = []
-    for page in range(1, max_pages + 1):
-        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}",
-                                     headers={"Accept": "application/vnd.github+json",
-                                              **({"Authorization": f"Bearer {tok}"} if tok else {})})
-        data = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
-        for r in data:
-            if not str(r.get("tag_name", "")).startswith("ep-"):
+    if not os.path.exists(HISTORY_FILE):
+        return out
+    with open(HISTORY_FILE, encoding="utf-8") as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+            except ValueError:
                 continue
-            m = re.search(r"<!--zk (\{.*?\})-->", r.get("body") or "", flags=re.S)
-            info = {}
-            if m:
-                try:
-                    info = json.loads(m.group(1))
-                except ValueError:
-                    info = {}
-            out.append({"title": r.get("name") or "", "kind": info.get("kind", ""), "idea": info.get("idea", ""),
-                        "created": r.get("created_at", "")})
-        if len(data) < 100:
-            break
+            if isinstance(d, dict) and str(d.get("tag", "")).startswith("ep-"):
+                out.append({k: str(d.get(k) or "") for k in ("tag", "created", "title", "kind", "idea", "seed")})
     return out
+
+
+def episode_history(max_pages=10):
+    """Every past episode, newest first: the permanent list in data/history.jsonl plus the GitHub releases (each
+    release body carries one hidden line <!--zk {...}--> with the episode's kind, idea and mix). GitHub only lists the
+    newest 1000 releases, so the file is what keeps the repeat check complete after that."""
+    repo, tok = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "")
+    out = []
+    if repo:
+        try:
+            for page in range(1, max_pages + 1):
+                req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}",
+                                             headers={"Accept": "application/vnd.github+json",
+                                                      **({"Authorization": f"Bearer {tok}"} if tok else {})})
+                data = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+                for r in data:
+                    if not str(r.get("tag_name", "")).startswith("ep-"):
+                        continue
+                    m = re.search(r"<!--zk (\{.*?\})-->", r.get("body") or "", flags=re.S)
+                    info = {}
+                    if m:
+                        try:
+                            info = json.loads(m.group(1))
+                        except ValueError:
+                            info = {}
+                    out.append({"tag": r["tag_name"], "title": r.get("name") or "", "kind": info.get("kind", ""),
+                                "idea": info.get("idea", ""), "created": _utc(r.get("created_at", "")),
+                                "seed": info.get("seed", "")})
+                if len(data) < 100:
+                    break
+        except Exception as e:  # noqa: BLE001 - the permanent file still covers the history
+            event("history", "releases", False, e)
+    seen = {h["tag"] for h in out}
+    out += [h for h in read_history_file() if h["tag"] not in seen]
+    out.sort(key=lambda h: h.get("created") or "", reverse=True)
+    return out
+
+
+def log_history(folder):
+    """After the release is made: rewrite data/history.jsonl with every known episode (the file, all releases GitHub
+    still lists, and this episode), oldest first. The workflow commits it; nothing leaves the repo."""
+    hist = {h["tag"]: h for h in episode_history()}
+    tag = os.environ.get("TAG", "")
+    st = _load_state(folder)
+    if tag and tag not in hist:
+        hist[tag] = {"tag": tag, "created": _utc(st.get("created", "")), "title": st.get("title", ""),
+                     "kind": st.get("kind", ""), "idea": st.get("topic", ""), "seed": st.get("seed", "")}
+    rows = sorted(hist.values(), key=lambda h: h.get("created") or "")
+    os.makedirs(os.path.dirname(HISTORY_FILE), exist_ok=True)
+    tmp = HISTORY_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        for h in rows:
+            f.write(json.dumps({k: h.get(k, "") for k in ("tag", "created", "title", "kind", "idea", "seed")},
+                               ensure_ascii=False) + "\n")
+    os.replace(tmp, HISTORY_FILE)
+    log("history file:", len(rows), "episodes")
 
 
 def pick_kind(cal, rnd):
@@ -366,6 +428,104 @@ HOOKS = {
 }
 
 
+# Endless variety: every episode gets a fresh mix of place, thing and twist that no earlier episode used. The mix is
+# saved inside the episode's own hidden release line (<!--zk {"seed": ...}-->), so no extra file or storage is kept.
+DAILY_PLACES = """المطبخ، الصالة، السطح، الحوش، غرفة النوم، المجلس، حديقة البيت، الفصل، ساحة المدرسة، مقصف المدرسة، مكتبة المدرسة،
+باص المدرسة، السوق الشعبي، البقالة، المول، الحديقة العامة، الشاطئ، قارب صيد، البر والكشتة، الخيمة، المزرعة، الاستراحة، المطار،
+القطار، السيارة في الطريق الطويل، ملعب الحارة، المكتبة العامة، المتحف، حديقة الحيوان، بيت الجدة، عرس العائلة، سوق الخضار،
+محل الحلويات، محل الألعاب، مغسلة الملابس، دكان الحلاق، معرض الكتاب، مدينة الملاهي، المخيم الصيفي، الجسر المشاة""".replace("\n", "")
+DAILY_THINGS = """الريموت، الجوال، الشاحن، السماعة، الثلاجة، الغسالة، المكنسة، المروحة، المكيف، الساعة المنبهة، الكاميرا، الطابعة،
+الدفتر، المقلمة، الشنطة، الألوان، الممحاة، المسطرة، الكرة، الدراجة، الطيارة الورقية، اللغز الخشبي، المكعبات، الدمية، البالونات،
+الهدية المغلفة، الكيكة، التمر، الشاي، القهوة العربية، الكبسة، الفشار، الآيسكريم، الشوكولاتة، العصير، البيض، الخبز، الجبن،
+الحليب، الموز، البطيخ، الليمون، الحلاوة، الكعك، البيتزا، الشماغ، الطاقية، النظارة، الجزمة، الجوارب، البطانية، المخدة،
+المظلة، المرآة، الكرسي، الطاولة، الصندوق، السلة، الحبل الصغير، الشريط اللاصق، الورقة المطوية، الرسالة، الخريطة، الكتاب،
+الصورة القديمة، الحصالة، المفتاح، القفل، القطة، الببغاء، الجمل، السلحفاة، الدجاجة، الماعز، الصقر، السمكة الذهبية، الأرنب،
+الفراشة، النملة، الحمامة، الكلب الصغير، الحصان، الطيارة اللعبة، السيارة اللعبة، القطار اللعبة، الروبوت اللعبة""".replace("\n", "")
+COMEDY_TWISTS = """الكل فاهم الموضوع غلط، اللي سوّى المقلب انقلب عليه، تبديل الأدوار بينهم، اختفاء مفاجئ لشي مهم، سوء فهم كلمة وحدة،
+خطة سرية تنكشف، صوت غريب ما يعرفون مصدره، اختراع صغير يخرب كل شي، مراهنة وتحدي، رسالة غامضة، ضيف ما توقعوه، تقليد مضحك،
+سباق مع الوقت قبل ما يرجعون الأهل، شي عادي يطلع له استخدام غريب، كذبة صغيرة تكبر، مسابقة بينهم، لعبة الغميضة،
+تبادل الأغراض بالغلط، تحدي الصمت، واحد يحاول يخبي شي، معلومة غريبة تقلب الموقف، اللغز اللي جوابه قدامهم، تمثيل دور شخص ثاني،
+فلتر أو صوت مضحك، الوصفة اللي ما ضبطت، التصوير اللي فضحهم، النوم في وقت غلط، الرقم السري المنسي، ردة فعل مبالغ فيها، الحظ اللي يقلب""".replace("\n", "")
+FANTASY_PLACES = """قاع البحر، جزيرة مجهولة، سفينة قديمة، منارة بعيدة، مغارة الكنز، الغابة السحرية، قلعة في الصحراء، واحة مسحورة،
+سوق المدينة القديمة، قصر من الرمل، مملكة فوق السحاب، كهف الكريستال، بئر الأمنيات، مدينة تحت الأرض، جبل الصدى، وادي الفراشات،
+سفينة طايرة، مكتبة الكتب اللي تتكلم، ورشة المخترع العجيب، حديقة الوقت، سوق الأمنيات، نهر العسل، قطار الليل السحري،
+خيمة الحكواتي، مدينة الألعاب العملاقة، جزيرة السلاحف، برج الساعة، صحراء النجوم، قرية الثلج، ميناء الحكايات""".replace("\n", "")
+FANTASY_THINGS = """الدجاجة اللي تبيض ذهب، السمكة اللي تحقق الأمنيات، المصباح العجيب، البساط الطاير، المرآة اللي تتكلم، الخريطة اللي تتغير،
+المفتاح الذهبي، الصندوق اللي ما ينفتح، الزجاجة اللي فيها رسالة، البوصلة اللي تأشر على الأمنية، النجمة الطايحة، القبعة اللي تخفي،
+الساعة اللي توقف الوقت، الحذاء اللي يركض لحاله، الريشة اللي تكتب لحالها، الجرة اللي تتكلم، الشجرة اللي تثمر حلاوة،
+البيضة العملاقة، الحجر اللي يضوي، الجمل الطاير، الصقر الحكيم، السلحفاة اللي عمرها مية سنة، الببغاء اللي يعرف الأسرار،
+القمر الصغير اللي طاح، السحابة اللي تمطر حلاوة، الظل اللي يمشي لحاله، الكتاب اللي يسحبك لداخله، القارب الورقي العملاق،
+الفانوس الملون، الحصالة اللي تتكلم، التاج الضايع، الخاتم اللي يخلي الحيوانات تتكلم، الدمية اللي تتحرك بالليل، الجرس السحري،
+الوردة اللي ما تذبل، الكنز المدفون، القطة اللي تتكلم، السيف الخشبي اللعبة، العصا اللي تكبّر الأشياء، الوسادة اللي تحقق الأحلام""".replace("\n", "")
+STORY_TWISTS = """سر قديم ينكشف، أمنية تتحقق بالمقلوب، الطمع يخسّر صاحبه، الصغير الذكي يغلب الكبير، الكنز طلع شي غير متوقع،
+اللغز يحتاج تعاون الاثنين، الشي المخيف طلع طيب، الوقت يرجع لورا، الكلمة السحرية الغلط، الطريق المختصر طلع أطول،
+الحيوان يرد الجميل، الصدق ينقذ الموقف، الخريطة ناقصة قطعة، الباب اللي يفتح بالضحكة، الأمنية الثالثة،
+اللي ضايع كان قريب طول الوقت، سباق قبل غروب الشمس، تبادل الأجسام لدقيقة، الضيف الغامض طلع صاحب المكان، الوعد اللازم ينوفى""".replace("\n", "")
+
+
+def _items(text):
+    return [x.strip() for x in text.split("،") if x.strip()]
+
+
+DAILY_PLACES, DAILY_THINGS, COMEDY_TWISTS = _items(DAILY_PLACES), _items(DAILY_THINGS), _items(COMEDY_TWISTS)
+FANTASY_PLACES, FANTASY_THINGS, STORY_TWISTS = _items(FANTASY_PLACES), _items(FANTASY_THINGS), _items(STORY_TWISTS)
+
+
+def pick_seed(kind, hist, rnd):
+    """A place + thing + twist mix no earlier episode used; the thing is also kept away from the last 20 episodes and the
+    place from the last 6, so neighbouring episodes look different too."""
+    fantasy = kind == "story" and rnd.random() < 0.8
+    places, things = (FANTASY_PLACES, FANTASY_THINGS) if fantasy else (DAILY_PLACES, DAILY_THINGS)
+    twists = STORY_TWISTS if kind == "story" else COMEDY_TWISTS
+    seeds = [h.get("seed") or "" for h in hist]
+    used = set(seeds)
+    recent_things = {x.split("|")[1] for x in seeds[:20] if x.count("|") == 2}
+    recent_places = {x.split("|")[0] for x in seeds[:6] if x.count("|") == 2}
+    best = None
+    for _ in range(2000):
+        p, t, w = rnd.choice(places), rnd.choice(things), rnd.choice(twists)
+        key = f"{p}|{t}|{w}"
+        if key in used:
+            continue
+        best = best or key
+        if t in recent_things or p in recent_places:
+            continue
+        best = key
+        break
+    p, t, w = (best or f"{places[0]}|{things[0]}|{twists[0]}").split("|")
+    return {"place": p, "thing": t, "twist": w, "key": f"{p}|{t}|{w}"}
+
+
+def heal_models():
+    """Check the writing models against ModelScope's live list (public, no key, no quota) before each run. A model that
+    is gone is swapped for the same name under a new owner if there is one, then the list is topped up to four with the
+    newest models of the trusted families. Any failure keeps the configured list."""
+    try:
+        data = json.loads(urllib.request.urlopen(urllib.request.Request(MS + "v1/models", headers={"User-Agent": "zk"}),
+                                                 timeout=20).read().decode())
+        live = {m["id"]: int(m.get("created") or 0) for m in data.get("data", []) if m.get("id")}
+    except Exception as e:  # noqa: BLE001 - the list is advice only
+        event("models", "modelscope", False, e)
+        return list(CHAT_MODELS)
+    if not live:
+        return list(CHAT_MODELS)
+    out = []
+    for m in CHAT_MODELS:
+        if m in live:
+            out.append(m)
+            continue
+        same = sorted((x for x in live if x.split("/")[-1] == m.split("/")[-1]),
+                      key=lambda x: (not x.startswith(MODEL_FAMILIES), -live[x]))
+        if same:
+            out.append(same[0])
+    fresh = sorted((x for x in live if x.startswith(MODEL_FAMILIES) and not MODEL_SKIP.search(x) and x not in out),
+                   key=lambda x: -live[x])
+    out += fresh[:max(0, 4 - len(out))]
+    gone = [m for m in CHAT_MODELS if m not in out]
+    event("models", "modelscope", True, " > ".join(out) + (f" (replaced: {', '.join(gone)})" if gone else ""))
+    return out or list(CHAT_MODELS)
+
+
 def pick_hook(rnd):
     learned = load_weights("hooks", HOOKS)
     names = list(HOOKS)
@@ -383,6 +543,7 @@ IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمه
 هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
 {history}
 {rejected}
+{seed}
 الشروط: الفكرة جديدة (مضحكة في المقالب والمواقف والمعلومات والألغاز، ومشوّقة في الحكايات)، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
 الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: النار والحطب والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. المقالب تكون بأشياء آمنة مثل: تبديل الأغراض، الأصوات، الرسائل، الألوان، الأكل الآمن (ملح وسكر)، الاختباء، التمثيل، الألغاز.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
@@ -459,7 +620,7 @@ def load_search_trends(limit=20):
     return [], len(rows)
 
 
-def make_idea(cal, kind, hist):
+def make_idea(cal, kind, hist, seed=None):
     """One new idea that is not a repeat of any past episode (checked against the whole history, not just the prompt)."""
     if kind == "custom":
         return {"idea": os.environ["TOPIC"].strip(), "audience": "all", "similar": 0.0, "source": "manual"}
@@ -477,6 +638,8 @@ def make_idea(cal, kind, hist):
                 "model": model, "max_tokens": 600, "temperature": 1.0, "enable_thinking": False,
                 "messages": [{"role": "user", "content": IDEA_PROMPT.format(
                     kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent, trends=trends, search=search,
+                    seed=(f"عناصر هذي الحلقة (لازم تدخل في الفكرة بشكل طبيعي): المكان: {seed['place']}، الشي أو الكائن: {seed['thing']}، "
+                          f"نوع القلبة: {seed['twist']}.") if seed else "",
                     rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
                     if rejected else "")}]}, timeout=120)
             txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
@@ -1695,6 +1858,8 @@ def run_stage(stage, folder):
     t0 = time.time()
     log("stage", stage)
     try:
+        if stage in ("story", "meta"):
+            CHAT_MODELS[:] = heal_models()
         if stage == "story":
             cal = saudi_calendar()
             slot = os.environ.get("SLOT", "manual")
@@ -1707,7 +1872,8 @@ def run_stage(stage, folder):
                 event("history", "github", False, e)
             hook = pick_hook(rnd)
             kind = pick_kind(cal, rnd)
-            idea = make_idea(cal, kind, hist)
+            seed = None if kind == "custom" else pick_seed(kind, hist, rnd)
+            idea = make_idea(cal, kind, hist, seed)
             plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal),
                     "hook": hook}
             log("plan:", json.dumps(plan, ensure_ascii=False))
@@ -1715,7 +1881,7 @@ def run_stage(stage, folder):
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
                        "search_trends": idea.get("search", []), "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),
-                       "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook,
+                       "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook, "seed": (seed or {}).get("key", ""),
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
@@ -1778,7 +1944,7 @@ def write_report(folder, story, st):
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
         "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "search_trends": st.get("search_trends", []), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
         "seconds": st.get("seconds") or round(st["total"], 1), "shots": len(story["shots"]),
-        "hook": st.get("hook"), "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
+        "hook": st.get("hook"), "seed": st.get("seed"), "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),
@@ -1791,7 +1957,7 @@ def write_report(folder, story, st):
     with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as f:
         f.write(f"{meta['description']}\n\n{' '.join(meta['hashtags'])}\n\n")
         f.write("<!--zk " + json.dumps({"kind": st.get("kind"), "idea": st.get("topic"), "aud": st.get("audience"),
-                                        "hook": st.get("hook")},
+                                        "hook": st.get("hook"), "seed": st.get("seed", "")},
                                        ensure_ascii=False).replace("--", "- -") + "-->\n")
     with open(os.path.join(folder, "title.txt"), "w", encoding="utf-8") as f:
         f.write(story["title"])
@@ -1801,6 +1967,8 @@ def write_report(folder, story, st):
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--rerender":
         return rerender(os.path.abspath(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == "--log":
+        return log_history(os.path.abspath(sys.argv[2]))
     if not TOK:
         sys.exit("MS_TOKEN missing")
     if len(sys.argv) == 3 and sys.argv[1] == "--stage":
