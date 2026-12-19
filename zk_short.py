@@ -127,7 +127,7 @@ REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعود
 6) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
 أعد JSON فقط بنفس الشكل تماماً بدون أي شرح."""
 
-from library import MAKE_ANGLES, MAKE_ITEMS, POOL_ITEMS, STORY_POOLS, TALE_ANGLES  # noqa: E402 - the story libraries
+from library import MAKE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the story libraries
 
 COMEDY_TONE = "- الضحك هو الأساس: الموقف يتصاعد سطر بعد سطر، والقفلة أو القلبة المضحكة في اللقطة قبل الأخيرة أو الأخيرة."
 STORY_TONE = ("- التشويق هو الأساس: الحكاية لها مشكلة من أول سطر، وكل سطر يكشف شي جديد، والذروة (الاكتشاف أو الحل أو المفاجأة) "
@@ -482,23 +482,46 @@ DAILY_PLACES, DAILY_THINGS, COMEDY_TWISTS = _items(DAILY_PLACES), _items(DAILY_T
 FANTASY_PLACES, FANTASY_THINGS, STORY_TWISTS = _items(FANTASY_PLACES), _items(FANTASY_THINGS), _items(STORY_TWISTS)
 
 
-def _library_seed(label, items, angles, seeds, rnd, gap=120):
-    """One library entry + one way of telling it that no earlier episode used; the same entry also waits `gap` episodes."""
+def _library_seed(label, pool, angles, seeds, rnd, gap=120):
+    """One library entry + one way of telling it that no earlier episode used; the same entry also waits `gap` episodes.
+    The idea and the script get the entry's own text, so the episode follows the real tale."""
+    items = load_pool(pool)
+    if not items:
+        return None
     used = set(seeds)
-    told = {x.split("|")[1] for x in seeds if x.count("|") == 2 and x.split("|")[0] == label}
+    mine = [x.split("|") for x in seeds if x.count("|") == 2 and x.split("|")[0] == label]
+    told = {m[1] for m in mine}
     recent = {x.split("|")[1] for x in seeds[:gap] if x.count("|") == 2}
-    combos = [(t, g, a) for t, g in items for a in angles]
-    rnd.shuffle(combos)
-    fresh = [c for c in combos if f"{label}|{c[0]}|{c[2]}" not in used]
-    t, g, a = next((c for c in fresh if c[0] not in recent), None) or (fresh or combos)[0]
-    again = "\nهذي انحكت قبل بطريقة ثانية في القناة، فخل الحلقة مختلفة تماماً عنها." if t in told else ""
-    if label == "كيف يصنع":
-        note = (f"الحلقة عن كيف يُصنع: {t}.\nالزاوية: {a}.\nالخطوات صحيحة ومعروفة ومبسطة وبالترتيب الحقيقي، "
-                f"بدون أرقام دقيقة إلا المشهورة.{again}")
+    pick = None
+    for _ in range(400):  # random tries first: the libraries hold thousands of entries
+        it, a = rnd.choice(items), rnd.choice(angles)
+        if f"{label}|{it['i']}|{a}" not in used and it["i"] not in recent:
+            pick = (it, a)
+            break
+    if pick is None:
+        combos = [(it, a) for it in items for a in angles if f"{label}|{it['i']}|{a}" not in used]
+        pick = rnd.choice(combos) if combos else (rnd.choice(items), rnd.choice(angles))
+    it, a = pick
+    again = "\nهذي انحكت قبل بطريقة ثانية في القناة، فخل الحلقة مختلفة تماماً عنها." if it["i"] in told else ""
+    title, src, text = it.get("t", ""), it.get("s", ""), (it.get("x") or "")[:3500]
+    if pool == "make":
+        note = (f"الحلقة عن كيف يُصنع: {title} (اكتب اسمه بالعربي).\nالزاوية: {a}.\n"
+                f"اذكر بس الخطوات المعروفة والمؤكدة لصنعه وبالترتيب الحقيقي، ولا تخترع خطوات، وبدون أرقام دقيقة إلا المشهورة.{again}")
+    elif src.startswith(("Legendary creature", "Mythical object")):
+        what = "الكائن الأسطوري" if src.startswith("Legendary") else "الشي الأسطوري"
+        origin = src.split("(", 1)[1].rstrip(")") if "(" in src else ""
+        note = (f"الحلقة حكاية خيالية كاملة عن {what}: «{title}»{' من ' + origin if origin else ''}.\nوصفه في الأساطير: {text}\n"
+                f"طريقة السرد: {a}.\nزوزو وكيكي يلقونه في مغامرة لها بداية وذروة ونهاية في نفس الحلقة، وشكله لطيف مو مخيف.{again}")
+    elif src == "مجمع الأمثال":
+        note = (f"الحلقة حكاية تمثّل المثل العربي: «{title}».\nمعناه وقصته: {text}\nطريقة السرد: {a}.\n"
+                f"الحكاية بأسلوب اليوم، وفي آخرها يُقال المثل.{again}")
     else:
-        note = (f"الحكاية ({label}): «{t}» - {g}.\nطريقة السرد: {a}.\nالتزم بأحداث الحكاية المعروفة إلا اللي تغيره طريقة السرد، "
-                f"وزوزو وكيكي يمثلون أدوارها، وبدون عنف.{again}")
-    return {"place": label, "thing": t, "twist": a, "key": f"{label}|{t}|{a}", "note": note}
+        note = (f"الحكاية ({label}{' - ' + src if src else ''}){': «' + title + '»' if title else ''}.\n"
+                f"نصها الأصلي (ممكن يكون بلغة ثانية): {text}\nطريقة السرد: {a}.\n"
+                f"احكها بالسعودي مختصرة في 25 ثانية، والتزم بأحداثها إلا اللي تغيره طريقة السرد، وزوزو وكيكي يمثلون أدوارها. "
+                f"أي شي فيها عنف أو ما يناسب العائلة بدّله بشي لطيف.{again}")
+    return {"place": label, "thing": it["i"], "twist": a, "key": f"{label}|{it['i']}|{a}", "note": note,
+            "title": title}
 
 
 def pick_seed(kind, hist, rnd):
@@ -507,11 +530,14 @@ def pick_seed(kind, hist, rnd):
     also kept away from the last 20 episodes and the place from the last 6, so neighbouring episodes look different)."""
     seeds = [h.get("seed") or "" for h in hist]
     if kind == "make":
-        return _library_seed("كيف يصنع", [(x, "") for x in MAKE_ITEMS], MAKE_ANGLES, seeds, rnd)
+        got = _library_seed("كيف يصنع", "make", MAKE_ANGLES, seeds, rnd)
+        if got:
+            return got
     if kind == "story":
         pool = rnd.choices(list(STORY_POOLS), weights=[v[1] for v in STORY_POOLS.values()])[0]
-        if pool in POOL_ITEMS:
-            return _library_seed(STORY_POOLS[pool][0], POOL_ITEMS[pool], TALE_ANGLES, seeds, rnd)
+        got = _library_seed(STORY_POOLS[pool][0], pool, TALE_ANGLES, seeds, rnd) if pool != "fantasy" else None
+        if got:
+            return got
     fantasy = kind == "story" and rnd.random() < 0.8
     places, things = (FANTASY_PLACES, FANTASY_THINGS) if fantasy else (DAILY_PLACES, DAILY_THINGS)
     twists = STORY_TWISTS if kind == "story" else COMEDY_TWISTS
