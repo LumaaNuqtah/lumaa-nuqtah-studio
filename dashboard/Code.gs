@@ -600,7 +600,7 @@ var PLAYLISTS = {
   fact: ['معلومات غريبة بطريقة مضحكة', 'معلومات صحيحة وغريبة تنقال بضحكة'],
   riddle: ['ألغاز وتحديات', 'ألغاز وتحديات من زوزو وكيكي، جاوبوا في التعليقات'],
   season: ['مواسم ويوميات', 'الشتاء والصيف والمدارس والإجازات مع زوزو وكيكي'],
-  story: ['حكايات زوزو وكيكي', 'حكايات قصيرة: مغامرات وغموض وحكايات شعبية وخيالية يمثّلها زوزو وكيكي'],
+  story: ['حكايات زوزو وكيكي', 'حكايات خيالية وأساطير كاملة في حلقة وحدة: عجائب البحار، والكنوز، والكائنات السحرية مع زوزو وكيكي'],
   occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
   custom: ['حلقات مختارة', 'حلقات مختارة من زوزو وكيكي']
 };
@@ -775,8 +775,7 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-// Tales come as 2-3 part series, so their start share (10) keeps them near a quarter of all episodes.
-var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 10 };
+var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 25 };
 // Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
 var BASE_HOOKS = { result: 25, mid: 25, question: 25, fail: 25 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
