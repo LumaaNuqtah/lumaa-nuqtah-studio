@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 23:28",
+ "updated": "2026-12-19 15:35",
  "scored": 0,
  "first_day": 0,
  "means": {
@@ -7,15 +7,17 @@
   "daily": null,
   "fact": null,
   "riddle": null,
-  "season": null
+  "season": null,
+  "story": null
  },
  "counts": {},
  "weights": {
-  "prank": 45,
-  "daily": 20,
-  "fact": 15,
-  "riddle": 10,
-  "season": 10
+  "prank": 35,
+  "daily": 15,
+  "fact": 10,
+  "riddle": 8,
+  "season": 8,
+  "story": 25
  },
- "rule": "first-week and first-day numbers, each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
+ "rule": "share of viewers who stayed past the opening (engaged views / views, at least 20 views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
 }
