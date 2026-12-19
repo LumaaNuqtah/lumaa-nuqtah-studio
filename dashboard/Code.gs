@@ -775,7 +775,10 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 25 };
+// Tales come as 2-3 part series, so their start share (10) keeps them near a quarter of all episodes.
+var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 10 };
+// Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
+var BASE_HOOKS = { result: 25, mid: 25, question: 25, fail: 25 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
 
 // Share of viewers who stayed past the opening: engaged views / views (since March 2025 a Shorts view counts every
@@ -792,13 +795,13 @@ function learnFromNumbers() {
   rels.forEach(function (r) {
     var mk = ytMark_(r);
     if (!mk) return;
-    var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '';
-    try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
+    var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '', hook = '';
+    try { var info = zk ? JSON.parse(zk[1]) : {}; kind = info.kind || ''; hook = info.hook || ''; } catch (e) { kind = ''; hook = ''; }
     var perf = /<!--perf (\{.*?\})-->/.exec(r.body || '');
-    if (perf) { try { var p = JSON.parse(perf[1]); if (typeof p.reward === 'number' && p.source === 'analytics-stayed') scored.push({ kind: p.kind || kind, reward: p.reward }); } catch (e) {} return; }
-    if (now - mk.t >= 8 * 86400000) { todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind }); return; }
+    if (perf) { try { var p = JSON.parse(perf[1]); if (typeof p.reward === 'number' && p.source === 'analytics-stayed') scored.push({ kind: p.kind || kind, hook: hook, reward: p.reward }); } catch (e) {} return; }
+    if (now - mk.t >= 8 * 86400000) { todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind, hook: hook }); return; }
     var d1 = /<!--d1 (\{.*?\})-->/.exec(r.body || '');
-    if (d1) { try { var q = JSON.parse(d1[1]); if (typeof q.reward === 'number') early.push({ kind: q.kind || kind, reward: q.reward }); } catch (e) {} }
+    if (d1) { try { var q = JSON.parse(d1[1]); if (typeof q.reward === 'number') early.push({ kind: q.kind || kind, hook: hook, reward: q.reward }); } catch (e) {} }
   });
   var fresh = 0;
   todo.slice(0, 15).forEach(function (x) {
@@ -815,15 +818,16 @@ function learnFromNumbers() {
     m.source = 'analytics-stayed';
     m.reward = stayedReward_(m);                                       // null when too few views to say anything
     gh_('/repos/' + REPO + '/releases/' + x.rel.id, 'patch', { body: (x.rel.body || '') + '\n<!--perf ' + JSON.stringify(m) + '-->\n' });
-    if (typeof m.reward === 'number') scored.push({ kind: x.kind, reward: m.reward });
+    if (typeof m.reward === 'number') scored.push({ kind: x.kind, hook: x.hook, reward: m.reward });
     fresh++;
   });
   // Week numbers and first-day numbers are on different scales, so each episode is compared with the mean of its own
   // group before the kinds are compared (the episode counts once, with its week numbers when it has them).
   var rel = relative_(scored.slice(0, 60)).concat(relative_(early));
-  var w = computeWeights_(rel);
+  var w = computeWeights_(rel, BASE_WEIGHTS, 'kind');
+  var hw = computeWeights_(rel, BASE_HOOKS, 'hook');
   var body = JSON.stringify({ updated: riyadhTime_(new Date()), scored: scored.length, first_day: early.length, means: w.means,
-                              counts: w.counts, weights: w.weights,
+                              counts: w.counts, weights: w.weights, hooks: hw.weights, hook_means: hw.means, hook_counts: hw.counts,
                               rule: 'share of viewers who stayed past the opening (engaged views / views, at least ' + MIN_VIEWS + ' views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
   var sha = null;
   try { sha = gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE).sha; } catch (e) { sha = null; }
@@ -832,7 +836,8 @@ function learnFromNumbers() {
   gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE, 'put', put);
   PropertiesService.getScriptProperties().setProperty('learn:day', riyadhDate_(new Date()));
   var msg = 'قاس ' + fresh + ' حلقة جديدة، والمجموع ' + scored.length + ' بأرقام أسبوع و' + early.length + ' بأرقام أول يوم — النسب: ' +
-    Object.keys(w.weights).map(function (k) { return k + ' ' + w.weights[k] + '%'; }).join('، ');
+    Object.keys(w.weights).map(function (k) { return k + ' ' + w.weights[k] + '%'; }).join('، ') + ' — البدايات: ' +
+    Object.keys(hw.weights).map(function (k) { return k + ' ' + hw.weights[k] + '%'; }).join('، ');
   Logger.log(msg);
   return msg;
 }
@@ -841,20 +846,21 @@ function relative_(list) {
   var sum = 0;
   list.forEach(function (s) { sum += s.reward; });
   var mean = list.length ? sum / list.length : 0;
-  return list.map(function (s) { return { kind: s.kind, reward: mean > 0 ? s.reward / mean : 1 }; });
+  return list.map(function (s) { return { kind: s.kind, hook: s.hook, reward: mean > 0 ? s.reward / mean : 1 }; });
 }
 
-function computeWeights_(scored) {
+function computeWeights_(scored, base, key) {
   var sums = {}, counts = {}, all = 0, n = 0;
   scored.forEach(function (s) {
-    if (!(s.kind in BASE_WEIGHTS)) return;
-    sums[s.kind] = (sums[s.kind] || 0) + s.reward; counts[s.kind] = (counts[s.kind] || 0) + 1; all += s.reward; n++;
+    var k = s[key];
+    if (!(k in base)) return;
+    sums[k] = (sums[k] || 0) + s.reward; counts[k] = (counts[k] || 0) + 1; all += s.reward; n++;
   });
   var mean = n ? all / n : 0, means = {}, raw = {}, total = 0;
-  Object.keys(BASE_WEIGHTS).forEach(function (k) {
+  Object.keys(base).forEach(function (k) {
     means[k] = counts[k] ? Math.round(sums[k] / counts[k] * 1000) / 1000 : null;
     var f = (counts[k] >= 3 && mean > 0) ? Math.min(2, Math.max(0.5, means[k] / mean)) : 1;
-    raw[k] = BASE_WEIGHTS[k] * f; total += raw[k];
+    raw[k] = base[k] * f; total += raw[k];
   });
   var weights = {};
   Object.keys(raw).forEach(function (k) { weights[k] = Math.max(8, Math.round(raw[k] / total * 100)); });
