@@ -127,9 +127,14 @@ REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعود
 6) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
 أعد JSON فقط بنفس الشكل تماماً بدون أي شرح."""
 
+from library import MAKE_ANGLES, MAKE_ITEMS, POOL_ITEMS, STORY_POOLS, TALE_ANGLES  # noqa: E402 - the story libraries
+
 COMEDY_TONE = "- الضحك هو الأساس: الموقف يتصاعد سطر بعد سطر، والقفلة أو القلبة المضحكة في اللقطة قبل الأخيرة أو الأخيرة."
 STORY_TONE = ("- التشويق هو الأساس: الحكاية لها مشكلة من أول سطر، وكل سطر يكشف شي جديد، والذروة (الاكتشاف أو الحل أو المفاجأة) "
               "في اللقطة قبل الأخيرة أو الأخيرة. النهاية طبيعية حسب الحكاية: مفرحة أو مدهشة أو فيها حكمة أو مضحكة، وما يلزم تكون مضحكة.")
+MAKE_TONE = ("- الدهشة هي الأساس: كل سطر خطوة حقيقية من صنع الشي تفاجئ المشاهد، بالترتيب الصحيح، "
+             "والقفلة في اللقطة الأخيرة: الشي يوصل جاهز مع لمسة مضحكة أو سؤال للمشاهدين.")
+TONES = {"story": STORY_TONE, "make": MAKE_TONE}
 
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
 KINDS = {
@@ -141,12 +146,17 @@ KINDS = {
     "riddle": ("لغز وتحدي", 8, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة قبل الأخيرة، "
                "واللقطة الأخيرة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
     "season": ("موسم ويوميات", 7, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
-    "story": ("حكاية", 25, "حكاية خيالية أو أسطورية كاملة في نفس الحلقة: أساطير وحكايات شعبية، عجائب البحار والجزر والسفن، "
+    "story": ("حكاية", 25, "حكاية كاملة في نفس الحلقة: حكاية خيالية، أو حكاية عالمية معروفة، أو أسطورة، أو حكاية عربية "
+              "(جحا، كليلة ودمنة، ألف ليلة وليلة، قصص الأمثال): أساطير وحكايات شعبية، عجائب البحار والجزر والسفن، "
               "أشياء جامدة تتكلم أو تتحرك، حيوانات وكائنات سحرية (مثل الدجاجة اللي تبيض ذهب، السمكة اللي تحقق الأمنيات، المصباح، "
               "البساط الطاير)، كنوز ومغارات وممالك خيالية. زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. "
               "أول سطر هو أقوى لحظة مشوّقة من داخل الحكاية نفسها (مفاجأة أو سر أو خطر خيالي)، ثم تتصاعد، "
               "والذروة والنهاية في نفس الحلقة (اكتشاف أو حل أو مفاجأة أو حكمة)، وما يلزم تكون مضحكة. "
-              "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وكل شخصياتها خيالية.")
+              "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وشخصياتها من الحكاية نفسها أو خيالية، بدون أشخاص حقيقيين."),
+    "make": ("كيف يُصنع", 10, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
+             "خطوة خطوة لين يوصل جاهز. كل خطوة معلومة صحيحة ومعروفة ومبسطة، بالترتيب الحقيقي، بدون أرقام دقيقة إلا المشهورة. "
+             "هم يتفرجون ويسألون فقط: ما يشغّلون الآلات ولا يجربون الصنع بالبيت. الحرارة اسمها «الفرن الكبير في المصنع» "
+             "بدون ذكر النار. العمال يُذكرون بالكلام فقط. أول سطر أغرب أو أدهش خطوة في الرحلة."),
 }
 OCCASION_KIND = ("مناسبة", 0, "حلقة مضحكة وفرحة عن المناسبة المذكورة في الوقت والمناسبة، بروح العائلة السعودية "
                  "(العيدية، اللبس الجديد، الحلويات، التجمعات، الأخضر والفخر بالوطن). الضحك على المواقف وليس على المناسبة نفسها، "
@@ -287,7 +297,8 @@ def not_saudi(text):
 
 
 def unsafe(text):
-    t = norm_ar(text)
+    # "ألغاز" (riddles) normalises to "الغاز" (gas): spell the riddle word another way before the gas check
+    t = norm_ar(re.sub(r"(?<!\w)([وفبل]?)ألغاز", r"\1احاجي", str(text)))
     m = DANGER_AR.search(t) or DANGER_EN.search(str(text))
     return m.group(0).strip() if m else ""
 
@@ -471,13 +482,39 @@ DAILY_PLACES, DAILY_THINGS, COMEDY_TWISTS = _items(DAILY_PLACES), _items(DAILY_T
 FANTASY_PLACES, FANTASY_THINGS, STORY_TWISTS = _items(FANTASY_PLACES), _items(FANTASY_THINGS), _items(STORY_TWISTS)
 
 
+def _library_seed(label, items, angles, seeds, rnd, gap=120):
+    """One library entry + one way of telling it that no earlier episode used; the same entry also waits `gap` episodes."""
+    used = set(seeds)
+    told = {x.split("|")[1] for x in seeds if x.count("|") == 2 and x.split("|")[0] == label}
+    recent = {x.split("|")[1] for x in seeds[:gap] if x.count("|") == 2}
+    combos = [(t, g, a) for t, g in items for a in angles]
+    rnd.shuffle(combos)
+    fresh = [c for c in combos if f"{label}|{c[0]}|{c[2]}" not in used]
+    t, g, a = next((c for c in fresh if c[0] not in recent), None) or (fresh or combos)[0]
+    again = "\nهذي انحكت قبل بطريقة ثانية في القناة، فخل الحلقة مختلفة تماماً عنها." if t in told else ""
+    if label == "كيف يصنع":
+        note = (f"الحلقة عن كيف يُصنع: {t}.\nالزاوية: {a}.\nالخطوات صحيحة ومعروفة ومبسطة وبالترتيب الحقيقي، "
+                f"بدون أرقام دقيقة إلا المشهورة.{again}")
+    else:
+        note = (f"الحكاية ({label}): «{t}» - {g}.\nطريقة السرد: {a}.\nالتزم بأحداث الحكاية المعروفة إلا اللي تغيره طريقة السرد، "
+                f"وزوزو وكيكي يمثلون أدوارها، وبدون عنف.{again}")
+    return {"place": label, "thing": t, "twist": a, "key": f"{label}|{t}|{a}", "note": note}
+
+
 def pick_seed(kind, hist, rnd):
-    """A place + thing + twist mix no earlier episode used; the thing is also kept away from the last 20 episodes and the
-    place from the last 6, so neighbouring episodes look different too."""
+    """Tales take an entry from one of the libraries (world, legend, Arabic) or a fresh fantasy mix; "how is it made"
+    takes an item and an angle; every other kind gets a place + thing + twist mix no earlier episode used (the thing is
+    also kept away from the last 20 episodes and the place from the last 6, so neighbouring episodes look different)."""
+    seeds = [h.get("seed") or "" for h in hist]
+    if kind == "make":
+        return _library_seed("كيف يصنع", [(x, "") for x in MAKE_ITEMS], MAKE_ANGLES, seeds, rnd)
+    if kind == "story":
+        pool = rnd.choices(list(STORY_POOLS), weights=[v[1] for v in STORY_POOLS.values()])[0]
+        if pool in POOL_ITEMS:
+            return _library_seed(STORY_POOLS[pool][0], POOL_ITEMS[pool], TALE_ANGLES, seeds, rnd)
     fantasy = kind == "story" and rnd.random() < 0.8
     places, things = (FANTASY_PLACES, FANTASY_THINGS) if fantasy else (DAILY_PLACES, DAILY_THINGS)
     twists = STORY_TWISTS if kind == "story" else COMEDY_TWISTS
-    seeds = [h.get("seed") or "" for h in hist]
     used = set(seeds)
     recent_things = {x.split("|")[1] for x in seeds[:20] if x.count("|") == 2}
     recent_places = {x.split("|")[0] for x in seeds[:6] if x.count("|") == 2}
@@ -544,7 +581,7 @@ IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمه
 {history}
 {rejected}
 {seed}
-الشروط: الفكرة جديدة (مضحكة في المقالب والمواقف والمعلومات والألغاز، ومشوّقة في الحكايات)، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
+الشروط: الفكرة جديدة (مضحكة في المقالب والمواقف والمعلومات والألغاز، ومشوّقة في الحكايات، ومدهشة في كيف يُصنع)، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
 الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: النار والحطب والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. المقالب تكون بأشياء آمنة مثل: تبديل الأغراض، الأصوات، الرسائل، الألوان، الأكل الآمن (ملح وسكر)، الاختباء، التمثيل، الألغاز.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
 أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة والقفلة بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
@@ -638,8 +675,8 @@ def make_idea(cal, kind, hist, seed=None):
                 "model": model, "max_tokens": 600, "temperature": 1.0, "enable_thinking": False,
                 "messages": [{"role": "user", "content": IDEA_PROMPT.format(
                     kind_name=kname, kind_rules=krules, calendar=calendar_line(cal), history=recent, trends=trends, search=search,
-                    seed=(f"عناصر هذي الحلقة (لازم تدخل في الفكرة بشكل طبيعي): المكان: {seed['place']}، الشي أو الكائن: {seed['thing']}، "
-                          f"نوع القلبة: {seed['twist']}.") if seed else "",
+                    seed=(seed.get("note") or f"عناصر هذي الحلقة (لازم تدخل في الفكرة بشكل طبيعي): المكان: {seed['place']}، "
+                          f"الشي أو الكائن: {seed['thing']}، نوع القلبة: {seed['twist']}.") if seed else "",
                     rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
                     if rejected else "")}]}, timeout=120)
             txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
@@ -731,9 +768,11 @@ def clean_outfits(o):
 def make_story(plan):
     """plan: kind, idea, audience, calendar, hook (opening type)."""
     kname, _, krules = kind_info(plan["kind"])
+    if plan.get("seed_note"):
+        krules = krules + "\n" + plan["seed_note"]
     prompt = STORY_PROMPT.format(kind_name=kname, kind_rules=krules, idea=plan["idea"],
                                  audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"],
-                                 tone_rules=STORY_TONE if plan["kind"] == "story" else COMEDY_TONE,
+                                 tone_rules=TONES.get(plan["kind"], COMEDY_TONE),
                                  hook_rule=HOOKS[plan.get("hook", "result")][2])
     last = None
     for model in CHAT_MODELS:
@@ -1733,11 +1772,13 @@ META_PROMPT = """هذه حلقة قصيرة من قناة الأنيميشن ا�
 أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."], "tags": ["...", "..."]}}"""
 BASE_TAGS = ["#زوزو_وكيكي", "#مقالب", "#ضحك", "#كرتون_سعودي"]
 STORY_TAGS = ["#زوزو_وكيكي", "#حكايات", "#كرتون_سعودي"]
+MAKE_TAGS = ["#زوزو_وكيكي", "#كيف_يصنع", "#كرتون_سعودي"]
 BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "مقالب مضحكة"]
 STORY_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "حكايات"]
+MAKE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "كيف يصنع", "طريقة صنع"]
 
 # What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
-SUGGEST_SEEDS = {"story": ["قصص", "حكاية"], "prank": ["مقلب", "مقالب مضحكة"], "daily": ["مواقف مضحكة", "سوالف"], "fact": ["معلومات غريبة", "هل تعلم"],
+SUGGEST_SEEDS = {"story": ["قصص", "حكاية"], "make": ["كيف يصنع", "كيف تصنع"], "prank": ["مقلب", "مقالب مضحكة"], "daily": ["مواقف مضحكة", "سوالف"], "fact": ["معلومات غريبة", "هل تعلم"],
                  "riddle": ["الغاز", "تحدي"], "season": ["مواقف مضحكة", "سوالف"], "occasion": ["مقالب", "تحدي"],
                  "custom": ["كرتون مضحك", "مقالب"]}
 # Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
@@ -1800,8 +1841,8 @@ def make_meta(story, topic, kind=""):
     lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
     kw = keyword_ideas(kind, story["title"])
     episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
-    base_kw = STORY_KEYWORDS if kind == "story" else BASE_KEYWORDS
-    base_tags = STORY_TAGS if kind == "story" else BASE_TAGS
+    base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS}.get(kind, BASE_KEYWORDS)
+    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS}.get(kind, BASE_TAGS)
     for model in CHAT_MODELS:
         try:
             j = ms_req("POST", "v1/chat/completions", {
@@ -1875,7 +1916,7 @@ def run_stage(stage, folder):
             seed = None if kind == "custom" else pick_seed(kind, hist, rnd)
             idea = make_idea(cal, kind, hist, seed)
             plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal),
-                    "hook": hook}
+                    "hook": hook, "seed_note": (seed or {}).get("note", "")}
             log("plan:", json.dumps(plan, ensure_ascii=False))
             story = make_story(plan)
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
