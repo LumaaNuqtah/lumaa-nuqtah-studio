@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 17:13",
+ "updated": "2026-12-19 17:20",
  "scored": 0,
  "first_day": 0,
  "means": {
@@ -12,12 +12,12 @@
  },
  "counts": {},
  "weights": {
-  "prank": 41,
-  "daily": 18,
-  "fact": 12,
-  "riddle": 9,
+  "prank": 35,
+  "daily": 15,
+  "fact": 10,
+  "riddle": 8,
   "season": 8,
-  "story": 12
+  "story": 25
  },
  "hooks": {
   "result": 25,
