@@ -134,6 +134,23 @@ jobs:
               -f content="$(base64 -w0 "$EP_DIR/report.json")" > /dev/null
           fi
 
+      - name: "8 السجل الدائم للحلقات"
+        if: steps.plan.outputs.run == 'true'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          python zk_short.py --log "$EP_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -q -m "history $TAG"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          echo "history push did not land; the next episode writes the same list again from the releases"
+
       - name: "حفظ حالة الحلقة عند الفشل"
         if: failure() && steps.plan.outputs.run == 'true'
         uses: actions/upload-artifact@v4
