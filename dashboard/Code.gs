@@ -600,6 +600,7 @@ var PLAYLISTS = {
   fact: ['معلومات غريبة بطريقة مضحكة', 'معلومات صحيحة وغريبة تنقال بضحكة'],
   riddle: ['ألغاز وتحديات', 'ألغاز وتحديات من زوزو وكيكي، جاوبوا في التعليقات'],
   season: ['مواسم ويوميات', 'الشتاء والصيف والمدارس والإجازات مع زوزو وكيكي'],
+  story: ['حكايات زوزو وكيكي', 'حكايات قصيرة: مغامرات وغموض وحكايات شعبية وخيالية يمثّلها زوزو وكيكي'],
   occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
   custom: ['حلقات مختارة', 'حلقات مختارة من زوزو وكيكي']
 };
@@ -742,32 +743,47 @@ function engageComments() {
 }
 
 // ------------------------------------------------------------------ learning from the channel's own numbers
-// First day: 24 hours after publishing, each episode's views, likes and comments are read once from the Data API and
-// stored in its release (<!--d1 {...}-->), so the channel learns from new episodes a week earlier.
+// First days: 2 to 5 days after publishing (YouTube Analytics lags 1-3 days), the share of viewers who stayed past the
+// opening in the episode's first two days is read once and stored in its release (<!--d1 {...}-->), so the channel
+// learns from new episodes before their first week ends. Checked at most every 6 hours per episode.
 function firstDayNumbers() {
+  var props = PropertiesService.getScriptProperties();
   var rels = gh_('/repos/' + REPO + '/releases?per_page=30').filter(function (r) { return /^ep-/.test(r.tag_name); });
   var now = Date.now(), done = 0;
   rels.forEach(function (r) {
     var mk = ytMark_(r), age = mk ? now - mk.t : 0;
-    if (!mk || /<!--d1 /.test(r.body || '') || age < 86400000 || age > 3 * 86400000) return;
-    var it = (YouTube.Videos.list('statistics', { id: mk.id }).items || [])[0];
-    if (!it) return;
+    if (!mk || /<!--d1 /.test(r.body || '') || age < 2 * 86400000 || age > 5 * 86400000) return;
+    if (now - Number(props.getProperty('d1x:' + mk.id) || 0) < 6 * 3600000) return;
+    props.setProperty('d1x:' + mk.id, String(now));
+    var rep = YouTubeAnalytics.Reports.query({ ids: 'channel==MINE', startDate: riyadhDate_(new Date(mk.t)),
+      endDate: riyadhDate_(new Date(mk.t + 86400000)), dimensions: 'video', filters: 'video==' + mk.id,
+      metrics: 'engagedViews,views,likes,comments' });
+    var row = (rep.rows || [])[0];
+    if (!row) return;                                   // no Analytics data yet: look again later
     var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '';
     try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
-    var st = it.statistics || {};
-    var m = { kind: kind, hours: Math.round(age / 360000) / 10, views: Number(st.viewCount) || 0,
-              likes: Number(st.likeCount) || 0, comments: Number(st.commentCount) || 0 };
-    m.reward = Math.round((Math.log(1 + m.views) + 0.5 * Math.log(1 + m.likes + 2 * m.comments)) * 1000) / 1000;
+    var m = { kind: kind, days: 2 };
+    (rep.columnHeaders || []).forEach(function (h, i) { if (h.name !== 'video') m[h.name] = row[i]; });
+    m.reward = stayedReward_(m);
     gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--d1 ' + JSON.stringify(m) + '-->\n' });
+    props.deleteProperty('d1x:' + mk.id);
     done++;
   });
-  return done ? 'قرأ أرقام أول يوم لـ ' + done + ' حلقة' : '';
+  return done ? 'قرأ أرقام أول يومين لـ ' + done + ' حلقة' : '';
 }
 
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { prank: 45, daily: 20, fact: 15, riddle: 10, season: 10 };
+var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 25 };
+var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
+
+// Share of viewers who stayed past the opening: engaged views / views (since March 2025 a Shorts view counts every
+// start or replay, engaged views keep the old count), the API's closest number to Studio's "viewed vs swiped away".
+function stayedReward_(m) {
+  var v = Number(m.views || 0), e = Number(m.engagedViews || 0);
+  return (v >= MIN_VIEWS && e >= 0) ? Math.round(Math.min(e / v, 1) * 1000) / 1000 : null;
+}
 var WEIGHTS_FILE = 'data/weights.json';
 
 function learnFromNumbers() {
@@ -779,10 +795,10 @@ function learnFromNumbers() {
     var zk = /<!--zk (\{.*?\})-->/.exec(r.body || ''), kind = '';
     try { kind = zk ? (JSON.parse(zk[1]).kind || '') : ''; } catch (e) { kind = ''; }
     var perf = /<!--perf (\{.*?\})-->/.exec(r.body || '');
-    if (perf) { try { var p = JSON.parse(perf[1]); scored.push({ kind: p.kind || kind, reward: Number(p.reward) || 0 }); } catch (e) {} return; }
+    if (perf) { try { var p = JSON.parse(perf[1]); if (typeof p.reward === 'number' && p.source === 'analytics-stayed') scored.push({ kind: p.kind || kind, reward: p.reward }); } catch (e) {} return; }
     if (now - mk.t >= 8 * 86400000) { todo.push({ rel: r, id: mk.id, t: mk.t, kind: kind }); return; }
     var d1 = /<!--d1 (\{.*?\})-->/.exec(r.body || '');
-    if (d1) { try { var q = JSON.parse(d1[1]); early.push({ kind: q.kind || kind, reward: Number(q.reward) || 0 }); } catch (e) {} }
+    if (d1) { try { var q = JSON.parse(d1[1]); if (typeof q.reward === 'number') early.push({ kind: q.kind || kind, reward: q.reward }); } catch (e) {} }
   });
   var fresh = 0;
   todo.slice(0, 15).forEach(function (x) {
@@ -793,18 +809,13 @@ function learnFromNumbers() {
         metrics: 'engagedViews,views,averageViewPercentage,likes,comments,subscribersGained' });
       var row = (rep.rows || [])[0];
       if (row) (rep.columnHeaders || []).forEach(function (h, i) { if (h.name !== 'video') m[h.name] = row[i]; });
-      m.source = 'analytics';
     } catch (e) { m.error = String(e).slice(0, 80); }
-    if (m.engagedViews === undefined) {
-      var it = (YouTube.Videos.list('statistics', { id: x.id }).items || [])[0];
-      var st = it ? it.statistics : {};
-      m.views = Number(st.viewCount) || 0; m.likes = Number(st.likeCount) || 0; m.comments = Number(st.commentCount) || 0;
-      m.engagedViews = m.views; m.source = 'data-api';
-    }
+    if (m.views === undefined && now - x.t < 30 * 86400000) return;   // no Analytics data yet: try again tomorrow
     m.kind = x.kind;
-    m.reward = Math.round((Math.log(1 + Number(m.engagedViews || 0)) + 0.02 * Number(m.averageViewPercentage || 0)) * 1000) / 1000;
+    m.source = 'analytics-stayed';
+    m.reward = stayedReward_(m);                                       // null when too few views to say anything
     gh_('/repos/' + REPO + '/releases/' + x.rel.id, 'patch', { body: (x.rel.body || '') + '\n<!--perf ' + JSON.stringify(m) + '-->\n' });
-    scored.push({ kind: x.kind, reward: m.reward });
+    if (typeof m.reward === 'number') scored.push({ kind: x.kind, reward: m.reward });
     fresh++;
   });
   // Week numbers and first-day numbers are on different scales, so each episode is compared with the mean of its own
@@ -813,7 +824,7 @@ function learnFromNumbers() {
   var w = computeWeights_(rel);
   var body = JSON.stringify({ updated: riyadhTime_(new Date()), scored: scored.length, first_day: early.length, means: w.means,
                               counts: w.counts, weights: w.weights,
-                              rule: 'first-week and first-day numbers, each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
+                              rule: 'share of viewers who stayed past the opening (engaged views / views, at least ' + MIN_VIEWS + ' views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each' }, null, 1);
   var sha = null;
   try { sha = gh_('/repos/' + REPO + '/contents/' + WEIGHTS_FILE).sha; } catch (e) { sha = null; }
   var put = { message: 'weights ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
