@@ -75,28 +75,31 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
 
 
 # ---------------------------------------------------------------- story
-STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جداً لقناة يوتيوب «زوزو وكيكي» (أنيميشن عائلي يتابعه الأطفال والمراهقين والكبار).
+STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة يوتيوب «زوزو وكيكي» (أنيميشن عائلي يتابعه الأطفال والمراهقين والكبار).
 الشخصيات: كيكي (بنت، مرحة وذكية ومقالبها ما تخلص) وزوزو (ولد، فضولي ويلبس نظارة، يطيح في المقالب ويرد الصاع صاعين).
 نوع الحلقة: {kind_name} — {kind_rules}
 فكرة الحلقة: {idea}
 الجمهور: {audience_rules}
 الوقت والمناسبة: {calendar}
 الشروط:
-- الضحك هو الأساس: افتتاحية تشد من أول ثانية، وتصاعد، ثم «قفلة» أو قلبة مفاجئة تضحك في اللقطة السادسة أو السابعة.
-- اللهجة سعودية بيضاء طبيعية مثل كلام البيت، بدون فصحى ولا كلام كتب، وممنوع كلمات اللهجات الثانية مثل: هسه، دلوقتي، عايز، عاوز، إزاي، ليه، كده، بدي، شو، هيك، منيح، كتير، مش.
-- بدون شتائم ولا كلمات جارحة (مثل غبي، حمار، أهبل)، الضحك من الموقف نفسه.
-- 7 لقطات بالضبط، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 8 إلى 16 كلمة.
-- المجموع الكلي للكلام بين 85 و110 كلمة حتى تكون الحلقة قرابة 40 ثانية.
-- آخر لقطة تختم بسؤال أو تحدي للمشاهد يجاوب عليه في التعليقات.
+- أول سطر يبدأ من وسط الحدث أو المشكلة مباشرة، بدون تحية ولا تمهيد ولا شرح ولا نداء بالاسم في أوله، والمشاهد يفهم الموقف من أول ثانية. ومشهد اللقطة الأولى فيه حركة واضحة وتعابير قوية.
+- كل سطر يزيد شيء جديد أو يقلب الموقف أو يفتح سؤال، حتى ما يحس المشاهد إن الحلقة خلصت قبل النهاية.
+{tone_rules}
+- من 5 إلى 6 لقطات، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 5 إلى 11 كلمة.
+- المجموع الكلي للكلام بين 40 و62 كلمة حتى تكون الحلقة قرابة 25 ثانية.
+- آخر لقطة تختم بسؤال قصير للمشاهد يجاوب عليه في التعليقات.
+- الكلام عربي فقط بدون أي حرف إنجليزي.
+- اللهجة سعودية بيضاء طبيعية مثل كلام البيت، بدون فصحى ولا كلام كتب، وممنوع كلمات اللهجات الثانية مثل: هسه، دلوقتي، عايز، عاوز، إزاي، ليه، كده، ده، دي، بدي، شو، هيك، منيح، كتير، مش.
+- بدون شتائم ولا كلمات جارحة (مثل غبي، حمار، أهبل).
 - استخدم كلمات سعودية فقط: «وش» بدل «شو»، «كذا» بدل «هيك»، «زين» بدل «منيح»، «وش رأيك» أو «تتوقعون» بدل «تفتكرون».
 - كل شخصية ترد على الثانية، ولا تسأل الشخصية وتجاوب نفسها في نفس السطر.
-- أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم) يُذكر بالكلام فقط ولا يظهر في الصور.
-- المقالب آمنة تماماً ولا يتأذى منها أحد إذا قلدها طفل: ممنوع النار والكهرباء والأدوية والسكاكين والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
+- أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم، الملك، السارق) يُذكر بالكلام فقط ولا يظهر في الصور، أو يمثّل دوره زوزو أو كيكي.
+- المحتوى آمن تماماً ولا يتأذى منه أحد إذا قلده طفل: ممنوع النار والكهرباء والأدوية والكريمات والبهارات على الجسم والسكاكين والسلاح والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
 - ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
 - أي معلومة تُذكر لازم تكون صحيحة 100% ومعروفة.
 - بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس»، وبدون أسماء ماركات أو ألعاب تجارية.
 - حدد مكان واحد مناسب للحلقة كلها (setting) بالإنجليزية بتفاصيل خلفية غنية.
-- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم المضحكة والأغراض المستخدمة في المقلب أو الموقف، بدون أي نص مكتوب في الصورة، وبدون وصف ملابسهم (الملابس تنكتب مرة وحدة في outfits).
+- لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم والأغراض المستخدمة، بدون أي نص مكتوب في الصورة، وبدون وصف ملابسهم (الملابس تنكتب مرة وحدة في outfits).
 - اختر لبس كل شخصية بالإنجليزية (outfits) يناسب الحدث والمكان والوقت، ويبقى نفس اللبس في كل اللقطات:
   العيد: لبس العيد الجديد (زوزو ثوب أبيض وشماغ أحمر صغير أو طاقية، كيكي فستان عيد محتشم بألوان مبهجة).
   اليوم الوطني ويوم التأسيس ويوم العلم: ألوان أخضر وأبيض، أو لبس تراثي سعودي (زوزو ثوب وشماغ وبشت صغير، كيكي ثوب تراثي مطرز)، بدون علم أو شعار مطبوع على اللبس.
@@ -104,31 +107,40 @@ STORY_PROMPT = """اكتب حلقة شورتس كوميدية قصيرة جدا�
   المدرسة: زي مدرسي سعودي (زوزو ثوب أبيض وشنطة، كيكي مريول مدرسي).
   الشتاء والكشتة: جاكيت وهودي وفروة صغيرة وشال. الصيف والبحر: لبس صيفي خفيف ومحتشم وكاب.
   المناسبات والعزايم: ثوب نظيف لزوزو وفستان مرتب لكيكي. البيت العادي: لبس البيت المريح.
+  الحكايات: لبس دور كل واحد في الحكاية (مثل ملك بتاج وعباءة، محقق بقبعة، صياد، تاجر، مستكشف، فارس بدون سلاح) محتشم ومناسب لزمن الحكاية ومكانها.
   إذا ما فيه حدث معيّن استخدم لبسهم المعتاد: كيكي جاكيت أصفر وتيشيرت أبيض وشورت جينز، وزوزو تيشيرت أخضر وشورت بني.
-  اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات.
+  اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات أو سلاح.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
-{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "punch": رقم اللقطة اللي فيها القفلة من 1 إلى 7, "reaction": "laugh أو shock أو idea أو spooky حسب نوع القفلة", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
+{{"title": "عنوان قصير جذاب يثير الفضول", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "punch": رقم اللقطة اللي فيها القفلة أو الذروة, "reaction": "laugh أو shock أو idea أو spooky حسب نوع القفلة أو الذروة", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
 
 REVIEW_PROMPT = """أنت مدقق لمحتوى كوميدي عائلي سعودي. راجع هذه الحلقة:
 {story}
 1) إذا فيها مقلب ممكن يؤذي أحد لو قلده طفل (نار، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) غيّره لمقلب آمن بنفس روح النكتة.
 2) صحح أي معلومة غير صحيحة بحيث تصير صحيحة 100%.
 3) صحح الأخطاء الإملائية والنحوية، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح، هسه، دلوقتي، عايز، ليه، كده، مش) بمقابلها السعودي، واحذف أي شتيمة أو كلمة جارحة مثل غبي.
-4) حافظ على الضحك والقفلة ولا تحوّل الحلقة لكلام وعظي أو تعليمي.
-5) لا تغيّر عدد اللقطات ولا المتكلم ولا وصف المشاهد، وخل طول كل سطر من 8 إلى 16 كلمة.
+4) حافظ على روح الحلقة (الضحك والقفلة في المقالب والمواقف، والتشويق والذروة في الحكايات) ولا تحوّلها لكلام وعظي أو تعليمي، وخل أول سطر يبدأ من وسط الحدث.
+5) لا تغيّر عدد اللقطات ولا المتكلم ولا وصف المشاهد، وخل طول كل سطر من 5 إلى 11 كلمة، واحذف أي حرف إنجليزي.
 6) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
 أعد JSON فقط بنفس الشكل تماماً بدون أي شرح."""
 
+COMEDY_TONE = "- الضحك هو الأساس: الموقف يتصاعد سطر بعد سطر، والقفلة أو القلبة المضحكة في اللقطة قبل الأخيرة أو الأخيرة."
+STORY_TONE = ("- التشويق هو الأساس: الحكاية لها مشكلة من أول سطر، وكل سطر يكشف شي جديد، والذروة (الاكتشاف أو الحل أو المفاجأة) "
+              "في اللقطة قبل الأخيرة أو الأخيرة. النهاية طبيعية حسب الحكاية: مفرحة أو مدهشة أو فيها حكمة أو مضحكة، وما يلزم تكون مضحكة.")
+
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
 KINDS = {
-    "prank": ("مقلب", 45, "مقلب حقيقي تسويه كيكي في زوزو أو العكس، أو يسوونه مع بعض على شخص يُذكر بالكلام. "
+    "prank": ("مقلب", 35, "مقلب حقيقي تسويه كيكي في زوزو أو العكس، أو يسوونه مع بعض على شخص يُذكر بالكلام. "
               "المقلب ذكي ويضحك، وفي النهاية ينكشف أو ينقلب على صاحبه بطريقة مضحكة."),
-    "daily": ("موقف يومي", 20, "موقف مضحك من حياة السعوديين اليومية: المدرسة والواجبات، البيت والمطبخ، الجوال والألعاب، "
+    "daily": ("موقف يومي", 15, "موقف مضحك من حياة السعوديين اليومية: المدرسة والواجبات، البيت والمطبخ، الجوال والألعاب، "
               "السيارة والمشاوير، السوق، الاستراحة والطلعات، العزايم، الأهل والإخوان."),
-    "fact": ("معلومة غريبة", 15, "معلومة غريبة وصحيحة 100% ومعروفة، تنقال بأسلوب مضحك ومقلب صغير أو رهان بين الاثنين."),
-    "riddle": ("لغز وتحدي", 10, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة السادسة، "
-               "واللقطة السابعة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
-    "season": ("موسم ويوميات", 10, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
+    "fact": ("معلومة غريبة", 10, "معلومة غريبة وصحيحة 100% ومعروفة، تنقال بأسلوب مضحك ومقلب صغير أو رهان بين الاثنين."),
+    "riddle": ("لغز وتحدي", 8, "واحد يعطي الثاني لغز أو تحدي ذكاء، الثاني يجاوب إجابات غلط مضحكة، والجواب الصحيح ينكشف في اللقطة قبل الأخيرة، "
+               "واللقطة الأخيرة تعطي المشاهدين لغز ثاني جديد يجاوبون عليه في التعليقات."),
+    "season": ("موسم ويوميات", 7, "موقف مضحك مربوط بالوقت الحالي من السنة: الموسم والجو، المدرسة أو الإجازة، نهاية الأسبوع، رمضان إذا كنا فيه."),
+    "story": ("حكاية", 25, "حكاية قصيرة من أي نوع: مغامرة، غموض وتحقيق، حكاية شعبية أو خيالية، رحلة واكتشاف، حكمة، أو قصة من الحياة. "
+              "زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. لها مشكلة من أول سطر وذروة وحل، ونهايتها طبيعية حسب القصة "
+              "(إيجاد الشي، كشف السر، حل المشكلة، أو حكمة) وما يلزم تكون مضحكة. كل حكاية جديدة بنوعها ومكانها وزمانها. "
+              "بدون عنف ولا سلاح ولا رعب، وكل شخصياتها خيالية (الملك والتاجر والسارق من خيال الحكاية، مو أشخاص حقيقيين)."),
 }
 OCCASION_KIND = ("مناسبة", 0, "حلقة مضحكة وفرحة عن المناسبة المذكورة في الوقت والمناسبة، بروح العائلة السعودية "
                  "(العيدية، اللبس الجديد، الحلويات، التجمعات، الأخضر والفخر بالوطن). الضحك على المواقف وليس على المناسبة نفسها، "
@@ -339,8 +351,8 @@ def kind_info(kind):
     return {"occasion": OCCASION_KIND, "custom": CUSTOM_KIND}.get(kind) or KINDS[kind]
 
 
-IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعودية اسمها «زوزو وكيكي» (كيكي بنت مقالبها ما تخلص، وزوزو ولد فضولي بنظارة).
-اقترح فكرة حلقة جديدة مدتها 40 ثانية.
+IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمها «زوزو وكيكي» (كيكي بنت مقالبها ما تخلص، وزوزو ولد فضولي بنظارة).
+اقترح فكرة حلقة جديدة مدتها 25 ثانية، تبدأ من وسط الحدث وتشد من أول ثانية.
 النوع: {kind_name} — {kind_rules}
 الوقت والمناسبة: {calendar}
 هذي شورتس سعودية وعربية كوميدية نجحت هالأسبوع أكثر من العادة (عدد المرات = مشاهداتها مقارنة بمتوسط قناتها). استلهم منها نوع الضحك والموقف اللي يحبه الناس الحين، بدون نسخ الفكرة وبدون أي اسم شخص أو قناة:
@@ -350,7 +362,7 @@ IDEA_PROMPT = """أنت كاتب كوميديا لقناة أنيميشن سعو
 هذي أفكار وعناوين حلقات سابقة، ممنوع تكرارها أو تقديم فكرة قريبة منها أو نفس المقلب بأغراض ثانية:
 {history}
 {rejected}
-الشروط: الفكرة مضحكة وجديدة، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
+الشروط: الفكرة جديدة (مضحكة في المقالب والمواقف والمعلومات والألغاز، ومشوّقة في الحكايات)، تناسب العائلة السعودية، وتصلح لشخصيتين فقط في مكان واحد، وتنكتب بسطر واحد واضح بدون حشو.
 الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: النار والحطب والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. المقالب تكون بأشياء آمنة مثل: تبديل الأغراض، الأصوات، الرسائل، الألوان، الأكل الآمن (ملح وسكر)، الاختباء، التمثيل، الألغاز.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
 أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة والقفلة بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
@@ -495,15 +507,17 @@ def parse_story(text):
         raise ValueError("no JSON in reply")
     st = json.loads(m.group(0))
     shots = st.get("shots") or []
-    if not (5 <= len(shots) <= 9):
+    if not (4 <= len(shots) <= 7):
         raise ValueError(f"bad shot count {len(shots)}")
     for s in shots:
         s["speaker"] = "kiki" if "kiki" in str(s.get("speaker", "")).lower() or "كيكي" in str(s.get("speaker", "")) else "zuzu"
         s["line"] = fix_names(str(s.get("line", "")))
         if not s["line"].strip() or not str(s.get("scene", "")).strip():
             raise ValueError("empty line/scene")
+        if re.search(r"[A-Za-z]", s["line"]):
+            raise ValueError("latin letters in a line")
     words = sum(len(s["line"].split()) for s in shots)
-    if not (70 <= words <= 118):
+    if not (36 <= words <= 70):
         raise ValueError(f"word count {words} out of range")
     st["outfits"] = clean_outfits(st.get("outfits"))
     try:
@@ -533,7 +547,8 @@ def clean_outfits(o):
 def make_story(plan):
     kname, _, krules = kind_info(plan["kind"])
     prompt = STORY_PROMPT.format(kind_name=kname, kind_rules=krules, idea=plan["idea"],
-                                 audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"])
+                                 audience_rules=AUDIENCE[plan["audience"]], calendar=plan["calendar"],
+                                 tone_rules=STORY_TONE if plan["kind"] == "story" else COMEDY_TONE)
     last = None
     for model in CHAT_MODELS:
         for attempt in range(3):
@@ -876,7 +891,7 @@ def namaa_line(text, speaker, path):
     torchaudio.save(path, wav, _NAMAA.sr)
 
 
-def make_voices(shots, folder, lead=0.45, gap=0.30):
+def make_voices(shots, folder, lead=0.12, gap=0.30):
     """Returns (segments, total, audio_path, source). Gemini first (one request per episode), NAMAA per line next."""
     try:
         path = os.path.join(folder, "dialogue.wav")
@@ -1172,7 +1187,7 @@ def mouth_flags(audio_path, segments, total):
 
 
 # ---------------------------------------------------------------- subscribe call at the end
-CTA_LINE = "اشتركوا في القناة وفعّلوا الجرس، وعلّقوا بجوابكم عشان يوصلكم كل جديد!"
+CTA_LINE = "اشتركوا وفعّلوا الجرس عشان يوصلكم كل جديد!"
 _BELL = None
 
 
@@ -1324,6 +1339,78 @@ def final_audio(audio_path, fx, total, out_path):
     return out_path
 
 
+# ---------------------------------------------------------------- punch-first opening + hook check
+# Shorts viewers decide in the first second. Every episode opens on its strongest moment (the punchline or climax with
+# its emoji, sound and camera punch, cut from the finished episode itself, ~1.7 s), then a white flash and the episode
+# from the start. itzjk/hookcheck (MIT) then measures the opening (motion in the first 1.5 s, sound onset, black or
+# static start); if it rates the swipe risk high, the opening is cut once more from hookcheck's most active window.
+HOOK_BEFORE, HOOK_AFTER = 1.2, 0.5
+RISK_ORDER = {"low": 0, "medium": 1, "high": 2}
+ENC_V = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+         "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+
+def hook_time(story, segments, fx):
+    """Seconds into the episode of its strongest moment: the punch effect, else the end of the punch line."""
+    if fx:
+        return fx["t"]
+    real = [sg for sg in segments if not sg.get("cta") and sg["words"]]
+    k = min(max(int(story.get("punch") or len(real)), 1), len(real)) - 1
+    return real[k]["off"] + real[k]["words"][-1][1] - 0.2
+
+
+def add_cold_open(body, t, total, out, start=None):
+    a = max(0.0, t - HOOK_BEFORE if start is None else start)
+    length = round(min(HOOK_BEFORE + HOOK_AFTER, max(total - a, 0.6)), 3)
+    co = out + ".open.mp4"
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{a:.3f}", "-i", body, "-t", f"{length:.3f}",
+                    *ENC_V, "-c:a", "aac", "-b:a", "192k", co], check=True)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", co, "-i", body, "-filter_complex",
+                    "[1:v]fade=t=in:st=0:d=0.15:color=white[b];[0:v][0:a][b][1:a]concat=n=2:v=1:a=1[v][a]",
+                    "-map", "[v]", "-map", "[a]", *ENC_V[:5], "20", *ENC_V[6:], "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", out], check=True)
+    os.remove(co)
+    return {"from": round(a, 2), "seconds": length}
+
+
+def hook_check(path):
+    """itzjk/hookcheck verdict on the first 1.5 s; never blocks the episode."""
+    try:
+        r = subprocess.run(["hookcheck", path, "--json"], capture_output=True, text=True, timeout=300)
+        d = json.loads(r.stdout)
+        m = d.get("measurements", {})
+        return {"risk": d.get("risk"), "reasons": d.get("reasons", [])[:3], "motion": m.get("opening_motion"),
+                "sound_at": m.get("audio_onset_s"), "candidate": m.get("candidate_start_s")}
+    except Exception as e:  # noqa: BLE001 - the check is advice, the episode still gets published
+        return {"risk": None, "error": str(e)[:120]}
+
+
+def hook_first(story, segments, fx, total, body, out):
+    """Build the final short with the punch-first opening; returns (cold_open, hookcheck)."""
+    try:
+        t = hook_time(story, segments, fx)
+    except Exception as e:  # noqa: BLE001 - no usable punch time: publish the episode as rendered
+        log("cold open skipped:", str(e)[:120])
+        os.replace(body, out)
+        return None, hook_check(out)
+    co = add_cold_open(body, t, total, out)
+    hc = hook_check(out)
+    if hc.get("risk") == "high":
+        cand = hook_check(body).get("candidate")
+        if cand is not None:
+            alt = out + ".alt.mp4"
+            co2 = add_cold_open(body, cand, total, alt, start=max(0.0, cand - 0.3))
+            hc2 = hook_check(alt)
+            if RISK_ORDER.get(hc2.get("risk"), 3) < RISK_ORDER["high"]:
+                os.replace(alt, out)
+                co, hc = co2, hc2
+            else:
+                os.remove(alt)
+    os.remove(body)
+    log("hook check:", hc.get("risk"), "| opening from", co["from"], "s")
+    return co, hc
+
+
 # ---------------------------------------------------------------- render
 def cover(img):
     h, w = img.shape[:2]
@@ -1442,29 +1529,31 @@ def rerender(folder):
     log("RERENDER DONE", folder)
 
 
-META_PROMPT = """هذه حلقة كوميدية قصيرة من قناة الأنيميشن السعودية «زوزو وكيكي» بعنوان: {title}
+META_PROMPT = """هذه حلقة قصيرة من قناة الأنيميشن السعودية «زوزو وكيكي» بعنوان: {title}
 الفكرة: {topic}
 الكلام:
 {lines}
 هذي عبارات يكتبها السعوديين فعلاً في بحث يوتيوب الحين (من اقتراحات البحث):
 {keywords}
 اكتب للنشر في يوتيوب:
-1) description: نبذة من سطرين باللهجة السعودية البيضاء فقط، عربي بدون أي كلمة إنجليزية، مضحكة ومشوّقة، بدون حرق القفلة، وتنتهي بسؤال يحمّس المشاهد يعلّق.
+1) description: نبذة من سطرين باللهجة السعودية البيضاء فقط، عربي بدون أي كلمة إنجليزية، مشوّقة (ومضحكة إذا الحلقة مضحكة)، بدون حرق القفلة، وتنتهي بسؤال يحمّس المشاهد يعلّق.
 2) hashtags: من 3 إلى 5 وسوم عربية فقط، الأهم أولاً، كل وسم كلمة أو كلمتين بدون مسافات وتبدأ بـ #.
 3) tags: من 8 إلى 15 كلمة بحث عربية تصف هذي الحلقة بالضبط، مع اختلافات الكتابة اللي الناس يكتبونها (مثل مقلب ومقالب، زوزو وكيكي وزوزو و كيكي).
 استخدم من عبارات البحث فوق اللي توصف الحلقة فعلاً فقط. ممنوع أسماء أشخاص حقيقيين أو قنوات ثانية، وممنوع أي كلمة ما لها علاقة بالحلقة (هذا تضليل يعاقب عليه يوتيوب)، وممنوع كلمة «أطفال».
 أعد JSON فقط بهذا الشكل: {{"description": "...", "hashtags": ["#...", "#..."], "tags": ["...", "..."]}}"""
 BASE_TAGS = ["#زوزو_وكيكي", "#مقالب", "#ضحك", "#كرتون_سعودي"]
+STORY_TAGS = ["#زوزو_وكيكي", "#حكايات", "#كرتون_سعودي"]
 BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "مقالب مضحكة"]
+STORY_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "حكايات"]
 
 # What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
-SUGGEST_SEEDS = {"prank": ["مقلب", "مقالب مضحكة"], "daily": ["مواقف مضحكة", "سوالف"], "fact": ["معلومات غريبة", "هل تعلم"],
+SUGGEST_SEEDS = {"story": ["قصص", "حكاية"], "prank": ["مقلب", "مقالب مضحكة"], "daily": ["مواقف مضحكة", "سوالف"], "fact": ["معلومات غريبة", "هل تعلم"],
                  "riddle": ["الغاز", "تحدي"], "season": ["مواقف مضحكة", "سوالف"], "occasion": ["مقالب", "تحدي"],
                  "custom": ["كرتون مضحك", "مقالب"]}
 # Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
 GENERIC_TAG_WORDS = set("""مقلب مقالب ضحك مضحك مضحكه مضحكة كرتون انيميشن أنيميشن سعودي سعوديه سعودية تحدي تحديات لغز الغاز ألغاز
 فكاهه فكاهة طقطقه طقطقة زوزو كيكي وكيكي شورتس مواقف موقف سوالف معلومات معلومه معلومة غريبه غريبة تعلم هل قصص قصه قصة
-عائلي عائلية عائليه كوميدي كوميديا""".split())
+عائلي عائلية عائليه كوميدي كوميديا حكايه حكاية حكايات قصص مغامره مغامرة مغامرات""".split())
 
 
 def yt_suggest(q):
@@ -1521,6 +1610,8 @@ def make_meta(story, topic, kind=""):
     lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
     kw = keyword_ideas(kind, story["title"])
     episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
+    base_kw = STORY_KEYWORDS if kind == "story" else BASE_KEYWORDS
+    base_tags = STORY_TAGS if kind == "story" else BASE_TAGS
     for model in CHAT_MODELS:
         try:
             j = ms_req("POST", "v1/chat/completions", {
@@ -1539,10 +1630,10 @@ def make_meta(story, topic, kind=""):
             tags = [t for t in tags if not re.search(r"[A-Za-z]", t) and relevant(t, episode_words)]
             if len(desc) < 20 or len(tags) < 2 or not_saudi(desc) or re.search(r"[<>]", desc):
                 raise ValueError("meta too short")
-            tags = list(dict.fromkeys(BASE_TAGS[:1] + tags))[:5]
+            tags = list(dict.fromkeys(base_tags[:1] + tags))[:5]
             kws = [t for t in (d.get("tags") or []) if relevant(t, episode_words) and not unsafe(t) and not not_saudi(t)]
-            kws = fit_tags(BASE_KEYWORDS + kws)
-            dropped = len(d.get("tags") or []) - (len(kws) - len(BASE_KEYWORDS))
+            kws = fit_tags(base_kw + kws)
+            dropped = len(d.get("tags") or []) - (len(kws) - len(base_kw))
             event("meta", model, True, f"{len(kws)} tags, {dropped} off-topic dropped")
             return {"description": desc, "hashtags": tags, "tags": kws, "keywords_seen": kw[:15], "source": model}
         except Exception as e:  # noqa: BLE001
@@ -1550,7 +1641,7 @@ def make_meta(story, topic, kind=""):
             log("meta fail", model, str(e)[:160])
     event("meta", "template", True)
     return {"description": f"{story['title']}! شوفوا وش صار بين زوزو وكيكي، وقولوا لنا رأيكم في التعليقات!",
-            "hashtags": BASE_TAGS, "tags": fit_tags(BASE_KEYWORDS), "keywords_seen": kw[:15], "source": "template"}
+            "hashtags": base_tags, "tags": fit_tags(base_kw), "keywords_seen": kw[:15], "source": "template"}
 
 
 STAGES = ["story", "images", "voices", "mouths", "video", "meta"]
@@ -1622,11 +1713,15 @@ def run_stage(stage, folder):
                 build_ass(st["segments"], story["title"], ass)
                 fx = punch_fx(story, st["segments"])
                 st["fx"] = {k: (os.path.basename(v) if k in ("emoji", "sfx", "pop") else v) for k, v in (fx or {}).items()}
-                render(st["images"], st["segments"], st["total"], ass, st["audio"], os.path.join(folder, "short.mp4"),
-                       st["mouths"], fx)
+                body = os.path.join(folder, "body.mp4")
+                render(st["images"], st["segments"], st["total"], ass, st["audio"], body, st["mouths"], fx)
+                st["cold_open"], st["hookcheck"] = hook_first(story, st["segments"], fx, st["total"], body,
+                                                              os.path.join(folder, "short.mp4"))
+                event("hook", "hookcheck", st["hookcheck"].get("risk") is not None, st["hookcheck"].get("risk"))
                 cv2.imwrite(os.path.join(folder, "cover.jpg"), cv2.resize(cv2.imread(st["images"][0]), (360, 640),
                             interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
-                event("video", "ffmpeg", True, f"{st['total']:.1f}s")
+                st["seconds"] = round(duration(os.path.join(folder, "short.mp4")), 1)
+                event("video", "ffmpeg", True, f"{st['seconds']:.1f}s")
             elif stage == "meta":
                 meta = make_meta(story, st.get("topic", ""), st.get("kind", ""))
                 st["meta"] = meta
@@ -1652,7 +1747,8 @@ def write_report(folder, story, st):
         "occasion": st.get("occasion", []), "calendar": st.get("calendar", ""), "similar": st.get("similar"),
         "outfits": story.get("outfits", DEFAULT_OUTFITS),
         "history_count": st.get("history_count"), "trends_used": st.get("trends_used", 0), "search_trends": st.get("search_trends", []), "fx": st.get("fx"), "slot": st.get("slot"), "created": st.get("created"),
-        "seconds": round(st["total"], 1), "shots": len(story["shots"]),
+        "seconds": st.get("seconds") or round(st["total"], 1), "shots": len(story["shots"]),
+        "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),

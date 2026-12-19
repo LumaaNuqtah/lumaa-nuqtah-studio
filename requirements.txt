@@ -20,3 +20,4 @@ pillow>=10.2.0
 scikit-image==0.24.0
 hijridate==2.6.0
 trendspyg==1.9.0
+hookcheck @ git+https://github.com/itzjk/hookcheck@8a0b4e49f7cc82b844d4541f93167c964b5013d7

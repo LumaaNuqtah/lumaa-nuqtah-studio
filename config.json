@@ -1,6 +1,9 @@
 {
   "enabled": true,
-  "times": ["12:00", "16:00", "19:30"],
+  "times": [
+    "12:00",
+    "19:30"
+  ],
   "window_hours": 3,
   "limits": {
     "modelscope_day": 2000,
