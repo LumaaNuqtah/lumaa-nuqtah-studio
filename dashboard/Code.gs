@@ -507,9 +507,10 @@ function autoPublish() {
 
 // ------------------------------------------------------------------ trend hunting (outlier Shorts) + reverse engineering
 // Once a day: find Arabic Shorts about facts, tales and legends from the last 7 days and score each one against its own
-// channel's average views per video (the "outlier" idea from youtube-niche-finder). Then Gemini watches the best ones
-// and writes down why they work (analyzeViral_). Everything goes to data/trends.json (overwritten), which the engine
-// reads when it writes the next idea and script. Official YouTube Data API (8 searches = 800 of the 10,000 daily units).
+// channel's average views per video (the "outlier" idea from youtube-niche-finder). The list goes to data/trends.json
+// (overwritten). The engine's first episode after each new list has Gemini watch the best ones and writes the
+// "formulas" into the same file (a GitHub run has no 6-minute limit; an Apps Script run timed out on it). This job keeps
+// those formulas when it rewrites the file. Official YouTube Data API (8 searches = 800 of the 10,000 daily units).
 var TREND_QUERIES = ['هل تعلم', 'معلومات غريبة', 'حقائق مدهشة', 'عجائب الحيوانات', 'كيف يصنع', 'قصص اطفال', 'اساطير', 'قصة قصيرة'];
 var TREND_FILE = 'data/trends.json';
 
@@ -550,77 +551,18 @@ function huntOutliers() {
     sha = cur.sha;
     old = JSON.parse(Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8'));
   } catch (e) { sha = sha || null; }
-  var formulas = [], fnote = '';
-  try { formulas = analyzeViral_(items); fnote = 'شاهد Gemini ' + formulas.length + ' مقطع ناجح'; }
-  catch (e) { formulas = old.formulas || []; fnote = String(e.message || e).slice(0, 160) + ' (بقيت وصفات آخر يوم)'; }
   var body = JSON.stringify({ updated: riyadhTime_(new Date()), method: 'views / channel average views per video',
-                              searched: ids.length, themes: themes, formulas: formulas, formulas_note: fnote, items: items }, null, 1);
+                              searched: ids.length, themes: themes, items: items, formulas: old.formulas || [],
+                              formulas_from: old.formulas_from || '', formulas_updated: old.formulas_updated || '',
+                              formulas_note: old.formulas_note || '' }, null, 1);
   var put = { message: 'trends ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
   if (sha) put.sha = sha;
   gh_('/repos/' + REPO + '/contents/' + TREND_FILE, 'put', put);
   PropertiesService.getScriptProperties().setProperty('trends:day', riyadhDate_(new Date()));
-  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح و' + themes.length + ' نمط — ' + fnote +
+  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح و' + themes.length + ' نمط (المحرك يحللها في أول حلقة)' +
             (items[0] ? ' — الأعلى: ' + items[0].title + ' (' + items[0].score + 'x)' : '');
   Logger.log(msg);
   return msg;
-}
-
-// Gemini watches the best outliers itself (public YouTube links passed as video parts; free tier up to 8 hours of
-// YouTube video a day) and reverse-engineers each one: the opening, what the first second shows, the beats, the pacing,
-// the ending and why people keep watching. The fields follow the open-source video-content-analyzer skill
-// (github.com/bradautomates/head-of-content, MIT). Five videos per request keeps each call short.
-var VIRAL_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
-var VIRAL_MAX = 10, VIRAL_BATCH = 5;
-
-function analyzeViral_(items) {
-  var top = items.filter(function (x) { return x.id; }).slice(0, VIRAL_MAX), out = [], errs = [];
-  for (var b = 0; b < top.length; b += VIRAL_BATCH) {
-    var batch = top.slice(b, b + VIRAL_BATCH);
-    try { out = out.concat(viralBatch_(batch)); } catch (e) { errs.push(String(e.message || e).slice(0, 120)); }
-  }
-  if (!out.length) throw new Error('تحليل المقاطع تعذر: ' + (errs.join(' | ') || 'لا توجد مقاطع'));
-  return out;
-}
-
-function viralBatch_(batch) {
-  var prompt = 'هذي ' + batch.length + ' شورتس عربية نجحت هالأسبوع أكثر بكثير من متوسط قنواتها، بنفس ترتيب المقاطع المرفقة:\n' +
-    batch.map(function (x, i) { return (i + 1) + ') ' + x.title + ' (' + x.score + 'x)'; }).join('\n') +
-    '\n\nشاهد كل مقطع بنفسك (الصورة والصوت) وحلّل ليش نجح، عشان قناة أنيميشن سعودية عائلية بطلاها زوزو (ولد فضولي) وكيكي (بنت ذكية)' +
-    ' تتعلم منه طريقة البداية والبناء بدون ما تنسخ الموضوع. لكل مقطع اكتب بالعربي البسيط:' +
-    ' kind (fact للمعلومة، story للحكاية أو الأسطورة، make لكيف يُصنع)، hook (طريقة البداية بجملة عامة مثل: سؤال محيّر، حقيقة صادمة، النهاية أولاً)،' +
-    ' opening_line (أول جملة تنقال أو تنكتب تقريباً)، first_second (وش يشوف المشاهد في أول ثانية بالضبط)،' +
-    ' beats (من 3 إلى 6 مراحل مختصرة بالترتيب)، pacing (سرعة القطعات وطول المقطع)، ending (كيف ينتهي: سؤال، قلبة، رجعة للبداية)،' +
-    ' why (ليش الناس يكملون ويعيدون)، lesson (درس واحد عملي لزوزو وكيكي).' +
-    ' بدون أسماء أشخاص أو قنوات أو دول، وبدون سياسة أو دين أو أي شيء خطير. إذا ما قدرت تشاهد مقطع تجاهله.' +
-    ' أعد JSON فقط: {"formulas": [{"n": رقم المقطع, "kind": "", "hook": "", "opening_line": "", "first_second": "", "beats": [""],' +
-    ' "pacing": "", "ending": "", "why": "", "lesson": ""}]}';
-  var parts = batch.map(function (x) { return { fileData: { fileUri: 'https://www.youtube.com/watch?v=' + x.id } }; });
-  parts.push({ text: prompt });
-  var key = prop_('GEMINI_KEY'), last = '';
-  for (var i = 0; i < VIRAL_MODELS.length; i++) {
-    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + VIRAL_MODELS[i] + ':generateContent', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }],
-                                generationConfig: { temperature: 0.3, maxOutputTokens: 8192, responseMimeType: 'application/json' } }) });
-    if (r.getResponseCode() !== 200) { last = VIRAL_MODELS[i] + ' ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 120); continue; }
-    try {
-      var j = JSON.parse(r.getContentText());
-      var text = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; })
-        .map(function (p) { return p.text || ''; }).join('');
-      var f = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).formulas || [];
-      f = f.filter(function (x) { return x && x.hook && x.beats && x.beats.length; }).map(function (x) {
-        var src = batch[(Number(x.n) || 0) - 1] || {};
-        function c(v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }
-        return { kind: /^(fact|story|make)$/.test(x.kind) ? x.kind : 'fact', hook: c(x.hook, 160), opening_line: c(x.opening_line, 160),
-                 first_second: c(x.first_second, 240), beats: x.beats.slice(0, 6).map(function (b) { return c(b, 140); }),
-                 pacing: c(x.pacing, 160), ending: c(x.ending, 160), why: c(x.why, 240), lesson: c(x.lesson, 200),
-                 score: src.score || null, video: src.id || '', model: VIRAL_MODELS[i] };
-      });
-      if (f.length) return f;
-      last = VIRAL_MODELS[i] + ' بدون نتيجة';
-    } catch (e) { last = VIRAL_MODELS[i] + ' ' + String(e).slice(0, 100); }
-  }
-  throw new Error(last);
 }
 
 // Gemini reads the winning titles and turns them into reusable topic patterns (the YouTube Topic Insights idea:
