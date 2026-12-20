@@ -1,232 +1,416 @@
 {
- "title": "المروحة اللي تدفّي!",
- "topic": "كيكي تقول لزوزو إن المروحة في الحديقة شتوية وتدفّي، وهو يراهنها إنه يجلس تحتها بقميص خفيف بدون جاكيت — والقفلة: المروحة كانت مطفية من قبله وهي تدفأ بس هوالدفا كان من كاشف حرارة صغير كيكي خبّته تحته عشان يطلع زوزو يتعرق ويتقشر من البرد!",
- "kind": "prank",
+ "title": "حيوان عجيب: صوف خروف وجسم ماعز!",
+ "topic": "زوزو ينصدم في كشتة الشتاء من حيوان عجيب رجوله طويلة كالماعز وجسمه ضخم؛ فتكشف كيكي سر «هجين الخروف والماعز» النادر بـ57 كروموسوم وشعر ماعز خارجي يغطي صوف الخروف الدافئ الداخلي!",
+ "kind": "fact",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم الأحد 2026-12-20 (11/7/1448هـ)، وقت النشر الظهر، الشتاء: برد وكشتات وشاي وبطانيات، المدارس: أيام دراسة.",
- "similar": 0.4,
+ "calendar": "اليوم الأحد 2026-12-20 (11/7/1448هـ)، وقت النشر المساء، الشتاء: برد وكشتات وشاي وبطانيات، المدارس: أيام دراسة.",
+ "similar": 0.29,
  "outfits": {
-  "kiki": "Yellow puffy winter jacket zipped halfway over a white t-shirt, denim shorts, small yellow scarf around neck, sneakers",
-  "zuzu": "Green long-sleeve shirt without a jacket, brown shorts, round glasses slightly foggy, sneakers"
+  "kiki": "Warm mustard-yellow hoodie, white long-sleeve shirt underneath, dark jeans, a soft knitted shawl around her neck, and small winter boots",
+  "zuzu": "Navy blue winter jacket with a small faux-fur hood, brown pants, warm socks and sneakers, and his round glasses"
  },
- "history_count": 9,
+ "history_count": 10,
  "trends_used": 12,
- "search_trends": [],
+ "search_trends": [
+  "مباريات اليوم في جدول واحد وشوفها",
+  "موجة بحث قوية عن مباراة كبيرة الليلة",
+  "نتائج مباراة أمس شغّلت محركات البحث"
+ ],
  "fx": {
-  "t": 20.319,
-  "emoji": "face_with_tears_of_joy.png",
-  "sfx": "boing1.wav",
-  "reaction": "laugh",
+  "t": 19.183,
+  "emoji": "astonished_face.png",
+  "sfx": "planted.wav",
+  "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-20T12:32:34+03:00",
- "seconds": 28.8,
+ "slot": "s2",
+ "created": "2026-12-20T20:06:30+03:00",
+ "seconds": 28.7,
  "shots": 6,
- "hook": "fail",
- "seed": "حديقة البيت|المروحة|مراهنة وتحدي",
+ "hook": "question",
+ "seed": "سر|fee6048768|أغرب حقيقة عنه، اللي تخلي الواحد يقول: مستحيل!",
+ "subject": "Sheep–goat hybrid",
+ "formula": "تحذير مباشر من خطأ شائع يرتكبه الملايين عند تناول عشبة معينة.",
+ "hook_options": [
+  {
+   "line": "وش هذا؟ جسمه خروف ورجوله ماعز!",
+   "score": 7
+  },
+  {
+   "line": "حيوان واحد… نصفه خروف ونصفه ماعز!",
+   "score": 8
+  },
+  {
+   "line": "سبعة وخمسين كروموسوم… رقم ما تتوقعونه!",
+   "score": 9
+  },
+  {
+   "line": "شعر من فوق وصوف من تحت… وش هالحيوان؟",
+   "score": 8
+  },
+  {
+   "line": "خروف وماعز تزاوجوا… وطلع هذا الشي!",
+   "score": 9
+  },
+  {
+   "line": "حيوان نادر جداً… ما تشوفونه إلا في حالات معدودة!",
+   "score": 7
+  }
+ ],
+ "hook_pick": 2,
  "cold_open": null,
  "hookcheck": {
-  "risk": "medium",
+  "risk": "low",
   "reasons": [
-   "The opening has limited visual change."
+   "Visual activity is present from the opening."
   ],
-  "motion": 0.011326,
-  "sound_at": 0.1261,
-  "candidate": 20.375
+  "motion": 0.025286,
+  "sound_at": 0.1218,
+  "candidate": 19.25
  },
- "talking_mouths": 6,
+ "talking_mouths": 4,
  "sources": {
-  "idea": "Qwen/Qwen4-35B-A3B",
-  "story": "Qwen/Qwen4-35B-A3B",
+  "idea": "gemini-3.6-flash",
+  "story": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 6/6",
-  "meta": "Qwen/Qwen4-35B-A3B"
+  "mouths": "liveportrait 4/6",
+  "meta": "gemini-3.8-flash"
  },
- "description": "زوزو يراهن كيكي إنه يقعد تحت المروحة الشتوية بدون جاكيت ويثبت إنها تكذب! بس وش يصير له لما يطلع الدفا اللي حوله؟ شوفوا المقالب اللي تسوى ولا لازم يرد لها ضعف 😂 وش تتوقعون يصير في الحلقة الجاية؟ اكتبوا بتعليقاتكم!",
+ "description": "طلعنا كشتة في الشتاء وتفاجأنا بحيوان غريب ما يدخل العقل، شكله ملخبط بين اثنين من حيوانات المزرعة المعروفة!\nتتوقعون وش طلع هذا الكائن العجيب، وهل قد مر عليكم شكله من قبل؟ اكتبوا لنا في التعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#مقلب",
-  "#مقالب_مضحكة_سعودية",
-  "#المروحة"
+  "#معلومات_غريبة",
+  "#هل_تعلم"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
   "انيميشن سعودي",
-  "مقالب مضحكة",
-  "مقلب",
-  "مقالب مضحكة سعودية",
-  "مقلب مضحك",
-  "مقلب المروحة",
-  "المروحة",
-  "المروحـه"
+  "هل تعلم",
+  "معلومات غريبة",
+  "هجين الخروف والماعز",
+  "خروف وماعز"
  ],
  "keywords_seen": [
-  "مقلب",
-  "مقلب مجرم قيمز",
-  "مقلب فارس في خلودي",
-  "مقلب روب",
-  "مقلب التجاهل",
-  "مقلب باور",
-  "مقلب الاستفزاز",
-  "مقلب الخطف",
-  "مقالب مضحكة",
-  "مقالب مضحكة جدا",
-  "مقالب مضحكة مصرية",
-  "مقالب مضحكة سعودية",
-  "مقالب مضحكة للاطفال",
-  "مقالب مضحكة السعودية",
-  "مقالب مضحكة عربية"
+  "هل تعلم",
+  "هل تعلم له سميا",
+  "هل تعلمين ماذا فعلت اليوم",
+  "هل تعلم اصاله",
+  "هل تعلمون من هو همتارو",
+  "هل تعلم كم احبك",
+  "هل تعلم ان الاسد ملك الغابه",
+  "هل تعلم طيور الجنة",
+  "هل تعلمين اي حزن يبعث المطر",
+  "هل تعلمون تحيتي",
+  "معلومات غريبة",
+  "معلومات غريبة عن الحيوانات",
+  "معلومات غريبة عن العالم",
+  "معلومات غريبة ومرعبة",
+  "معلومات غريبة عن الفضاء"
  ],
  "lines": [
   {
-   "speaker": "kiki",
-   "line": "زوزو المروحة هذي شتوية! تطلع هوا دافي يدفّيك!"
-  },
-  {
    "speaker": "zuzu",
-   "line": "تكذبين! أنا أراهنك أقعد تحتها بدون جاكيت!"
+   "line": "وش هذا؟ جسمه خروف ورجوله ماعز!"
   },
   {
    "speaker": "kiki",
-   "line": "زين، بس لا تبكي من البرد بعدين!"
+   "line": "هذا هجين خروف وماعز… شيء نادر جداً!"
   },
   {
    "speaker": "zuzu",
-   "line": "أنا ما أخاف برد! وش رأيكم الآن أشغّلها؟"
+   "line": "يعني خروف وماعز صاروا حيوان واحد؟"
   },
   {
    "speaker": "kiki",
-   "line": "شوف وجهك! عرقان وأنت مرتاح! كنت أدفّيك من تحت!"
+   "line": "وعنده سبعة وخمسين كروموسوم… رقم بين الخروف والماعز!"
+  },
+  {
+   "speaker": "kiki",
+   "line": "وشعره الخارجي شعر ماعز… وتحته صوف خروف دافئ!"
   },
   {
    "speaker": "zuzu",
-   "line": "كيكي أرجع لك المقلب ضعف! تتوقعون ينجح مني؟"
+   "line": "تتوقعون لو برد الشتاء زاد… يلبس صوفه ولا شعره؟"
   }
  ],
  "timing": {
-  "story": 33.5,
-  "images": 89.3,
-  "voices": 21.2,
-  "mouths": 218.4,
-  "video": 40.9
+  "story": 870.9,
+  "images": 63.4,
+  "voices": 18.2,
+  "mouths": 106.8,
+  "video": 33.0
  },
  "usage": {
-  "modelscope": 39,
-  "modelscope:Qwen/Qwen4-35B-A3B": 6,
-  "modelscope:Qwen/Qwen3.8-27B": 1,
+  "gemini_video": 4,
+  "gemini:gemini-3.8-flash": 8,
+  "gemini:gemini-3.6-flash": 7,
+  "modelscope": 41,
+  "modelscope:Qwen/Qwen4-35B-A3B": 7,
+  "gemini_text": 16,
+  "gemini:gemini-flash-latest": 1,
+  "gemini:gemini-3.5-flash-lite": 4,
+  "modelscope:Qwen/Qwen3.8-27B": 5,
+  "modelscope:zai-org/GLM-4.7-Flash": 5,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 4,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
   "gemini_tts": 1
  },
  "events": [
   {
-   "t": "2026-12-20T12:32:02+03:00",
+   "t": "2026-12-20T19:52:00+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-20T12:32:02+03:00",
+   "t": "2026-12-20T19:52:00+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "9 episodes"
+   "note": "10 episodes"
   },
   {
-   "t": "2026-12-20T12:32:04+03:00",
+   "t": "2026-12-20T19:52:02+03:00",
+   "stage": "viral",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-20T19:53:17+03:00",
+   "stage": "viral",
+   "source": "gemini-3.6-flash",
+   "ok": true,
+   "note": "5 of 5 videos in 75s"
+  },
+  {
+   "t": "2026-12-20T19:53:22+03:00",
+   "stage": "viral",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-20T19:53:49+03:00",
+   "stage": "viral",
+   "source": "gemini-3.6-flash",
+   "ok": true,
+   "note": "5 of 5 videos in 27s"
+  },
+  {
+   "t": "2026-12-20T19:53:49+03:00",
+   "stage": "fact",
+   "source": "wikipedia",
+   "ok": true,
+   "note": "Sheep–goat hybrid 6000 chars"
+  },
+  {
+   "t": "2026-12-20T19:53:52+03:00",
    "stage": "search_trends",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": true,
+   "note": "10 trends, 3 hooks"
+  },
+  {
+   "t": "2026-12-20T19:53:52+03:00",
+   "stage": "idea",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-20T19:54:12+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
+   "ok": true,
+   "note": "similar 0.29"
+  },
+  {
+   "t": "2026-12-20T19:56:17+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-20T19:57:17+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-20T19:58:20+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "unsafe script: campfire"
+  },
+  {
+   "t": "2026-12-20T19:59:31+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "unsafe script: campfire"
+  },
+  {
+   "t": "2026-12-20T19:59:31+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-20T19:59:36+03:00",
+   "stage": "story",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "unsafe script: bonfire"
+  },
+  {
+   "t": "2026-12-20T19:59:40+03:00",
+   "stage": "story",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "unsafe script: campfire"
+  },
+  {
+   "t": "2026-12-20T19:59:52+03:00",
+   "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
    "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T12:32:05+03:00",
-   "stage": "search_trends",
-   "source": "Qwen/Qwen3.8-27B",
-   "ok": true,
-   "note": "10 trends, 0 hooks"
-  },
-  {
-   "t": "2026-12-20T12:32:09+03:00",
-   "stage": "idea",
-   "source": "Qwen/Qwen4-35B-A3B",
-   "ok": true,
-   "note": "similar 0.40"
-  },
-  {
-   "t": "2026-12-20T12:32:17+03:00",
+   "t": "2026-12-20T20:00:53+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
-   "note": "word count 34 out of range"
+   "note": "unsafe script: campfire"
   },
   {
-   "t": "2026-12-20T12:32:34+03:00",
+   "t": "2026-12-20T20:01:14+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
-   "ok": true,
-   "note": ""
+   "ok": false,
+   "note": "unsafe script: campfire"
   },
   {
-   "t": "2026-12-20T12:34:04+03:00",
+   "t": "2026-12-20T20:01:38+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "unsafe script: fire"
+  },
+  {
+   "t": "2026-12-20T20:01:59+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "unsafe script: fire"
+  },
+  {
+   "t": "2026-12-20T20:02:07+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "bad title"
+  },
+  {
+   "t": "2026-12-20T20:02:09+03:00",
+   "stage": "story",
+   "source": "zai-org/GLM-4.7-Flash",
+   "ok": false,
+   "note": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "t": "2026-12-20T20:05:05+03:00",
+   "stage": "story",
+   "source": "zai-org/GLM-4.7-Flash",
+   "ok": false,
+   "note": "unsafe script: fire"
+  },
+  {
+   "t": "2026-12-20T20:06:07+03:00",
+   "stage": "story",
+   "source": "zai-org/GLM-4.7-Flash",
+   "ok": false,
+   "note": "non-Saudi or rude word: شو"
+  },
+  {
+   "t": "2026-12-20T20:06:18+03:00",
+   "stage": "story",
+   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "ok": false,
+   "note": "unsafe script: campfire"
+  },
+  {
+   "t": "2026-12-20T20:06:30+03:00",
+   "stage": "story",
+   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "ok": true,
+   "note": "opening 2 of 6"
+  },
+  {
+   "t": "2026-12-20T20:07:33+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-20T12:34:24+03:00",
+   "t": "2026-12-20T20:07:51+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-20T12:38:04+03:00",
+   "t": "2026-12-20T20:09:39+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "6/6 shots"
+   "note": "4/6 shots, still shots: [2, 5]"
   },
   {
-   "t": "2026-12-20T12:38:46+03:00",
+   "t": "2026-12-20T20:10:13+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
-   "note": "medium"
+   "note": "low"
   },
   {
-   "t": "2026-12-20T12:38:46+03:00",
+   "t": "2026-12-20T20:10:13+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "28.8s"
+   "note": "28.7s"
   },
   {
-   "t": "2026-12-20T12:38:47+03:00",
+   "t": "2026-12-20T20:10:14+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-20T12:38:47+03:00",
+   "t": "2026-12-20T20:10:14+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "37 phrases"
+   "note": "40 phrases"
   },
   {
-   "t": "2026-12-20T12:38:52+03:00",
+   "t": "2026-12-20T20:10:47+03:00",
    "stage": "meta",
-   "source": "Qwen/Qwen4-35B-A3B",
+   "source": "gemini-3.8-flash",
    "ok": true,
-   "note": "11 tags, 8 off-topic dropped"
+   "note": "8 tags, 10 off-topic dropped"
   }
  ]
 }
