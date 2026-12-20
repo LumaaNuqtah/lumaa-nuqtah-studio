@@ -707,12 +707,105 @@ IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمه
 أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة وأدهش لحظة فيها بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
 
 
+TRENDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "trends.json")
+
+
 def _trends_file():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "trends.json")
     try:
-        return json.load(open(p, encoding="utf-8"))
+        return json.load(open(TRENDS_FILE, encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+# Reverse engineering of the week's winners: the dashboard writes the outlier list once a day; the first episode after
+# each new list has Gemini watch the best ones itself (public YouTube links as video parts; free tier up to 8 hours of
+# YouTube video a day) and write down why each works: the opening, what the first second shows, the beats, the pacing,
+# the ending. The fields follow the open-source video-content-analyzer skill (github.com/bradautomates/head-of-content,
+# MIT). The formulas go back into data/trends.json (committed with the history), so later episodes reuse them.
+VIRAL_MAX, VIRAL_BATCH = 10, 5
+VIRAL_PROMPT = """هذي {n} شورتس عربية نجحت هالأسبوع أكثر بكثير من متوسط قنواتها، بنفس ترتيب المقاطع المرفقة:
+{videos}
+شاهد كل مقطع بنفسك (الصورة والصوت) وحلّل ليش نجح، عشان قناة أنيميشن سعودية عائلية بطلاها زوزو (ولد فضولي) وكيكي (بنت ذكية) تتعلم منه طريقة البداية والبناء بدون ما تنسخ الموضوع. لكل مقطع اكتب بالعربي البسيط:
+kind (fact للمعلومة، story للحكاية أو الأسطورة، make لكيف يُصنع)، hook (طريقة البداية بجملة عامة مثل: سؤال محيّر، حقيقة صادمة، النهاية أولاً)، opening_line (أول جملة تنقال أو تنكتب تقريباً)، first_second (وش يشوف المشاهد في أول ثانية بالضبط)، beats (من 3 إلى 6 مراحل مختصرة بالترتيب)، pacing (سرعة القطعات وطول المقطع)، ending (كيف ينتهي: سؤال، قلبة، رجعة للبداية)، why (ليش الناس يكملون ويعيدون)، lesson (درس واحد عملي لزوزو وكيكي).
+بدون أسماء أشخاص أو قنوات أو دول، وبدون سياسة أو دين أو أي شيء خطير. إذا ما قدرت تشاهد مقطع تجاهله.
+أعد JSON فقط: {{"formulas": [{{"n": رقم المقطع, "kind": "", "hook": "", "opening_line": "", "first_second": "", "beats": [""], "pacing": "", "ending": "", "why": "", "lesson": ""}}]}}"""
+
+
+def viral_batch(batch):
+    key = os.environ.get("GEMINI_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_KEY missing")
+    parts = [{"fileData": {"fileUri": "https://www.youtube.com/watch?v=" + x["id"]}} for x in batch]
+    parts.append({"text": VIRAL_PROMPT.format(n=len(batch), videos="\n".join(
+        f"{i + 1}) {x.get('title', '')} ({x.get('score', '?')}x)" for i, x in enumerate(batch)))})
+    body = json.dumps({"contents": [{"role": "user", "parts": parts}],
+                       "generationConfig": {"temperature": 0.3, "maxOutputTokens": 8192,
+                                            "responseMimeType": "application/json"}}).encode()
+    last = ""
+    for model in TEXT_MODELS:
+        req = urllib.request.Request(GEM_TEXT_URL.format(model), data=body,
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        use("gemini_video")
+        use("gemini:" + model)
+        t0 = time.time()
+        try:
+            j = json.load(urllib.request.urlopen(req, timeout=420))
+            parts_out = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+            txt = "".join(x.get("text", "") for x in parts_out if not x.get("thought"))
+            got = json.loads(txt[txt.find("{"): txt.rfind("}") + 1]).get("formulas") or []
+        except urllib.error.HTTPError as e:
+            last = f"{model} HTTP {e.code}: {e.read().decode()[:160]}"
+            event("viral", model, False, last)
+            continue
+        except Exception as e:  # noqa: BLE001 - next model
+            last = f"{model}: {e}"
+            event("viral", model, False, last)
+            continue
+
+        def c(v, n):
+            return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+        out = []
+        for x in got:
+            if not isinstance(x, dict) or not x.get("hook") or not isinstance(x.get("beats"), list) or not x["beats"]:
+                continue
+            try:
+                src = batch[int(x.get("n") or 0) - 1]
+            except (ValueError, IndexError):
+                src = {}
+            out.append({"kind": x.get("kind") if x.get("kind") in ("fact", "story", "make") else "fact",
+                        "hook": c(x.get("hook"), 160), "opening_line": c(x.get("opening_line"), 160),
+                        "first_second": c(x.get("first_second"), 240), "beats": [c(b, 140) for b in x["beats"][:6]],
+                        "pacing": c(x.get("pacing"), 160), "ending": c(x.get("ending"), 160), "why": c(x.get("why"), 240),
+                        "lesson": c(x.get("lesson"), 200), "score": src.get("score"), "video": src.get("id", ""),
+                        "model": model})
+        if out:
+            event("viral", model, True, f"{len(out)} of {len(batch)} videos in {time.time() - t0:.0f}s")
+            return out
+        last = f"{model}: no formulas"
+        event("viral", model, False, last)
+    raise RuntimeError(last or "no Gemini model")
+
+
+def refresh_formulas():
+    """Runs once per new outlier list (formulas_from != updated); never blocks the episode."""
+    d = _trends_file()
+    items = [x for x in d.get("items", []) if x.get("id")]
+    if not items or d.get("formulas_from") == d.get("updated"):
+        return
+    top = sorted(items, key=lambda x: -(x.get("score") or 0))[:VIRAL_MAX]
+    out, errs = [], []
+    for b in range(0, len(top), VIRAL_BATCH):
+        try:
+            out += viral_batch(top[b:b + VIRAL_BATCH])
+        except Exception as e:  # noqa: BLE001 - the other batch may still work
+            errs.append(str(e)[:150])
+    if out:
+        d.update(formulas=out, formulas_from=d.get("updated"), formulas_updated=now_iso(),
+                 formulas_note=f"Gemini watched {len(out)} of {len(top)} outliers")
+    else:
+        d["formulas_note"] = ("analysis failed, older formulas kept: " + " | ".join(errs))[:400]
+    json.dump(d, open(TRENDS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log("formulas:", d["formulas_note"])
 
 
 def load_formulas():
@@ -2080,6 +2173,10 @@ def run_stage(stage, folder):
             except Exception as e:  # noqa: BLE001 - no history only weakens the repeat check, the episode still gets made
                 hist = []
                 event("history", "github", False, e)
+            try:
+                refresh_formulas()
+            except Exception as e:  # noqa: BLE001 - the episode is made with whatever formulas exist
+                event("viral", "engine", False, e)
             hook = pick_hook(rnd)
             kind = pick_kind(cal, rnd)
             seed = ground_fact(None if kind == "custom" else pick_seed(kind, hist, rnd))
