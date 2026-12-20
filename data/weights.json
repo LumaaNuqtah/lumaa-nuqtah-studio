@@ -1,23 +1,25 @@
 {
- "updated": "2026-12-19 17:20",
+ "updated": "2026-12-20 06:17",
  "scored": 0,
- "first_day": 0,
+ "first_day": 2,
  "means": {
   "prank": null,
   "daily": null,
   "fact": null,
   "riddle": null,
   "season": null,
-  "story": null
+  "story": null,
+  "make": null
  },
  "counts": {},
  "weights": {
-  "prank": 35,
-  "daily": 15,
-  "fact": 10,
+  "prank": 32,
+  "daily": 14,
+  "fact": 9,
   "riddle": 8,
   "season": 8,
-  "story": 25
+  "story": 23,
+  "make": 9
  },
  "hooks": {
   "result": 25,
