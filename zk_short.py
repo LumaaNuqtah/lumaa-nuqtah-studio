@@ -723,6 +723,14 @@ def _trends_file():
 # the ending. The fields follow the open-source video-content-analyzer skill (github.com/bradautomates/head-of-content,
 # MIT). The formulas go back into data/trends.json (committed with the history), so later episodes reuse them.
 VIRAL_MAX, VIRAL_BATCH = 10, 5
+# Outliers that the searches catch but that are no model for this channel: worship, health claims, sport, politics.
+OFF_TOPIC = re.compile(r"(?:الله|دعاء|اسلام|إسلام|قرآن|قران|حديث|صلاة|أذان|اذان|رمضان|فوائد|علاج|مرض|دواء|كرة|مباراة|نادي|"
+                       r"لاعب|عسكر|جيش|خيانة|football|soccer|legends?\b)|(?<!\w)حب(?!\w)", re.I)
+
+
+def usable_outlier(x):
+    t = str(x.get("title") or "")
+    return bool(t) and not unsafe(t) and not BLOCK_WORDS.search(t) and not OFF_TOPIC.search(t)
 VIRAL_PROMPT = """هذي {n} شورتس عربية نجحت هالأسبوع أكثر بكثير من متوسط قنواتها، بنفس ترتيب المقاطع المرفقة:
 {videos}
 شاهد كل مقطع بنفسك (الصورة والصوت) وحلّل ليش نجح، عشان قناة أنيميشن سعودية عائلية بطلاها زوزو (ولد فضولي) وكيكي (بنت ذكية) تتعلم منه طريقة البداية والبناء بدون ما تنسخ الموضوع. لكل مقطع اكتب بالعربي البسيط:
@@ -789,7 +797,7 @@ def viral_batch(batch):
 def refresh_formulas():
     """Runs once per new outlier list (formulas_from != updated); never blocks the episode."""
     d = _trends_file()
-    items = [x for x in d.get("items", []) if x.get("id")]
+    items = [x for x in d.get("items", []) if x.get("id") and usable_outlier(x)]
     if not items or d.get("formulas_from") == d.get("updated"):
         return
     top = sorted(items, key=lambda x: -(x.get("score") or 0))[:VIRAL_MAX]
@@ -827,7 +835,7 @@ def load_trends(limit=12):
     d = _trends_file()
     if not d:
         return "- (لا يوجد)", 0
-    rows = [x for x in d.get("items", []) if x.get("title") and not unsafe(x["title"])][:limit]
+    rows = [x for x in d.get("items", []) if usable_outlier(x)][:limit]
     themes = [t for t in d.get("themes", []) if isinstance(t, str) and not unsafe(t)][:8]
     text = "\n".join(f"- {x['title']} ({x.get('score', '?')}x)" for x in rows) or "- (لا يوجد)"
     if themes:
