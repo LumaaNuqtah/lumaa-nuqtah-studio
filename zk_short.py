@@ -1442,21 +1442,19 @@ def bgr(hex_rgb):
     return f"&H00{h[4:6]}{h[2:4]}{h[0:2]}&"
 
 
-# speaker palettes (fill colors), dark outer outline, white inner border
-PALETTE = {"kiki": ["#FFD500", "#FF8A1F", "#FF5FA2", "#FFC23D"],
-           "zuzu": ["#4BE36B", "#36C5FF", "#B6F03C", "#7FD8FF"]}
+# Captions: Tajawal Black (Google Fonts, SIL OFL 1.1, assets/fonts/OFL-Tajawal.txt), white with a solid black outline and
+# soft shadow, the word being spoken in the speaker's color, the clean high-contrast look of the Arabic Shorts that
+# outperform (Lalezar with colored fill and a white rim read badly on small phone screens).
+FONT = "Tajawal Black"
+ACCENT = {"kiki": "#FFD21F", "zuzu": "#5BF27A"}
 NAME_AR = {"kiki": "كيكي", "zuzu": "زوزو"}
-DARK = "&H00451A0D&"
 CAP_X, CAP_Y = 540, 1470
 GROUP = 2
 
 
-def sticker(layer_start, layer_end, start, end, style, pos, tags, text):
-    """Two-layer sticker text: thick dark outline under, colored fill with white rim on top."""
-    base = f"\\an5\\pos({pos[0]},{pos[1]}){tags}"
-    under = f"Dialogue: 0,{ass_time(start)},{ass_time(end)},{style},,0,0,0,,{{{base}\\bord26\\3c{DARK}\\1c{DARK}\\shad7\\4c&H64000000&}}{text}"
-    over = f"Dialogue: 1,{ass_time(start)},{ass_time(end)},{style},,0,0,0,,{{{base}\\bord10\\3c&H00FFFFFF&\\shad0}}{text}"
-    return [under, over]
+def sticker(start, end, style, pos, tags, text, layer=1):
+    """One caption line: the style's black outline and shadow, placed at pos (center)."""
+    return [f"Dialogue: {layer},{ass_time(start)},{ass_time(end)},{style},,0,0,0,,{{\\an5\\pos({pos[0]},{pos[1]}){tags}}}{text}"]
 
 
 def build_ass(segments, title, path):
@@ -1464,49 +1462,49 @@ def build_ass(segments, title, path):
 ScriptType: v4.00+
 PlayResX: {W}
 PlayResY: {H}
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Lalezar,166,&H0000D5FF,&H0000D5FF,&H00FFFFFF,&H64000000,0,0,0,0,100,100,0,0,1,10,0,5,40,40,0,-1
-Style: Name,Baloo Bhaijaan 2,80,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H64000000,-1,0,0,0,100,100,0,0,1,6,0,5,40,40,0,-1
-Style: Title,Lalezar,128,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H64000000,0,0,0,0,100,100,0,0,1,10,0,5,40,40,0,-1
-Style: Btn,Lalezar,104,&H00FFFFFF,&H00FFFFFF,&H004D48E5,&H64000000,0,0,0,0,100,100,0,0,3,26,0,5,40,40,0,-1
+Style: Cap,{FONT},128,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,8,3,5,60,60,0,-1
+Style: Name,{FONT},64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,2,5,60,60,0,-1
+Style: Title,{FONT},92,&H004DE1FF,&H004DE1FF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,7,3,5,70,70,0,-1
+Style: Btn,{FONT},96,&H00FFFFFF,&H00FFFFFF,&H004D48E5,&H64000000,0,0,0,0,100,100,0,0,3,26,0,5,60,60,0,-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     pop = "\\fscx30\\fscy30\\frz-6\\t(0,140,\\fscx118\\fscy118\\frz2)\\t(140,260,\\fscx100\\fscy100\\frz0)"
-    ev += sticker(0, 1, 0.15, 3.0, "Title", (540, 330), f"\\fad(0,280)\\1c{bgr('#FFE14D')}{pop}", ass_escape(title))
+    ev += sticker(0.15, 3.0, "Title", (540, 330), f"\\fad(0,280){pop}", ass_escape(title))
     gi = 0
+    white = bgr("#FFFFFF")
     for seg in segments:
-        pal = PALETTE[seg["speaker"]]
+        accent = bgr(ACCENT[seg["speaker"]])
         words = [(a, b, clean_word(w)) for a, b, w in seg["words"]]
         words = [x for x in words if x[2]]
         if not words:
             continue
-        name_tags = f"\\1c{bgr(pal[0])}\\fad(120,120)"
-        ev += sticker(0, 1, seg["off"] + words[0][0] - 0.05, seg["off"] + words[-1][1] + 0.2, "Name",
-                      (CAP_X, CAP_Y - 165), name_tags, NAME_AR[seg["speaker"]])
+        ev += sticker(seg["off"] + words[0][0] - 0.05, seg["off"] + words[-1][1] + 0.2, "Name",
+                      (CAP_X, CAP_Y - 150), f"\\1c{accent}\\fad(120,120)", NAME_AR[seg["speaker"]])
         for k in range(0, len(words), GROUP):
             grp = words[k:k + GROUP]
-            color = bgr(pal[gi % len(pal)])
-            tilt = -4 if gi % 2 else 4
+            tilt = -3 if gi % 2 else 3
             gi += 1
             for j, (a, b, _) in enumerate(grp):
                 start = seg["off"] + a
                 nxt = k + j + 1
                 end = seg["off"] + (words[nxt][0] if nxt < len(words) else b + 0.18)
-                text = ass_escape(" ".join(w for _, _, w in grp[:j + 1]))
+                said = " ".join(ass_escape(w) for _, _, w in grp[:j])
+                text = (f"{said} " if said else "") + f"{{\\1c{accent}}}{ass_escape(grp[j][2])}{{\\1c{white}}}"
                 if j == 0:
-                    anim = (f"\\fscx35\\fscy35\\frz{tilt}\\t(0,120,\\fscx116\\fscy116\\frz{-tilt / 2:.0f})"
-                            f"\\t(120,230,\\fscx100\\fscy100\\frz0)")
+                    anim = (f"\\fscx60\\fscy60\\frz{tilt}\\t(0,110,\\fscx108\\fscy108\\frz0)"
+                            f"\\t(110,200,\\fscx100\\fscy100)")
                 else:
-                    anim = "\\fscx108\\fscy108\\t(0,140,\\fscx100\\fscy100)"
+                    anim = "\\fscx104\\fscy104\\t(0,120,\\fscx100\\fscy100)"
                 fade = "\\fad(0,90)" if j == len(grp) - 1 else ""
-                ev += sticker(0, 1, start, end, "Cap", (CAP_X, CAP_Y), f"\\1c{color}{anim}{fade}", text)
+                ev += sticker(start, end, "Cap", (CAP_X, CAP_Y), f"\\1c{white}{anim}{fade}", text)
     for seg in segments:
         if seg.get("cta") and seg["words"]:
             a = seg["off"] + seg["words"][0][0] + 0.25
