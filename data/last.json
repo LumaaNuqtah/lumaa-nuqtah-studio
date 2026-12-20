@@ -1,58 +1,56 @@
 {
- "title": "غميضة القطار والبيض الغريب",
- "topic": "زوزو يلعب غميضة في القطار ويخبّي بيضتين بجيبه، كيكي تقول له إن البيض ينفجر إذا البرد قوي — وهو يمسكهم بحذر شديد طول الرحلة والقفلة: يفتح جيبه يلاقيهم فروعات دجاج بلاستيك صغيرة تطلع صوت تشيش كل ما تحرك 😂",
- "kind": "season",
- "audience": "kids",
+ "title": "المروحة اللي تدفّي!",
+ "topic": "كيكي تقول لزوزو إن المروحة في الحديقة شتوية وتدفّي، وهو يراهنها إنه يجلس تحتها بقميص خفيف بدون جاكيت — والقفلة: المروحة كانت مطفية من قبله وهي تدفأ بس هوالدفا كان من كاشف حرارة صغير كيكي خبّته تحته عشان يطلع زوزو يتعرق ويتقشر من البرد!",
+ "kind": "prank",
+ "audience": "all",
  "occasion": [],
- "calendar": "اليوم السبت 2026-12-19 (10/7/1448هـ)، وقت النشر المساء، الشتاء: برد وكشتات وشاي وبطانيات، المدارس: أيام دراسة، نهاية الأسبوع.",
- "similar": 0.37,
+ "calendar": "اليوم الأحد 2026-12-20 (11/7/1448هـ)، وقت النشر الظهر، الشتاء: برد وكشتات وشاي وبطانيات، المدارس: أيام دراسة.",
+ "similar": 0.4,
  "outfits": {
-  "kiki": "Wearing a bright yellow puffer jacket over a white t-shirt, blue jeans, and red winter boots. Her hair is tied back in a neat ponytail",
-  "zuzu": "Wearing a green hoodie under a thick brown coat, dark trousers, and black sneakers. He wears round glasses that reflect the light from the window"
+  "kiki": "Yellow puffy winter jacket zipped halfway over a white t-shirt, denim shorts, small yellow scarf around neck, sneakers",
+  "zuzu": "Green long-sleeve shirt without a jacket, brown shorts, round glasses slightly foggy, sneakers"
  },
- "history_count": 8,
+ "history_count": 9,
  "trends_used": 12,
- "search_trends": [
-  "الكل يتابع مباراة كبيرة الليلة",
-  "موجة برد مفاجئة"
- ],
+ "search_trends": [],
  "fx": {
-  "t": 16.334,
-  "emoji": "astonished_face.png",
-  "sfx": "k_error.wav",
-  "reaction": "shock",
+  "t": 20.319,
+  "emoji": "face_with_tears_of_joy.png",
+  "sfx": "boing1.wav",
+  "reaction": "laugh",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-19T19:42:05+03:00",
- "seconds": 25.0,
+ "slot": "s1",
+ "created": "2026-12-20T12:32:34+03:00",
+ "seconds": 28.8,
  "shots": 6,
  "hook": "fail",
- "seed": "القطار|البيض|لعبة الغميضة",
+ "seed": "حديقة البيت|المروحة|مراهنة وتحدي",
  "cold_open": null,
  "hookcheck": {
   "risk": "medium",
   "reasons": [
    "The opening has limited visual change."
   ],
-  "motion": 0.014474,
-  "sound_at": 0.1241,
-  "candidate": 16.375
+  "motion": 0.011326,
+  "sound_at": 0.1261,
+  "candidate": 20.375
  },
  "talking_mouths": 6,
  "sources": {
   "idea": "Qwen/Qwen4-35B-A3B",
-  "story": "Qwen/Qwen3.8-27B",
+  "story": "Qwen/Qwen4-35B-A3B",
   "images": "modelscope",
   "voices": "gemini",
   "mouths": "liveportrait 6/6",
   "meta": "Qwen/Qwen4-35B-A3B"
  },
- "description": "زوزو لعب غميضة في القطار وخبّى بيضتين بجيبه، بس كيكي قالت له إن البيض ينفجر من البرد! وش طلع من جيبه بالنهاية؟ موقف مضحك جداً ما راح تتوقعه — شوفوا الحلقة وقولوا بالتعليقات: زوزو ذكي ولا مجنون؟ 😂",
+ "description": "زوزو يراهن كيكي إنه يقعد تحت المروحة الشتوية بدون جاكيت ويثبت إنها تكذب! بس وش يصير له لما يطلع الدفا اللي حوله؟ شوفوا المقالب اللي تسوى ولا لازم يرد لها ضعف 😂 وش تتوقعون يصير في الحلقة الجاية؟ اكتبوا بتعليقاتكم!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#غميضة",
-  "#انيميشن"
+  "#مقلب",
+  "#مقالب_مضحكة_سعودية",
+  "#المروحة"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -60,190 +58,175 @@
   "كرتون سعودي",
   "انيميشن سعودي",
   "مقالب مضحكة",
-  "مواقف مضحكة",
-  "غميضة",
-  "غميضة زوزو وكيكي",
-  "موقف مضحك",
-  "سوالف",
-  "فروعات بلاستيك",
-  "زوزو يلعب غميضة"
+  "مقلب",
+  "مقالب مضحكة سعودية",
+  "مقلب مضحك",
+  "مقلب المروحة",
+  "المروحة",
+  "المروحـه"
  ],
  "keywords_seen": [
-  "مواقف مضحكة",
-  "مواقف مضحكة للاطفال",
-  "مواقف مضحكة جدا",
-  "مواقف مضحكة في كرة القدم",
-  "مواقف مضحكة للقطط",
-  "مواقف مضحكة للحيوانات",
-  "مواقف مضحكة اطفال",
-  "مواقف مضحكة رون",
-  "مواقف مضحكة مصرية",
-  "مواقف مضحكة لمراد",
-  "سوالف بناتي",
-  "سوالف ايمان",
-  "سوالف طفاش",
-  "سوالف طريق",
-  "سوالف"
+  "مقلب",
+  "مقلب مجرم قيمز",
+  "مقلب فارس في خلودي",
+  "مقلب روب",
+  "مقلب التجاهل",
+  "مقلب باور",
+  "مقلب الاستفزاز",
+  "مقلب الخطف",
+  "مقالب مضحكة",
+  "مقالب مضحكة جدا",
+  "مقالب مضحكة مصرية",
+  "مقالب مضحكة سعودية",
+  "مقالب مضحكة للاطفال",
+  "مقالب مضحكة السعودية",
+  "مقالب مضحكة عربية"
  ],
  "lines": [
   {
-   "speaker": "zuzu",
-   "line": "لا لا لا! طاح كل شي في جيبتي!"
-  },
-  {
    "speaker": "kiki",
-   "line": "قلت لك البيض ينفجر من البرد يا زوزو!"
+   "line": "زوزو المروحة هذي شتوية! تطلع هوا دافي يدفّيك!"
   },
   {
    "speaker": "zuzu",
-   "line": "بس أنا خبّيتهم بحذر شديد طول الطريق للبيت."
+   "line": "تكذبين! أنا أراهنك أقعد تحتها بدون جاكيت!"
   },
   {
    "speaker": "kiki",
-   "line": "افتح الجيب وشوف وش صار لبيضك الحين!"
+   "line": "زين، بس لا تبكي من البرد بعدين!"
   },
   {
    "speaker": "zuzu",
-   "line": "يا نهار أسود! هذي فروعات بلاستيك تطلع تشيش!"
+   "line": "أنا ما أخاف برد! وش رأيكم الآن أشغّلها؟"
   },
   {
    "speaker": "kiki",
-   "line": "وش رأيكم؟ هل زوزو ذكي ولا مجنون مع الفروعات؟"
+   "line": "شوف وجهك! عرقان وأنت مرتاح! كنت أدفّيك من تحت!"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "كيكي أرجع لك المقلب ضعف! تتوقعون ينجح مني؟"
   }
  ],
  "timing": {
-  "story": 119.7,
-  "images": 122.2,
-  "voices": 18.6,
-  "mouths": 155.1,
-  "video": 30.2
+  "story": 33.5,
+  "images": 89.3,
+  "voices": 21.2,
+  "mouths": 218.4,
+  "video": 40.9
  },
  "usage": {
-  "modelscope": 47,
-  "modelscope:Qwen/Qwen4-35B-A3B": 7,
-  "modelscope:Qwen/Qwen3.8-27B": 3,
+  "modelscope": 39,
+  "modelscope:Qwen/Qwen4-35B-A3B": 6,
+  "modelscope:Qwen/Qwen3.8-27B": 1,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
   "gemini_tts": 1
  },
  "events": [
   {
-   "t": "2026-12-19T19:40:06+03:00",
+   "t": "2026-12-20T12:32:02+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-19T19:40:06+03:00",
+   "t": "2026-12-20T12:32:02+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "8 episodes"
+   "note": "9 episodes"
   },
   {
-   "t": "2026-12-19T19:40:09+03:00",
+   "t": "2026-12-20T12:32:04+03:00",
    "stage": "search_trends",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
    "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-19T19:40:11+03:00",
+   "t": "2026-12-20T12:32:05+03:00",
    "stage": "search_trends",
    "source": "Qwen/Qwen3.8-27B",
    "ok": true,
-   "note": "10 trends, 2 hooks"
+   "note": "10 trends, 0 hooks"
   },
   {
-   "t": "2026-12-19T19:40:14+03:00",
+   "t": "2026-12-20T12:32:09+03:00",
    "stage": "idea",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
-   "note": "similar 0.37"
+   "note": "similar 0.40"
   },
   {
-   "t": "2026-12-19T19:40:15+03:00",
+   "t": "2026-12-20T12:32:17+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
+   "note": "word count 34 out of range"
   },
   {
-   "t": "2026-12-19T19:40:58+03:00",
+   "t": "2026-12-20T12:32:34+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
-   "ok": false,
-   "note": "word count 35 out of range"
-  },
-  {
-   "t": "2026-12-19T19:41:09+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen4-35B-A3B",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-19T19:42:05+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen3.8-27B",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-19T19:44:07+03:00",
+   "t": "2026-12-20T12:34:04+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-19T19:44:25+03:00",
+   "t": "2026-12-20T12:34:24+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-19T19:47:02+03:00",
+   "t": "2026-12-20T12:38:04+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
    "note": "6/6 shots"
   },
   {
-   "t": "2026-12-19T19:47:32+03:00",
+   "t": "2026-12-20T12:38:46+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "medium"
   },
   {
-   "t": "2026-12-19T19:47:32+03:00",
+   "t": "2026-12-20T12:38:46+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "25.0s"
+   "note": "28.8s"
   },
   {
-   "t": "2026-12-19T19:47:34+03:00",
+   "t": "2026-12-20T12:38:47+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-19T19:47:34+03:00",
+   "t": "2026-12-20T12:38:47+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "37 phrases"
   },
   {
-   "t": "2026-12-19T19:47:38+03:00",
+   "t": "2026-12-20T12:38:52+03:00",
    "stage": "meta",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
-   "note": "12 tags, 6 off-topic dropped"
+   "note": "11 tags, 8 off-topic dropped"
   }
  ]
 }
