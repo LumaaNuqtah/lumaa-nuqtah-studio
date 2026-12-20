@@ -9,13 +9,14 @@ var WORKFLOW = 'make-short.yml';
 var CHANNEL_ID = 'UCGg6VxFB0hYhSemryYiRO6g';
 var ALLOWED = ['lumaa.nuqtah@gmail.com', 'yalsefry@gmail.com'];
 var ENGINEER_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+var WRITERS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
 var STAGE_CHAINS = {
-  story: ['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash'],
+  story: WRITERS.concat(['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash']),
   images: ['modelscope', 'cloudflare'],
   voices: ['gemini', 'namaa'],
   mouths: ['liveportrait'],
   video: ['ffmpeg'],
-  meta: ['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash', 'template']
+  meta: WRITERS.concat(['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash', 'template'])
 };
 
 function doGet() {
@@ -164,8 +165,8 @@ function health_() {
     } catch (e) { return { name: name, ok: false, code: 0, ms: Date.now() - t, err: String(e).slice(0, 120) }; }
   }
   var out = [
-    probe('ModelScope (القصة والصور والنبذة)', 'https://api-inference.modelscope.ai/v1/models'),
-    probe('Gemini (الأصوات والمهندس)', 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
+    probe('ModelScope (الصور واحتياط الكتابة)', 'https://api-inference.modelscope.ai/v1/models'),
+    probe('Gemini (الكتابة والأصوات وتحليل الترند والمهندس)', 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
           { 'x-goog-api-key': prop_('GEMINI_KEY') }),
     probe('GitHub (المحرك والحلقات)', 'https://api.github.com/rate_limit',
           { Authorization: 'Bearer ' + prop_('GH_TOKEN') }),
@@ -200,11 +201,14 @@ function usageToday_(eps, cfg) {
   });
   var lim = cfg.limits || {};
   var perModel = Object.keys(sum).filter(function (k) { return k.indexOf('modelscope:') === 0; })
-    .map(function (k) { return { name: k.replace('modelscope:', ''), used: sum[k], limit: lim.modelscope_model_day || 0 }; });
+    .map(function (k) { return { name: k.replace('modelscope:', ''), used: sum[k], limit: lim.modelscope_model_day || 0 }; })
+    .concat(Object.keys(sum).filter(function (k) { return k.indexOf('gemini:') === 0; })
+    .map(function (k) { return { name: k.replace('gemini:', ''), used: sum[k], limit: lim.gemini_model_day || 0 }; }));
   return {
     episodes: count,
     rows: [
       { name: 'ModelScope (كل الطلبات)', used: sum.modelscope || 0, limit: lim.modelscope_day || 0 },
+      { name: 'Gemini الكتابة (كل الطلبات)', used: sum.gemini_text || 0, limit: 0 },
       { name: 'Gemini TTS', used: sum.gemini_tts || 0, limit: lim.gemini_tts_day || 0 },
       { name: 'Cloudflare', used: sum.cloudflare || 0, limit: 0 },
       { name: 'GitHub Actions', used: count, limit: 0, note: 'مجاني بدون حد للمستودع العام' }
@@ -422,12 +426,13 @@ function publishOne_(rel, rep, titles) {
   if (!mp4) return null;
   var title = String(rep.title || rel.name).slice(0, 100);
   if (titles[title]) { props.setProperty('yt:' + rel.tag_name, titles[title]); markRelease_(rel, titles[title]); return { tag: rel.tag_name, id: titles[title], skipped: true }; }
+  // Category: Film & Animation (1) for tales, Education (27) for facts and "how is it made".
   // Search tags written by the engine (checked against the episode, within YouTube's 500-character limit); older
   // episodes without them fall back to their hashtags.
   var tags = (rep.tags && rep.tags.length ? rep.tags : (rep.hashtags || []).map(function (t) { return String(t).replace(/^#/, '').replace(/_/g, ' '); })).slice(0, 30);
   var resource = {
     snippet: { title: title, description: (String(rep.description || '') + '\n\n' + (rep.hashtags || []).join(' ')).slice(0, 4900),
-               tags: tags, categoryId: '23', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
+               tags: tags, categoryId: rep.kind === 'story' ? '1' : '27', defaultLanguage: 'ar', defaultAudioLanguage: 'ar' },
     status: { privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true }
   };
   var r = UrlFetchApp.fetch(mp4.browser_download_url, { followRedirects: true, muteHttpExceptions: true });
@@ -500,11 +505,12 @@ function autoPublish() {
   }
 }
 
-// ------------------------------------------------------------------ trend hunting (outlier Shorts)
-// Once a day: find Saudi/Arabic comedy Shorts from the last 7 days and score each one against its own channel's
-// average views per video (the "outlier" idea from youtube-niche-finder). The best ones go to data/trends.json,
-// which the engine reads when it writes the next idea. Official YouTube Data API only.
-var TREND_QUERIES = ['مقلب', 'مقالب مضحكة', 'مواقف مضحكة', 'كرتون مضحك', 'تحدي ضحك', 'انيميشن سعودي'];
+// ------------------------------------------------------------------ trend hunting (outlier Shorts) + reverse engineering
+// Once a day: find Arabic Shorts about facts, tales and legends from the last 7 days and score each one against its own
+// channel's average views per video (the "outlier" idea from youtube-niche-finder). Then Gemini watches the best ones
+// and writes down why they work (analyzeViral_). Everything goes to data/trends.json (overwritten), which the engine
+// reads when it writes the next idea and script. Official YouTube Data API (8 searches = 800 of the 10,000 daily units).
+var TREND_QUERIES = ['هل تعلم', 'معلومات غريبة', 'حقائق مدهشة', 'عجائب الحيوانات', 'كيف يصنع', 'قصص اطفال', 'اساطير', 'قصة قصيرة'];
 var TREND_FILE = 'data/trends.json';
 
 function huntOutliers() {
@@ -531,35 +537,100 @@ function huntOutliers() {
   }
   var items = vids.map(function (v) {
     var views = Number(v.statistics.viewCount) || 0, base = Math.max(avg[v.snippet.channelId] || 0, 1000);
-    return { title: v.snippet.title, views: views, score: Math.round(views / base * 10) / 10,
+    return { id: v.id, title: v.snippet.title, views: views, score: Math.round(views / base * 10) / 10,
              channel: v.snippet.channelTitle, query: found[v.id], published: v.snippet.publishedAt.slice(0, 10) };
   }).filter(function (x) { return x.views >= 10000; });
   items.sort(function (a, b) { return b.score - a.score; });
   items = items.slice(0, 20);
   var themes = [];
   try { themes = trendThemes_(items); } catch (e) { Logger.log('themes: ' + e); }
+  var old = {}, sha = null;
+  try {
+    var cur = gh_('/repos/' + REPO + '/contents/' + TREND_FILE);
+    sha = cur.sha;
+    old = JSON.parse(Utilities.newBlob(Utilities.base64Decode(cur.content.replace(/\n/g, ''))).getDataAsString('UTF-8'));
+  } catch (e) { sha = sha || null; }
+  var formulas = [], fnote = '';
+  try { formulas = analyzeViral_(items); fnote = 'شاهد Gemini ' + formulas.length + ' مقطع ناجح'; }
+  catch (e) { formulas = old.formulas || []; fnote = String(e.message || e).slice(0, 160) + ' (بقيت وصفات آخر يوم)'; }
   var body = JSON.stringify({ updated: riyadhTime_(new Date()), method: 'views / channel average views per video',
-                              searched: ids.length, themes: themes, items: items }, null, 1);
-  var sha = null;
-  try { sha = gh_('/repos/' + REPO + '/contents/' + TREND_FILE).sha; } catch (e) { sha = null; }
+                              searched: ids.length, themes: themes, formulas: formulas, formulas_note: fnote, items: items }, null, 1);
   var put = { message: 'trends ' + riyadhDate_(new Date()), content: Utilities.base64Encode(body, Utilities.Charset.UTF_8) };
   if (sha) put.sha = sha;
   gh_('/repos/' + REPO + '/contents/' + TREND_FILE, 'put', put);
   PropertiesService.getScriptProperties().setProperty('trends:day', riyadhDate_(new Date()));
-  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح و' + themes.length + ' نمط' +
+  var msg = 'بحث ' + ids.length + ' فيديو، وحفظ ' + items.length + ' ناجح و' + themes.length + ' نمط — ' + fnote +
             (items[0] ? ' — الأعلى: ' + items[0].title + ' (' + items[0].score + 'x)' : '');
   Logger.log(msg);
   return msg;
 }
 
-// Gemini reads the winning titles and turns them into reusable comedy patterns (the YouTube Topic Insights idea:
+// Gemini watches the best outliers itself (public YouTube links passed as video parts; free tier up to 8 hours of
+// YouTube video a day) and reverse-engineers each one: the opening, what the first second shows, the beats, the pacing,
+// the ending and why people keep watching. The fields follow the open-source video-content-analyzer skill
+// (github.com/bradautomates/head-of-content, MIT). Five videos per request keeps each call short.
+var VIRAL_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
+var VIRAL_MAX = 10, VIRAL_BATCH = 5;
+
+function analyzeViral_(items) {
+  var top = items.filter(function (x) { return x.id; }).slice(0, VIRAL_MAX), out = [], errs = [];
+  for (var b = 0; b < top.length; b += VIRAL_BATCH) {
+    var batch = top.slice(b, b + VIRAL_BATCH);
+    try { out = out.concat(viralBatch_(batch)); } catch (e) { errs.push(String(e.message || e).slice(0, 120)); }
+  }
+  if (!out.length) throw new Error('تحليل المقاطع تعذر: ' + (errs.join(' | ') || 'لا توجد مقاطع'));
+  return out;
+}
+
+function viralBatch_(batch) {
+  var prompt = 'هذي ' + batch.length + ' شورتس عربية نجحت هالأسبوع أكثر بكثير من متوسط قنواتها، بنفس ترتيب المقاطع المرفقة:\n' +
+    batch.map(function (x, i) { return (i + 1) + ') ' + x.title + ' (' + x.score + 'x)'; }).join('\n') +
+    '\n\nشاهد كل مقطع بنفسك (الصورة والصوت) وحلّل ليش نجح، عشان قناة أنيميشن سعودية عائلية بطلاها زوزو (ولد فضولي) وكيكي (بنت ذكية)' +
+    ' تتعلم منه طريقة البداية والبناء بدون ما تنسخ الموضوع. لكل مقطع اكتب بالعربي البسيط:' +
+    ' kind (fact للمعلومة، story للحكاية أو الأسطورة، make لكيف يُصنع)، hook (طريقة البداية بجملة عامة مثل: سؤال محيّر، حقيقة صادمة، النهاية أولاً)،' +
+    ' opening_line (أول جملة تنقال أو تنكتب تقريباً)، first_second (وش يشوف المشاهد في أول ثانية بالضبط)،' +
+    ' beats (من 3 إلى 6 مراحل مختصرة بالترتيب)، pacing (سرعة القطعات وطول المقطع)، ending (كيف ينتهي: سؤال، قلبة، رجعة للبداية)،' +
+    ' why (ليش الناس يكملون ويعيدون)، lesson (درس واحد عملي لزوزو وكيكي).' +
+    ' بدون أسماء أشخاص أو قنوات أو دول، وبدون سياسة أو دين أو أي شيء خطير. إذا ما قدرت تشاهد مقطع تجاهله.' +
+    ' أعد JSON فقط: {"formulas": [{"n": رقم المقطع, "kind": "", "hook": "", "opening_line": "", "first_second": "", "beats": [""],' +
+    ' "pacing": "", "ending": "", "why": "", "lesson": ""}]}';
+  var parts = batch.map(function (x) { return { fileData: { fileUri: 'https://www.youtube.com/watch?v=' + x.id } }; });
+  parts.push({ text: prompt });
+  var key = prop_('GEMINI_KEY'), last = '';
+  for (var i = 0; i < VIRAL_MODELS.length; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + VIRAL_MODELS[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }],
+                                generationConfig: { temperature: 0.3, maxOutputTokens: 8192, responseMimeType: 'application/json' } }) });
+    if (r.getResponseCode() !== 200) { last = VIRAL_MODELS[i] + ' ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 120); continue; }
+    try {
+      var j = JSON.parse(r.getContentText());
+      var text = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; })
+        .map(function (p) { return p.text || ''; }).join('');
+      var f = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).formulas || [];
+      f = f.filter(function (x) { return x && x.hook && x.beats && x.beats.length; }).map(function (x) {
+        var src = batch[(Number(x.n) || 0) - 1] || {};
+        function c(v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }
+        return { kind: /^(fact|story|make)$/.test(x.kind) ? x.kind : 'fact', hook: c(x.hook, 160), opening_line: c(x.opening_line, 160),
+                 first_second: c(x.first_second, 240), beats: x.beats.slice(0, 6).map(function (b) { return c(b, 140); }),
+                 pacing: c(x.pacing, 160), ending: c(x.ending, 160), why: c(x.why, 240), lesson: c(x.lesson, 200),
+                 score: src.score || null, video: src.id || '', model: VIRAL_MODELS[i] };
+      });
+      if (f.length) return f;
+      last = VIRAL_MODELS[i] + ' بدون نتيجة';
+    } catch (e) { last = VIRAL_MODELS[i] + ' ' + String(e).slice(0, 100); }
+  }
+  throw new Error(last);
+}
+
+// Gemini reads the winning titles and turns them into reusable topic patterns (the YouTube Topic Insights idea:
 // summarise what the top videos have in common), with names, politics and religion left out.
 function trendThemes_(items) {
   if (!items.length) return [];
-  var prompt = 'هذي عناوين شورتس كوميدية عربية نجحت هالأسبوع أكثر من متوسط قنواتها، مع عدد المرات:\n' +
+  var prompt = 'هذي عناوين شورتس عربية في المعلومات والحكايات والأساطير نجحت هالأسبوع أكثر من متوسط قنواتها، مع عدد المرات:\n' +
     items.map(function (x) { return '- ' + x.title + ' (' + x.score + 'x)'; }).join('\n') +
-    '\n\nاستخرج من 5 إلى 8 أنماط ضحك مشتركة تنفع قناة أنيميشن سعودية عائلية بطلاها ولد وبنت (زوزو وكيكي).' +
-    ' كل نمط سطر واحد باللهجة السعودية يوصف نوع الموقف أو المقلب أو التحدي، بدون أسماء أشخاص أو قنوات أو دول،' +
+    '\n\nاستخرج من 5 إلى 8 أنماط مواضيع مشتركة تنفع قناة أنيميشن سعودية عائلية بطلاها ولد وبنت (زوزو وكيكي).' +
+    ' كل نمط سطر واحد باللهجة السعودية يوصف نوع المعلومة أو الحكاية اللي تشد الناس، بدون أسماء أشخاص أو قنوات أو دول،' +
     ' وبدون سياسة أو دين أو تدخين أو نار أو أي شيء خطير. أعد JSON فقط: {"themes": ["...", "..."]}';
   var key = prop_('GEMINI_KEY'), models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
   for (var i = 0; i < models.length; i++) {
@@ -595,11 +666,7 @@ function dailyJobs_() {
 
 // ------------------------------------------------------------------ channel page: playlists per kind + branding
 var PLAYLISTS = {
-  prank: ['مقالب زوزو وكيكي', 'كل مقالب زوزو وكيكي المضحكة في مكان واحد 😂'],
-  daily: ['مواقف يومية مضحكة', 'مواقف من يومياتنا في البيت والمدرسة والطلعات، بأسلوب زوزو وكيكي'],
-  fact: ['معلومات غريبة بطريقة مضحكة', 'معلومات صحيحة وغريبة تنقال بضحكة'],
-  riddle: ['ألغاز وتحديات', 'ألغاز وتحديات من زوزو وكيكي، جاوبوا في التعليقات'],
-  season: ['مواسم ويوميات', 'الشتاء والصيف والمدارس والإجازات مع زوزو وكيكي'],
+  fact: ['أسرار ومعلومات مدهشة', 'حقائق صحيحة ومدهشة عن الحيوانات والطبيعة والفضاء وجسم الإنسان والأشياء من حولنا، مع زوزو وكيكي'],
   story: ['حكايات زوزو وكيكي', 'حكايات كاملة في حلقة وحدة: حكايات عالمية، وأساطير، وحكايات عربية من جحا وكليلة ودمنة وألف ليلة وليلة، وحكايات خيالية مع زوزو وكيكي'],
   make: ['كيف يُصنع؟', 'زوزو وكيكي يتبعون رحلة الأشياء اللي نعرفها من أصلها لين توصل جاهزة'],
   occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
@@ -638,15 +705,20 @@ function setupChannel() {
   var ch = YouTube.Channels.list('brandingSettings', { id: CHANNEL_ID }).items[0];
   var b = ch.brandingSettings || {};
   b.channel = b.channel || {};
-  b.channel.description = 'زوزو وكيكي 😂 ثنائي سعودي مقالبهم ما تخلص!\n' +
-    'كل يوم حلقات أنيميشن قصيرة ومضحكة: مقالب، مواقف يومية، ألغاز وتحديات، ومعلومات غريبة بأسلوب يضحك، ومعها مناسباتنا السعودية.\n' +
+  b.channel.description = 'زوزو وكيكي 🔍 أسرار وحكايات بأنيميشن سعودي!\n' +
+    'كل يوم حلقات قصيرة: معلومات مدهشة وصحيحة عن الحيوانات والطبيعة والفضاء وجسم الإنسان، وحكايات وأساطير من العالم ومن تراثنا العربي، وكيف تنصنع الأشياء اللي نعرفها.\n' +
     'اشترك وفعّل الجرس عشان يوصلك كل جديد 🔔';
-  b.channel.keywords = '"زوزو وكيكي" "كرتون سعودي" "انيميشن سعودي" مقالب "مقالب مضحكة" ضحك "مواقف مضحكة" ألغاز تحديات كوميديا';
+  b.channel.keywords = '"زوزو وكيكي" "كرتون سعودي" "انيميشن سعودي" "هل تعلم" "معلومات غريبة" "حقائق مدهشة" حكايات أساطير "قصص أطفال" "كيف يصنع"';
   b.channel.defaultLanguage = 'ar';
   b.channel.country = 'SA';
   YouTube.Channels.update({ id: CHANNEL_ID, brandingSettings: b }, 'brandingSettings');
   var back = YouTube.Channels.list('brandingSettings', { id: CHANNEL_ID }).items[0].brandingSettings.channel;
-  var msg = 'الدولة ' + back.country + '، اللغة ' + back.defaultLanguage + '، الكلمات: ' + back.keywords;
+  var plId = PropertiesService.getScriptProperties().getProperty('pl:fact'), pl = '';
+  if (plId) {
+    YouTube.Playlists.update({ id: plId, snippet: { title: PLAYLISTS.fact[0], description: PLAYLISTS.fact[1], defaultLanguage: 'ar' } }, 'snippet');
+    pl = '، وقائمة المعلومات صار اسمها: ' + PLAYLISTS.fact[0];
+  }
+  var msg = 'الدولة ' + back.country + '، اللغة ' + back.defaultLanguage + '، الكلمات: ' + back.keywords + pl;
   Logger.log(msg);
   return msg;
 }
@@ -705,8 +777,8 @@ function engageComments() {
     if (!mk || posted >= FIRST_COMMENTS_PER_TICK || /<!--fc:/.test(r.body || '') || Date.now() - mk.t < 10 * 60000) return;
     if (Date.now() - mk.t > 3 * 86400000) return;
     var q = cleanReply_(geminiShort_('اكتب تعليق واحد قصير جداً (سطر واحد) باللهجة السعودية من قناة «زوزو وكيكي» تحت حلقتها «' + r.name +
-      '»، يكون سؤال مضحك يخلي المشاهدين يجاوبون في الردود، بدون روابط وبدون طلب اشتراك أو لايك، وبدون إنجليزي. اكتب التعليق فقط.')) ||
-      'لو كنتوا مكان زوزو وكيكي وش بتسوون؟ 😂 جاوبونا تحت';
+      '»، يكون سؤال عن سر الحلقة أو حكايتها يخلي المشاهدين يجاوبون في الردود، بدون حرق الجواب، بدون روابط وبدون طلب اشتراك أو لايك، وبدون إنجليزي. اكتب التعليق فقط.')) ||
+      'كنتوا تعرفون هذا السر قبل؟ 🤔 جاوبونا تحت';
     var c = YouTube.CommentThreads.insert({ snippet: { videoId: mk.id, topLevelComment: { snippet: { textOriginal: q } } } }, 'snippet');
     gh_('/repos/' + REPO + '/releases/' + r.id, 'patch', { body: (r.body || '') + '\n<!--fc:' + c.id + '-->\n' });
     posted++;
@@ -730,7 +802,7 @@ function engageComments() {
     if (/https?:\/\/|www\./i.test(text)) { YouTube.Comments.setModerationStatus(top.id, 'heldForReview'); held++; return; }
     if (used >= REPLIES_PER_DAY || th.snippet.totalReplyCount > 0) return;
     var reply = cleanReply_(geminiShort_('أنت قناة الأنيميشن السعودية «زوزو وكيكي». رد على تعليق المشاهد هذا برد واحد قصير جداً (أقل من 15 كلمة) ' +
-      'باللهجة السعودية، لطيف ومضحك، بدون روابط وبدون طلب اشتراك أو لايك وبدون إنجليزي. إذا التعليق مسيء أو غير مفهوم أو فيه شيء غير لائق اكتب SKIP فقط.\nالتعليق: ' + text.slice(0, 500)));
+      'باللهجة السعودية، لطيف وخفيف، بدون روابط وبدون طلب اشتراك أو لايك وبدون إنجليزي. إذا التعليق مسيء أو غير مفهوم أو فيه شيء غير لائق اكتب SKIP فقط.\nالتعليق: ' + text.slice(0, 500)));
     if (!reply) return;
     YouTube.Comments.insert({ snippet: { parentId: top.id, textOriginal: reply } }, 'snippet');
     used++; replied++;
@@ -776,9 +848,9 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { prank: 35, daily: 15, fact: 10, riddle: 8, season: 7, story: 25, make: 10 };
+var BASE_WEIGHTS = { fact: 40, story: 40, make: 20 };
 // Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
-var BASE_HOOKS = { result: 25, mid: 25, question: 25, fail: 25 };
+var BASE_HOOKS = { result: 25, shock: 25, question: 25, challenge: 25 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
 
 // Share of viewers who stayed past the opening: engaged views / views (since March 2025 a Shorts view counts every
