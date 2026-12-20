@@ -7,6 +7,10 @@ on:
         description: "موضوع الحلقة (اتركه فاضي للموضوع التلقائي)"
         required: false
         default: ""
+      test:
+        description: "تجربة لا تُنشر: اكتب yes (الإصدار يبدأ بـ test- ولوحة التحكم تتجاهله)"
+        required: false
+        default: ""
   schedule:
     - cron: "*/30 * * * *"
 
@@ -29,6 +33,7 @@ jobs:
       MS_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
       GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
       TOPIC: ${{ github.event.inputs.topic }}
+      TEST: ${{ github.event.inputs.test }}
       GH_TOKEN: ${{ github.token }}
       ALIGN_DIR: ${{ github.workspace }}/models/aligner
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -125,6 +130,7 @@ jobs:
         run: |
           gh release create "$TAG" "$EP_DIR/short.mp4" "$EP_DIR/report.json" "$EP_DIR/cover.jpg" \
             --title "$(cat "$EP_DIR/title.txt")" --notes-file "$EP_DIR/notes.md"
+          [[ "$TAG" == ep-* ]] || exit 0
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/data/last.json" --jq .sha 2>/dev/null || true)
           if [ -n "$SHA" ]; then
             gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/data/last.json" -f message="episode $TAG" \
@@ -135,7 +141,7 @@ jobs:
           fi
 
       - name: "8 السجل الدائم للحلقات"
-        if: steps.plan.outputs.run == 'true'
+        if: steps.plan.outputs.run == 'true' && startsWith(steps.plan.outputs.tag, 'ep-')
         env:
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
