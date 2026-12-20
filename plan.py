@@ -1,5 +1,6 @@
 """Decides whether this workflow run should make an episode, and for which slot.
-Manual run: always, slot m<run number>.  Scheduled tick (every 30 min): the first slot in config.json whose time has
+Manual run: always, slot m<run number>; with the test input (TEST=yes) the tag is test-... so the dashboard never
+publishes it and the history skips it.  Scheduled tick (every 30 min): the first slot in config.json whose time has
 come (within window_hours) and that has no release yet today. Writes run/slot/tag to GITHUB_OUTPUT."""
 import datetime
 import json
@@ -30,6 +31,8 @@ def decide():
     date = now.strftime("%Y-%m-%d")
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         slot = "m" + os.environ.get("GITHUB_RUN_NUMBER", "0")
+        if os.environ.get("TEST", "").strip().lower() in ("yes", "true", "1", "نعم"):
+            return True, slot, f"test-{date}-{slot}", "manual test run (not published)"
         return True, slot, f"ep-{date}-{slot}", "manual run"
     cfg = json.load(open("config.json", encoding="utf-8"))
     if not cfg.get("enabled", True):

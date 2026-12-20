@@ -8,6 +8,7 @@
   "limits": {
     "modelscope_day": 2000,
     "modelscope_model_day": 500,
-    "gemini_tts_day": 10
+    "gemini_tts_day": 10,
+    "gemini_model_day": 20
   }
 }

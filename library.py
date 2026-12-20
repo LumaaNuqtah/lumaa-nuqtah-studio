@@ -11,6 +11,10 @@ x text):
                   (tahaalselwii/arabic-proverbs-collection)
 - make.jsonl.gz   things whose making makes an episode: the How It's Made product list, breads, sweets, pastries, snacks,
                   toys, materials and glassware (Wikipedia lists) and Saudi everyday and heritage things
+- fact.jsonl.gz   subjects for amazing-fact episodes from Wikipedia's vital-article lists: animals, plants, earth and
+                  weather, space and the elements, the human body, inventions and machines, food and things at home.
+                  Subjects only (t = the English Wikipedia article title, s = the Arabic subject group); the engine reads
+                  the article when it writes the episode, so every fact comes from the encyclopedia text
 
 Only public-domain texts; entries with religious, violent, drinking, pork or adult content were filtered out when the
 files were built. Every episode takes one entry plus one way of telling it, and that pair is never used again (it is
@@ -43,11 +47,22 @@ MAKE_ANGLES = [
     "سؤال غريب عن الشي، وجوابه ينكشف في آخر الرحلة",
 ]
 
+FACT_ANGLES = [
+    "أغرب حقيقة عنه، اللي تخلي الواحد يقول: مستحيل!",
+    "سر في جسمه أو شكله أو تركيبه يخليه يسوي شي ما نقدر نسويه",
+    "ليش هو كذا؟ سؤال يسأله كل طفل وجوابه مدهش",
+    "رقم قياسي أو شي ما يسويه غيره (إذا مذكور في النص)",
+    "شي يعتقده الناس عنه وهو غلط، والحقيقة أغرب",
+    "مقارنة مدهشة بينه وبين شي نعرفه في البيت",
+    "كيف يعيش أو يشتغل من الداخل، خطوة خطوة",
+    "فايدة له ما نتوقعها للإنسان أو الطبيعة",
+]
+
 # Which library a tale episode comes from; "fantasy" keeps the open-ended place + thing + twist mixes.
 STORY_POOLS = {
-    "fantasy": ("خيالية", 25),
+    "fantasy": ("خيالية", 15),
     "world": ("عالمية", 25),
-    "legend": ("أسطورة", 20),
+    "legend": ("أسطورة", 30),
     "arab": ("عربية", 30),
 }
 
