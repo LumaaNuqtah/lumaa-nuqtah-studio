@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build the four story libraries (world tales, legends, Arabic/Eastern tales, "how is it made" things) from free,
-public-domain sources, filter them for a family audience, and write them as compressed JSON lines:
+"""Build the five episode libraries (world tales, legends, Arabic/Eastern tales, "how is it made" things, subjects for
+amazing-fact episodes) from free, public-domain sources, filter them for a family audience, and write them as
+compressed JSON lines:
 
     library/world.jsonl.gz   library/legend.jsonl.gz   library/arab.jsonl.gz   library/make.jsonl.gz
+    library/fact.jsonl.gz
 
 Each line: {"i": stable id, "t": title, "s": source, "x": text}. The id is the pool's first letter + the first 9 hex
 characters of sha1(title + "|" + first 300 characters of text), so rebuilding or adding entries never changes old ids.
@@ -482,6 +484,96 @@ def make():
     return out
 
 
+# ------------------------------------------------------------------ 5. amazing-fact subjects
+# Wikipedia's vital-article lists (the articles every encyclopedia should have), so every subject is well documented and
+# the engine can read its article when it writes the episode. Per list: the Arabic subject group and the headings kept
+# (None = all) and dropped. Entries are subjects only; the engine fetches the article text at episode time.
+FACT_LISTS = [
+    ("Wikipedia:Vital articles/Level 5/Biology and health sciences/Animals", "حيوان", None,
+     r"Animal: General|Basics|General classification|Ediacaran|Ecdysozoa|Lophotrochozoa|Platyzoa|Porifera"),
+    ("Wikipedia:Vital articles/Level 5/Biology and health sciences/Plants", "نبات",
+     r"Flowering plants|Seed plants|Ferns|Bryophytes|Conifers|Pinaceae|Cupressaceae|Edible fungi|Lichens",
+     r"Poisonous|Cannabaceae|Prokaryotes|Viruses|Other eukaryotes|Obsolete"),
+    ("Wikipedia:Vital articles/Level 5/Physical sciences/Earth science", "أرض وطبيعة",
+     r"Biomes|Forests|Grasslands|Wetlands|Aquatic|Marine|Freshwater|Atmosphere|optics|Meteorology|Clouds|Precipitation|"
+     r"circulation|Storms|electricity|cyclones|Winds|Seasons|Specific geologic|Native element|Silica minerals|Igneous|"
+     r"Sedimentary|Metamorphic|Volcanology|Internal structure|Tectonic plates|Landforms|Aeolian|Caves|Fluvial|Glacial|"
+     r"Montane|coastal|erosional|Volcanic|Water|Oceanography|Glaciology|Hydrology|Lakes|River",
+     r"Climate change|Humans and the environment|Paleo|Geochronology|timescale|Precambrian|Phanerozoic|Artificial"),
+    ("Wikipedia:Vital articles/Level 4/Physical sciences", "فضاء وعلوم",
+     r"Solar System|Notable stars|Notable galaxies|Notable nebulae|Other notable objects|Constellations|Planetary science|"
+     r"Observational astronomy|Chemical elements$|Light|Temperature",
+     r"Radioactivity"),
+    ("Wikipedia:Vital articles/Level 4/Biology and health sciences", "جسم الإنسان",
+     r"Circulatory|Digestive|Muscular|Nervous|Integumentary|Respiratory|Skeletal|Urinary|Animal: General",
+     r"Reproductive"),
+    ("Wikipedia:Vital articles/Level 4/Technology", "اختراع وآلة",
+     r"Household appliances|Hand tools|Measuring instruments|Artist's tools|Timekeeping|Navigation|Optical instruments|"
+     r"Road transport|Animal-powered|Trains|Aviation|Maritime transport|Crewed spacecraft|Uncrewed spacecraft|"
+     r"Computer hardware|Building materials|Farm and garden",
+     r"Military|Weapons|Ammunition|Explosive|Incendiary|Melee|Projectile|Artillery|Medical|Naval warfare"),
+    ("Wikipedia:Vital articles/Level 5/Everyday life", "أكل وأشياء البيت",
+     r"Cooking, food and drink|Basics|Cuisine|Food preparation|Cooking$|Cooking oils|Bread|Noodles|Rice dishes|Beef|Poultry|"
+     r"Seafood|Fish as food|Dairy|Cheese|Milk substitutes|Herbs and condiments|condiments|Food types|Soups|Confectionery|"
+     r"Cold drinks|Drinking water|Juice|Soft drink|Other cold drinks|Hot drinks|Coffee|Tea|Other hot drinks|"
+     r"Household items|Furniture|Cooking and eating|Cookware|Cutlery|Tableware|Food storage|Footwear|Headgear",
+     r"Pork|Alcoholic|Beer|Wine|Cocktails|Liquor|Underwear|Sexuality|Family|Kinship|Marriage|Parenting|Stages of life|"
+     r"Cosmetics|Meat alternatives|Cuisine"),
+]
+FACT_BAD = re.compile(
+    r"\b(pigs?|boars?|swine|pork|ham|bacon|lard|gelatin|hog|warthog|babirusa|peccary|wine|beer|vodka|whisk(e)?y|rum|liquor|"
+    r"cocktail|alcohol\w*|tobacco|cigar\w*|cannabis|hemp|hops|opium|poppy|coca|khat|kava|tequila|sake|cider|brandy|gin|"
+    r"absinthe|mead|penis|vagina|uterus|testic\w*|ovary|sperm|breast|prostate|vulva|condom|sex\w*|porn\w*|nude|"
+    r"underwear|lingerie|bikini|weapon\w*|gun|rifle|pistol|bomb\w*|missile|grenade|nuclear|uranium|plutonium|radioactiv\w*|"
+    r"virus|disease|parasit\w*|tapeworm|louse|lice|leech|tick|bed ?bug|cockroach|maggot|scorpion|cross|church|temple|"
+    r"mosque|cathedral|idol|god|goddess|deity|devil|demon|witch\w*|vampire|zombie|ghost|skull|corpse|dead|death|"
+    r"blood|poison\w*|venom\w*|cannibal\w*|slave\w*|execution|torture|hunting|whaling|bullfight\w*|circus|zoo|"
+    r"censer|incense|laboratory|kosher|halal|jewish|christian\w*|islamic|hindu\w*|buddhis\w*|cuisines?)\b", re.I)
+TAXON = re.compile(r"^[A-Z][a-z]+(idae|inae|iformes|formes|ptera|poda|morpha|morphae|ata|acea|aceae|ales|phyta|opsida|"
+                   r"oidea|ini|ina|zoa|cetes|mycota|phyceae|ota|ia|ida)$")
+LATIN2 = re.compile(r"^[A-Z][a-z]+ [a-z]+(us|um|is|ae|ii|ensis|ica|icus|ata|oides|ina|ana|iae|orum|ium)$")
+
+
+def facts():
+    out, seen, why = [], set(), collections.Counter()
+    for page, group, keep, drop in FACT_LISTS:
+        heads, n0 = [], len(out)
+        for line in wikipedia(page).splitlines():
+            h = re.match(r"^(=+)\s*(.*?)\s*=+\s*$", line)
+            if h:
+                lvl = len(h.group(1))
+                title = re.sub(r"<[^>]+>|\{\{.*?\}\}", "", h.group(2)).strip()
+                heads = [x for x in heads if x[0] < lvl] + [(lvl, title)]
+                continue
+            if not line.startswith("#"):
+                continue
+            m = re.search(r"(''+)?\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", line)
+            if not m or m.group(2).startswith(("Wikipedia:", "File:", "Category:")):
+                continue
+            path = " / ".join(t for _, t in heads)
+            if keep and not any(re.search(keep, t, re.I) for _, t in heads):
+                why["heading not kept"] += 1; continue
+            if drop and re.search(drop, path, re.I):
+                why["heading dropped"] += 1; continue
+            t = m.group(2).strip()
+            name = re.sub(r"\s*\(.*?\)", "", t).strip()
+            italic = bool(m.group(1)) and len(m.group(1)) == 2
+            if italic and "Dinosaur" not in path:
+                why["latin genus"] += 1; continue
+            if TAXON.match(name) or LATIN2.match(name) or re.search(r"\d", name) or len(name) < 3:
+                why["latin or odd"] += 1; continue
+            if FACT_BAD.search(name) or FACT_BAD.search(t):
+                why["filtered"] += 1; continue
+            k = re.sub(r"\W", "", name.lower())
+            if k in seen:
+                why["duplicate"] += 1; continue
+            seen.add(k)
+            out.append({"title": t, "src": group, "text": ""})
+        log(f"  fact {group}: {len(out) - n0}")
+    log(f"  fact: {len(out)} {dict(why)}")
+    return out
+
+
 # ------------------------------------------------------------------ write
 def write(pool, rows, out_dir):
     path = os.path.join(out_dir, f"{pool}.jsonl.gz")
@@ -514,7 +606,10 @@ def main():
     ar = arab()
     log("how is it made...")
     mk = make()
-    total = sum(write(p, rows, a.out) for p, rows in (("world", world), ("legend", leg), ("arab", ar), ("make", mk)))
+    log("amazing-fact subjects...")
+    fc = facts()
+    total = sum(write(p, rows, a.out) for p, rows in (("world", world), ("legend", leg), ("arab", ar), ("make", mk),
+                                                     ("fact", fc)))
     log("total entries:", total)
 
 
