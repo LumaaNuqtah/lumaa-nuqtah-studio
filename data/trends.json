@@ -392,5 +392,5 @@
  ],
  "formulas_from": "2026-12-20 13:14",
  "formulas_updated": "2026-12-20T19:53:49+03:00",
- "formulas_note": "Gemini watched 10 of 10 outliers"
+ "formulas_note": "analysis failed, older formulas kept: gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are | gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are"
 }
