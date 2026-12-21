@@ -1,88 +1,89 @@
 {
- "title": "حيوان عجيب: صوف خروف وجسم ماعز!",
- "topic": "زوزو ينصدم في كشتة الشتاء من حيوان عجيب رجوله طويلة كالماعز وجسمه ضخم؛ فتكشف كيكي سر «هجين الخروف والماعز» النادر بـ57 كروموسوم وشعر ماعز خارجي يغطي صوف الخروف الدافئ الداخلي!",
+ "title": "أجدادنا كانوا نباتيين؟",
+ "topic": "زوزو ينصدم لمّا تعرف كيكي إن أجداد البشر القدامى في عصور ما قبل التاريخ، مثل أسترالوبيثкус، كانوا نباتيين تماماً وأكلهم كله من النباتات بدون لحوم!",
  "kind": "fact",
- "audience": "all",
+ "audience": "kids",
  "occasion": [],
- "calendar": "اليوم الأحد 2026-12-20 (11/7/1448هـ)، وقت النشر المساء، الشتاء: برد وكشتات وشاي وبطانيات، المدارس: أيام دراسة.",
- "similar": 0.29,
+ "calendar": "اليوم الاثنين 2026-12-21 (12/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.33,
  "outfits": {
-  "kiki": "Warm mustard-yellow hoodie, white long-sleeve shirt underneath, dark jeans, a soft knitted shawl around her neck, and small winter boots",
-  "zuzu": "Navy blue winter jacket with a small faux-fur hood, brown pants, warm socks and sneakers, and his round glasses"
+  "kiki": "Yellow winter jacket over a white long-sleeve top, jeans, and a small wool scarf",
+  "zuzu": "Green hoodie, brown pants, and a small fur-lined winter vest"
  },
- "history_count": 10,
+ "history_count": 11,
  "trends_used": 12,
  "search_trends": [
-  "مباريات اليوم في جدول واحد وشوفها",
-  "موجة بحث قوية عن مباراة كبيرة الليلة",
-  "نتائج مباراة أمس شغّلت محركات البحث"
+  "اكتشفوا مدينة غارقة من ألفين سنة",
+  "موجة تسوق قبل الأعياد ترتفع هذا العام",
+  "فريق رياضي يكشف تفاصيل صفقة جديدة"
  ],
  "fx": {
-  "t": 19.183,
+  "t": 16.612,
   "emoji": "astonished_face.png",
   "sfx": "planted.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-20T20:06:30+03:00",
- "seconds": 28.7,
- "shots": 6,
- "hook": "question",
- "seed": "سر|fee6048768|أغرب حقيقة عنه، اللي تخلي الواحد يقول: مستحيل!",
- "subject": "Sheep–goat hybrid",
+ "slot": "s1",
+ "created": "2026-12-21T13:04:41+03:00",
+ "seconds": 27.0,
+ "shots": 7,
+ "hook": "shock",
+ "seed": "سر|feef2e5ac4|سر في جسمه أو شكله أو تركيبه يخليه يسوي شي ما نقدر نسويه",
+ "subject": "Vegetarianism",
  "formula": "تحذير مباشر من خطأ شائع يرتكبه الملايين عند تناول عشبة معينة.",
  "hook_options": [
   {
-   "line": "وش هذا؟ جسمه خروف ورجوله ماعز!",
+   "line": "أجدادنا القدامى كانوا نباتيين بالكامل!",
+   "score": 6
+  },
+  {
+   "line": "جدّ البشر الأول كان نباتي بالكامل، ما يأكل لحم أبداً!",
+   "score": 9
+  },
+  {
+   "line": "أسنان جدّ البشر تكشف سرّ أكلهم الغريب!",
+   "score": 8
+  },
+  {
+   "line": "ليش جدّ البشر ما ذاق اللحم في حياته؟",
+   "score": 8
+  },
+  {
+   "line": "العلماء فحصوا أسنان جدّ البشر وطلع شيء صادم!",
    "score": 7
   },
   {
-   "line": "حيوان واحد… نصفه خروف ونصفه ماعز!",
-   "score": 8
-  },
-  {
-   "line": "سبعة وخمسين كروموسوم… رقم ما تتوقعونه!",
-   "score": 9
-  },
-  {
-   "line": "شعر من فوق وصوف من تحت… وش هالحيوان؟",
-   "score": 8
-  },
-  {
-   "line": "خروف وماعز تزاوجوا… وطلع هذا الشي!",
-   "score": 9
-  },
-  {
-   "line": "حيوان نادر جداً… ما تشوفونه إلا في حالات معدودة!",
+   "line": "هل جدّ البشر الأول عاش على النباتات فقط؟",
    "score": 7
   }
  ],
- "hook_pick": 2,
+ "hook_pick": 1,
  "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.025286,
-  "sound_at": 0.1218,
-  "candidate": 19.25
+  "motion": 0.027812,
+  "sound_at": 0.1291,
+  "candidate": 16.625
  },
  "talking_mouths": 4,
  "sources": {
-  "idea": "gemini-3.6-flash",
+  "idea": "gemini-3.5-flash-lite",
   "story": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 4/6",
-  "meta": "gemini-3.8-flash"
+  "mouths": "liveportrait 4/7",
+  "meta": "gemini-flash-latest"
  },
- "description": "طلعنا كشتة في الشتاء وتفاجأنا بحيوان غريب ما يدخل العقل، شكله ملخبط بين اثنين من حيوانات المزرعة المعروفة!\nتتوقعون وش طلع هذا الكائن العجيب، وهل قد مر عليكم شكله من قبل؟ اكتبوا لنا في التعليقات!",
+ "description": "معقولة أجدادنا القدامى ما كانوا يذوقون اللحم أبد وكل أكلهم نباتي بحت؟\nزوزو وكيكي كشفوا سر غريب من زمان، تتوقع لو رجع فيك الوقت لذاك العصر وش بيكون أكلك؟",
  "hashtags": [
   "#زوزو_وكيكي",
+  "#هل_تعلم",
   "#معلومات_غريبة",
-  "#هل_تعلم"
+  "#أجدادنا"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -91,8 +92,10 @@
   "انيميشن سعودي",
   "هل تعلم",
   "معلومات غريبة",
-  "هجين الخروف والماعز",
-  "خروف وماعز"
+  "اجدادنا",
+  "أجدادنا",
+  "استرالوبيثكس",
+  "أسترالوبيثكس"
  ],
  "keywords_seen": [
   "هل تعلم",
@@ -100,11 +103,11 @@
   "هل تعلمين ماذا فعلت اليوم",
   "هل تعلم اصاله",
   "هل تعلمون من هو همتارو",
+  "هل تعلمون تحيتي",
   "هل تعلم كم احبك",
   "هل تعلم ان الاسد ملك الغابه",
   "هل تعلم طيور الجنة",
   "هل تعلمين اي حزن يبعث المطر",
-  "هل تعلمون تحيتي",
   "معلومات غريبة",
   "معلومات غريبة عن الحيوانات",
   "معلومات غريبة عن العالم",
@@ -114,303 +117,363 @@
  "lines": [
   {
    "speaker": "zuzu",
-   "line": "وش هذا؟ جسمه خروف ورجوله ماعز!"
+   "line": "جدّ البشر الأول كان نباتي بالكامل، ما يأكل لحم أبداً!"
   },
   {
    "speaker": "kiki",
-   "line": "هذا هجين خروف وماعز… شيء نادر جداً!"
+   "line": "أسترالوبيثكس، جدّ البشر، ما كان يأكل لحم أبداً."
   },
   {
    "speaker": "zuzu",
-   "line": "يعني خروف وماعز صاروا حيوان واحد؟"
+   "line": "كيف عرفوا؟ ما كان أحد موجود!"
   },
   {
    "speaker": "kiki",
-   "line": "وعنده سبعة وخمسين كروموسوم… رقم بين الخروف والماعز!"
-  },
-  {
-   "speaker": "kiki",
-   "line": "وشعره الخارجي شعر ماعز… وتحته صوف خروف دافئ!"
+   "line": "درسوا أسنانه المتحجرة، ولقوا أثر نباتات بس."
   },
   {
    "speaker": "zuzu",
-   "line": "تتوقعون لو برد الشتاء زاد… يلبس صوفه ولا شعره؟"
+   "line": "يعني أكلهم كله كان من الأرض؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "إيه، وأسنانهم كانت تناسب مضغ النباتات."
+  },
+  {
+   "speaker": "zuzu",
+   "line": "تتوقعون لو رجعنا لذاك الزمن وش نأكل؟"
   }
  ],
  "timing": {
-  "story": 870.9,
-  "images": 63.4,
-  "voices": 18.2,
-  "mouths": 106.8,
-  "video": 33.0
+  "story": 612.8,
+  "images": 158.5,
+  "voices": 21.0,
+  "mouths": 144.4,
+  "video": 35.7
  },
  "usage": {
-  "gemini_video": 4,
-  "gemini:gemini-3.8-flash": 8,
-  "gemini:gemini-3.6-flash": 7,
-  "modelscope": 41,
-  "modelscope:Qwen/Qwen4-35B-A3B": 7,
-  "gemini_text": 16,
-  "gemini:gemini-flash-latest": 1,
-  "gemini:gemini-3.5-flash-lite": 4,
-  "modelscope:Qwen/Qwen3.8-27B": 5,
-  "modelscope:zai-org/GLM-4.7-Flash": 5,
-  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 4,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "gemini_video": 8,
+  "gemini:gemini-3.8-flash": 6,
+  "gemini:gemini-3.6-flash": 6,
+  "gemini:gemini-flash-latest": 6,
+  "gemini:gemini-3.5-flash-lite": 5,
+  "modelscope": 78,
+  "modelscope:Qwen/Qwen4-35B-A3B": 5,
+  "gemini_text": 15,
+  "modelscope:Qwen/Qwen3.8-27B": 4,
+  "modelscope:zai-org/GLM-4.7-Flash": 3,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 2,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1
  },
  "events": [
   {
-   "t": "2026-12-20T19:52:00+03:00",
+   "t": "2026-12-21T12:54:29+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-20T19:52:00+03:00",
+   "t": "2026-12-21T12:54:30+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "10 episodes"
+   "note": "11 episodes"
   },
   {
-   "t": "2026-12-20T19:52:02+03:00",
+   "t": "2026-12-21T12:54:37+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
   },
   {
-   "t": "2026-12-20T19:53:17+03:00",
+   "t": "2026-12-21T12:54:40+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
-   "ok": true,
-   "note": "5 of 5 videos in 75s"
+   "ok": false,
+   "note": "gemini-3.6-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
   },
   {
-   "t": "2026-12-20T19:53:22+03:00",
+   "t": "2026-12-21T12:54:43+03:00",
+   "stage": "viral",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-21T12:54:48+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-21T12:54:52+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
   },
   {
-   "t": "2026-12-20T19:53:49+03:00",
+   "t": "2026-12-21T12:55:02+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
-   "ok": true,
-   "note": "5 of 5 videos in 27s"
+   "ok": false,
+   "note": "gemini-3.6-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
   },
   {
-   "t": "2026-12-20T19:53:49+03:00",
+   "t": "2026-12-21T12:55:10+03:00",
+   "stage": "viral",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-21T12:55:17+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  },
+  {
+   "t": "2026-12-21T12:55:18+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Sheep–goat hybrid 6000 chars"
+   "note": "Vegetarianism 6000 chars"
   },
   {
-   "t": "2026-12-20T19:53:52+03:00",
+   "t": "2026-12-21T12:55:21+03:00",
    "stage": "search_trends",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
    "note": "10 trends, 3 hooks"
   },
   {
-   "t": "2026-12-20T19:53:52+03:00",
+   "t": "2026-12-21T12:59:21+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-21T12:59:29+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
    "ok": false,
    "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:54:12+03:00",
+   "t": "2026-12-21T12:59:33+03:00",
    "stage": "idea",
-   "source": "gemini-3.6-flash",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-21T12:59:34+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "similar 0.29"
+   "note": "similar 0.33"
   },
   {
-   "t": "2026-12-20T19:56:17+03:00",
+   "t": "2026-12-21T12:59:36+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:57:17+03:00",
+   "t": "2026-12-21T12:59:43+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:58:20+03:00",
+   "t": "2026-12-21T12:59:48+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "unsafe script: campfire"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:59:31+03:00",
+   "t": "2026-12-21T12:59:55+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "unsafe script: campfire"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:59:31+03:00",
+   "t": "2026-12-21T12:59:55+03:00",
    "stage": "story",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:59:36+03:00",
+   "t": "2026-12-21T12:59:57+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-21T12:59:58+03:00",
    "stage": "story",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "unsafe script: bonfire"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:59:40+03:00",
+   "t": "2026-12-21T13:00:00+03:00",
    "stage": "story",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "unsafe script: campfire"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-20T19:59:52+03:00",
+   "t": "2026-12-21T13:00:11+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
    "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:00:53+03:00",
+   "t": "2026-12-21T13:00:47+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
-   "note": "unsafe script: campfire"
+   "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:01:14+03:00",
+   "t": "2026-12-21T13:01:24+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
-   "note": "unsafe script: campfire"
+   "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:01:38+03:00",
+   "t": "2026-12-21T13:02:21+03:00",
    "stage": "story",
    "source": "Qwen/Qwen3.8-27B",
    "ok": false,
-   "note": "unsafe script: fire"
+   "note": "unsafe script: burn"
   },
   {
-   "t": "2026-12-20T20:01:59+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen3.8-27B",
-   "ok": false,
-   "note": "unsafe script: fire"
-  },
-  {
-   "t": "2026-12-20T20:02:07+03:00",
+   "t": "2026-12-21T13:02:30+03:00",
    "stage": "story",
    "source": "Qwen/Qwen3.8-27B",
    "ok": false,
    "note": "bad title"
   },
   {
-   "t": "2026-12-20T20:02:09+03:00",
+   "t": "2026-12-21T13:02:40+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "bad title"
+  },
+  {
+   "t": "2026-12-21T13:02:41+03:00",
    "stage": "story",
    "source": "zai-org/GLM-4.7-Flash",
    "ok": false,
    "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:05:05+03:00",
+   "t": "2026-12-21T13:03:17+03:00",
    "stage": "story",
    "source": "zai-org/GLM-4.7-Flash",
    "ok": false,
-   "note": "unsafe script: fire"
+   "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:06:07+03:00",
+   "t": "2026-12-21T13:03:54+03:00",
    "stage": "story",
    "source": "zai-org/GLM-4.7-Flash",
    "ok": false,
-   "note": "non-Saudi or rude word: شو"
+   "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-20T20:06:18+03:00",
-   "stage": "story",
-   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-   "ok": false,
-   "note": "unsafe script: campfire"
-  },
-  {
-   "t": "2026-12-20T20:06:30+03:00",
+   "t": "2026-12-21T13:04:41+03:00",
    "stage": "story",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
-   "note": "opening 2 of 6"
+   "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-20T20:07:33+03:00",
+   "t": "2026-12-21T13:07:20+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-20T20:07:51+03:00",
+   "t": "2026-12-21T13:07:40+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-20T20:09:39+03:00",
+   "t": "2026-12-21T13:10:06+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "4/6 shots, still shots: [2, 5]"
+   "note": "4/7 shots, still shots: [1, 3, 5]"
   },
   {
-   "t": "2026-12-20T20:10:13+03:00",
+   "t": "2026-12-21T13:10:42+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-20T20:10:13+03:00",
+   "t": "2026-12-21T13:10:42+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "28.7s"
+   "note": "27.0s"
   },
   {
-   "t": "2026-12-20T20:10:14+03:00",
+   "t": "2026-12-21T13:10:44+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-20T20:10:14+03:00",
+   "t": "2026-12-21T13:10:44+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "38 phrases"
   },
   {
-   "t": "2026-12-20T20:10:47+03:00",
+   "t": "2026-12-21T13:10:45+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-21T13:10:47+03:00",
+   "stage": "meta",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-21T13:11:29+03:00",
+   "stage": "meta",
+   "source": "gemini-flash-latest",
    "ok": true,
-   "note": "8 tags, 10 off-topic dropped"
+   "note": "10 tags, 9 off-topic dropped"
   }
  ]
 }
