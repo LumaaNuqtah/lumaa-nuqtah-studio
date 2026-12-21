@@ -1,37 +1,29 @@
 {
- "updated": "2026-12-20 06:17",
+ "updated": "2026-12-21 06:17",
  "scored": 0,
  "first_day": 2,
  "means": {
-  "prank": null,
-  "daily": null,
   "fact": null,
-  "riddle": null,
-  "season": null,
   "story": null,
   "make": null
  },
  "counts": {},
  "weights": {
-  "prank": 32,
-  "daily": 14,
-  "fact": 9,
-  "riddle": 8,
-  "season": 8,
-  "story": 23,
-  "make": 9
+  "fact": 40,
+  "story": 40,
+  "make": 20
  },
  "hooks": {
   "result": 25,
-  "mid": 25,
+  "shock": 25,
   "question": 25,
-  "fail": 25
+  "challenge": 25
  },
  "hook_means": {
   "result": null,
-  "mid": null,
+  "shock": null,
   "question": null,
-  "fail": null
+  "challenge": null
  },
  "hook_counts": {},
  "rule": "share of viewers who stayed past the opening (engaged views / views, at least 20 views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
