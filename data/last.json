@@ -1,89 +1,92 @@
 {
- "title": "أجدادنا كانوا نباتيين؟",
- "topic": "زوزو ينصدم لمّا تعرف كيكي إن أجداد البشر القدامى في عصور ما قبل التاريخ، مثل أسترالوبيثкус، كانوا نباتيين تماماً وأكلهم كله من النباتات بدون لحوم!",
+ "title": "أقدم من الشمس والقمر والأرض كلها",
+ "topic": "زوزو يشوف كيكي حجر صغير من قاع البحر في الكشتة، ويحسبه عادي — وكيكي تكشف إن هذا الحجر يكبر سنويّاً بمليمتر واحد بس، يعني عمره أكثر من ٥٠٠ مليون سنة وأبطأ شي في الوجود كله أبطأ من هالحجر!",
  "kind": "fact",
  "audience": "kids",
  "occasion": [],
- "calendar": "اليوم الاثنين 2026-12-21 (12/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.33,
+ "calendar": "اليوم الاثنين 2026-12-21 (12/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.29,
  "outfits": {
-  "kiki": "Yellow winter jacket over a white long-sleeve top, jeans, and a small wool scarf",
-  "zuzu": "Green hoodie, brown pants, and a small fur-lined winter vest"
+  "kiki": "Yellow puffy jacket over a white t-shirt, red knitted scarf around neck, dark jeans, small brown boots suitable for desert camping",
+  "zuzu": "Green hoodie under a navy zip-up jacket, round glasses, brown corduroy pants, small backpack beside him"
  },
- "history_count": 11,
+ "history_count": 12,
  "trends_used": 12,
  "search_trends": [
-  "اكتشفوا مدينة غارقة من ألفين سنة",
-  "موجة تسوق قبل الأعياد ترتفع هذا العام",
-  "فريق رياضي يكشف تفاصيل صفقة جديدة"
+  "موجة برد مفاجئة",
+  "نتائج الاختبارات طلعت"
  ],
  "fx": {
-  "t": 16.612,
-  "emoji": "astonished_face.png",
-  "sfx": "planted.wav",
+  "t": 11.278,
+  "emoji": "face_screaming_in_fear.png",
+  "sfx": "boing2.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-21T13:04:41+03:00",
- "seconds": 27.0,
- "shots": 7,
- "hook": "shock",
- "seed": "سر|feef2e5ac4|سر في جسمه أو شكله أو تركيبه يخليه يسوي شي ما نقدر نسويه",
- "subject": "Vegetarianism",
+ "slot": "s2",
+ "created": "2026-12-21T19:45:03+03:00",
+ "seconds": 19.8,
+ "shots": 6,
+ "hook": "result",
+ "seed": "سر|fb5ee4f85c|كيف يعيش أو يشتغل من الداخل، خطوة خطوة",
+ "subject": "Manganese nodule",
  "formula": "تحذير مباشر من خطأ شائع يرتكبه الملايين عند تناول عشبة معينة.",
  "hook_options": [
   {
-   "line": "أجدادنا القدامى كانوا نباتيين بالكامل!",
-   "score": 6
+   "line": "وش هذا؟ حجر عادي من القاع!",
+   "score": 3
   },
   {
-   "line": "جدّ البشر الأول كان نباتي بالكامل، ما يأكل لحم أبداً!",
+   "line": "هذا الحجر أقدم من الأرض كلها!",
    "score": 9
   },
   {
-   "line": "أسنان جدّ البشر تكشف سرّ أكلهم الغريب!",
+   "line": "اكتشفنا حجر أكبر من عمر الأرض!",
    "score": 8
   },
   {
-   "line": "ليش جدّ البشر ما ذاق اللحم في حياته؟",
-   "score": 8
-  },
-  {
-   "line": "العلماء فحصوا أسنان جدّ البشر وطلع شيء صادم!",
+   "line": "كم تتوقعون عمر هالحجر الصغير؟",
    "score": 7
   },
   {
-   "line": "هل جدّ البشر الأول عاش على النباتات فقط؟",
-   "score": 7
+   "line": "فيه حجر أبطأ شي في الكون كله!",
+   "score": 6
+  },
+  {
+   "line": "أقدم من الشمس والقمر والأرض كلها!",
+   "score": 10
   }
  ],
- "hook_pick": 1,
- "cold_open": null,
+ "hook_pick": 5,
+ "cold_open": {
+  "from": 10.08,
+  "seconds": 1.7
+ },
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.027812,
-  "sound_at": 0.1291,
-  "candidate": 16.625
+  "motion": 0.027011,
+  "sound_at": 0,
+  "candidate": 1.625
  },
- "talking_mouths": 4,
+ "talking_mouths": 5,
  "sources": {
-  "idea": "gemini-3.5-flash-lite",
-  "story": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "idea": "Qwen/Qwen4-35B-A3B",
+  "story": "Qwen/Qwen4-35B-A3B",
   "images": "modelscope",
-  "voices": "gemini",
-  "mouths": "liveportrait 4/7",
-  "meta": "gemini-flash-latest"
+  "voices": "namaa",
+  "mouths": "liveportrait 5/6",
+  "meta": "Qwen/Qwen4-35B-A3B"
  },
- "description": "معقولة أجدادنا القدامى ما كانوا يذوقون اللحم أبد وكل أكلهم نباتي بحت؟\nزوزو وكيكي كشفوا سر غريب من زمان، تتوقع لو رجع فيك الوقت لذاك العصر وش بيكون أكلك؟",
+ "description": "زوزو لقى حجر صغير من قاع البحر وحسبه عادي، بس كيكي قاله إن هالحجر أقدم من الشمس والقمر والأرض كلها! وش يخلي حجر واحد أبطأ شي في الوجود؟ شوف الحلقة وقلّنا — إيش أقدم شي تعرفه أنت؟",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#هل_تعلم",
   "#معلومات_غريبة",
-  "#أجدادنا"
+  "#هل_تعلم",
+  "#أنيميشن_سعودي",
+  "#الكشتة"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -92,19 +95,17 @@
   "انيميشن سعودي",
   "هل تعلم",
   "معلومات غريبة",
-  "اجدادنا",
-  "أجدادنا",
-  "استرالوبيثكس",
-  "أسترالوبيثكس"
+  "هل تعلم معلومات غريبة",
+  "حجر من قاع البحر"
  ],
  "keywords_seen": [
   "هل تعلم",
   "هل تعلم له سميا",
   "هل تعلمين ماذا فعلت اليوم",
   "هل تعلم اصاله",
-  "هل تعلمون من هو همتارو",
-  "هل تعلمون تحيتي",
+  "هل تعلم ماذا فعلت اليوم",
   "هل تعلم كم احبك",
+  "هل تعلمون تحيتي",
   "هل تعلم ان الاسد ملك الغابه",
   "هل تعلم طيور الجنة",
   "هل تعلمين اي حزن يبعث المطر",
@@ -117,363 +118,273 @@
  "lines": [
   {
    "speaker": "zuzu",
-   "line": "جدّ البشر الأول كان نباتي بالكامل، ما يأكل لحم أبداً!"
+   "line": "وش أقدم شي في الكون كله؟"
   },
   {
    "speaker": "kiki",
-   "line": "أسترالوبيثكس، جدّ البشر، ما كان يأكل لحم أبداً."
+   "line": "هذا حجر يكبر مليمتر واحد بس كل سنة!"
   },
   {
    "speaker": "zuzu",
-   "line": "كيف عرفوا؟ ما كان أحد موجود!"
+   "line": "مليمتر واحد؟! بطيء مرّة!"
   },
   {
    "speaker": "kiki",
-   "line": "درسوا أسنانه المتحجرة، ولقوا أثر نباتات بس."
+   "line": "يعني عمره أكثر من خمسمية مليون سنة!"
   },
   {
    "speaker": "zuzu",
-   "line": "يعني أكلهم كله كان من الأرض؟"
+   "line": "معقولة أقدم من الأرض نفسها!"
   },
   {
    "speaker": "kiki",
-   "line": "إيه، وأسنانهم كانت تناسب مضغ النباتات."
-  },
-  {
-   "speaker": "zuzu",
-   "line": "تتوقعون لو رجعنا لذاك الزمن وش نأكل؟"
+   "line": "طب كم طبقة يتكوّن في السنة الواحدة؟"
   }
  ],
  "timing": {
-  "story": 612.8,
-  "images": 158.5,
-  "voices": 21.0,
-  "mouths": 144.4,
-  "video": 35.7
+  "story": 32.8,
+  "images": 36.0,
+  "voices": 255.6,
+  "mouths": 235.7,
+  "video": 47.1
  },
  "usage": {
   "gemini_video": 8,
-  "gemini:gemini-3.8-flash": 6,
-  "gemini:gemini-3.6-flash": 6,
-  "gemini:gemini-flash-latest": 6,
-  "gemini:gemini-3.5-flash-lite": 5,
-  "modelscope": 78,
+  "gemini:gemini-3.8-flash": 4,
+  "gemini:gemini-3.6-flash": 4,
+  "gemini:gemini-flash-latest": 4,
+  "gemini:gemini-3.5-flash-lite": 4,
+  "modelscope": 18,
   "modelscope:Qwen/Qwen4-35B-A3B": 5,
-  "gemini_text": 15,
-  "modelscope:Qwen/Qwen3.8-27B": 4,
-  "modelscope:zai-org/GLM-4.7-Flash": 3,
-  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 2,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
+  "modelscope:Qwen/Qwen3.8-27B": 1,
+  "gemini_text": 8,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
   "gemini_tts": 1
  },
  "events": [
   {
-   "t": "2026-12-21T12:54:29+03:00",
+   "t": "2026-12-21T19:44:31+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-21T12:54:30+03:00",
+   "t": "2026-12-21T19:44:31+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "11 episodes"
+   "note": "12 episodes"
   },
   {
-   "t": "2026-12-21T12:54:37+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:54:40+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "gemini-3.6-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:54:43+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:54:48+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:54:52+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:55:02+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "gemini-3.6-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:55:10+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:55:17+03:00",
+   "t": "2026-12-21T19:44:32+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+   "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T12:55:18+03:00",
+   "t": "2026-12-21T19:44:33+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Vegetarianism 6000 chars"
+   "note": "Manganese nodule 6000 chars"
   },
   {
-   "t": "2026-12-21T12:55:21+03:00",
+   "t": "2026-12-21T19:44:35+03:00",
    "stage": "search_trends",
    "source": "Qwen/Qwen4-35B-A3B",
-   "ok": true,
-   "note": "10 trends, 3 hooks"
+   "ok": false,
+   "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-21T12:59:21+03:00",
+   "t": "2026-12-21T19:44:40+03:00",
+   "stage": "search_trends",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": true,
+   "note": "10 trends, 2 hooks"
+  },
+  {
+   "t": "2026-12-21T19:44:40+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "The read operation timed out"
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T12:59:29+03:00",
+   "t": "2026-12-21T19:44:41+03:00",
    "stage": "idea",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T12:59:33+03:00",
+   "t": "2026-12-21T19:44:41+03:00",
    "stage": "idea",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T12:59:34+03:00",
+   "t": "2026-12-21T19:44:41+03:00",
    "stage": "idea",
    "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-21T19:44:44+03:00",
+   "stage": "idea",
+   "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
-   "note": "similar 0.33"
+   "note": "similar 0.29"
   },
   {
-   "t": "2026-12-21T12:59:36+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:43+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:48+03:00",
-   "stage": "story",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:55+03:00",
-   "stage": "story",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:55+03:00",
-   "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:57+03:00",
-   "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T12:59:58+03:00",
-   "stage": "story",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T13:00:00+03:00",
-   "stage": "story",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-21T13:00:11+03:00",
+   "t": "2026-12-21T19:45:03+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:00:47+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen4-35B-A3B",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:01:24+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen4-35B-A3B",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:02:21+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen3.8-27B",
-   "ok": false,
-   "note": "unsafe script: burn"
-  },
-  {
-   "t": "2026-12-21T13:02:30+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen3.8-27B",
-   "ok": false,
-   "note": "bad title"
-  },
-  {
-   "t": "2026-12-21T13:02:40+03:00",
-   "stage": "story",
-   "source": "Qwen/Qwen3.8-27B",
-   "ok": false,
-   "note": "bad title"
-  },
-  {
-   "t": "2026-12-21T13:02:41+03:00",
-   "stage": "story",
-   "source": "zai-org/GLM-4.7-Flash",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:03:17+03:00",
-   "stage": "story",
-   "source": "zai-org/GLM-4.7-Flash",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:03:54+03:00",
-   "stage": "story",
-   "source": "zai-org/GLM-4.7-Flash",
-   "ok": false,
-   "note": "HTTP Error 429: Too Many Requests"
-  },
-  {
-   "t": "2026-12-21T13:04:41+03:00",
-   "stage": "story",
-   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
-   "note": "opening 1 of 6"
+   "note": "opening 5 of 6"
   },
   {
-   "t": "2026-12-21T13:07:20+03:00",
+   "t": "2026-12-21T19:45:39+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-21T13:07:40+03:00",
+   "t": "2026-12-21T19:45:39+03:00",
    "stage": "voices",
    "source": "gemini",
+   "ok": false,
+   "note": "gemini HTTP 403: {\"error\":{\"message\":\"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavai"
+  },
+  {
+   "t": "2026-12-21T19:49:54+03:00",
+   "stage": "voices",
+   "source": "namaa",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-21T13:10:06+03:00",
+   "t": "2026-12-21T19:53:53+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "4/7 shots, still shots: [1, 3, 5]"
+   "note": "5/6 shots, still shots: [1]"
   },
   {
-   "t": "2026-12-21T13:10:42+03:00",
+   "t": "2026-12-21T19:54:40+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-21T13:10:42+03:00",
+   "t": "2026-12-21T19:54:40+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "27.0s"
+   "note": "19.8s"
   },
   {
-   "t": "2026-12-21T13:10:44+03:00",
+   "t": "2026-12-21T19:54:42+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-21T13:10:44+03:00",
+   "t": "2026-12-21T19:54:42+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "38 phrases"
+   "note": "39 phrases"
   },
   {
-   "t": "2026-12-21T13:10:45+03:00",
+   "t": "2026-12-21T19:54:42+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T13:10:47+03:00",
+   "t": "2026-12-21T19:54:42+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T13:11:29+03:00",
+   "t": "2026-12-21T19:54:42+03:00",
    "stage": "meta",
    "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-21T19:54:42+03:00",
+   "stage": "meta",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-21T19:54:47+03:00",
+   "stage": "meta",
+   "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
-   "note": "10 tags, 9 off-topic dropped"
+   "note": "8 tags, 11 off-topic dropped"
   }
  ]
 }
