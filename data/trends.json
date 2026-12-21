@@ -392,5 +392,5 @@
  ],
  "formulas_from": "2026-12-20 13:14",
  "formulas_updated": "2026-12-20T19:53:49+03:00",
- "formulas_note": "analysis failed, older formulas kept: gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are | gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are"
+ "formulas_note": "analysis failed, older formulas kept: gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the | gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the"
 }
