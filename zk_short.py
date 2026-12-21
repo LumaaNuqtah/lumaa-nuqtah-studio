@@ -216,7 +216,8 @@ REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعود
 5) الأمان: إذا فيها شي ممكن يؤذي أحد لو قلده طفل (طفل يشعل النار أو يلعب فيها أو يلمسها، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) بدّله بشي آمن بنفس الفكرة. النار نفسها في الكشتة والسمر والدلة مسموحة ما دام الكبار هم اللي يتعاملون معها.
 6) لا تغيّر عدد اللقطات ولا المتكلم في كل لقطة، وخل طول كل سطر من 5 إلى 12 كلمة، ولا تحوّلها لكلام وعظي.
 7) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
-أعد JSON فقط بنفس شكل الحلقة تماماً، مع حقلين زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0."""
+8) العقيدة والعادات: إذا فيها أي كلام يخالف عقيدتنا الإسلامية أو عادات المجتمع السعودي وقيمه، مثل: إن البشر أصلهم حيوان أو إن جد البشر غير آدم عليه السلام، السحر أو التنجيم أو الأبراج على إنها حقيقة، الاحتفال بأعياد غير أعيادنا (الكريسماس، الهالوين، عيد الحب)، الخمر أو الخنزير، العلاقات العاطفية، قلة احترام الوالدين والكبار، أو الاستهزاء بشي من الدين، لا تصلحها: اكتب سبب الرفض باختصار بالعربي في حقل "reject"، والحلقة كلها تنكتب من جديد. الحكايات والأساطير مسموحة ما دام واضح إنها حكاية وخيال، بدون تعظيم آلهة أو تصويرها حقيقة. ارفض فقط إذا المخالفة واضحة، وإذا ما فيها شي من هذا خل "reject" فاضي "".
+أعد JSON فقط بنفس شكل الحلقة تماماً، مع ثلاثة حقول زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0، و"reject": "" أو سبب الرفض."""
 
 from library import FACT_ANGLES, MAKE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the libraries
 
@@ -1067,6 +1068,9 @@ def make_story(plan):
                                                                  ref_rule=" وموجودة في النص الموسوعي فوق" if ref else ""),
                                 temperature=0.3)
                 fixed = parse_story(rv, kind)
+                reject = re.sub(r"\s+", " ", str(fixed.get("reject") or "")).strip(" .\"'")
+                if len(reject) > 3 and not re.fullmatch(r"(لا|لا يوجد|لايوجد|فاضي|لا شيء|لا شي|none|null|no|ok)", reject, re.I):
+                    raise ValueError(f"against our beliefs or customs: {reject[:160]}")
                 if len(fixed["shots"]) == len(st["shots"]):
                     for x, y in zip(st["shots"], fixed["shots"]):
                         x["line"] = y["line"]
@@ -1086,6 +1090,7 @@ def make_story(plan):
                 odd = not_saudi(" ".join([st["title"]] + [x["line"] for x in st["shots"]]))
                 if odd:
                     raise ValueError(f"non-Saudi or rude word: {odd}")
+                fire_distance(st)
                 log("story OK", model, "| reviewed, opening", st.get("hook_pick"), "of", len(st["hooks"]), "|", st["title"])
                 event("story", model, True, f"opening {st.get('hook_pick')} of {len(st['hooks'])}")
                 st["source"] = model
@@ -1094,7 +1099,7 @@ def make_story(plan):
                 last = f"{model}: {e}"
                 log("story fail", last[:200])
                 event("story", model, False, e)
-                why = re.match(r"(unsafe script|non-Saudi or rude word): (.+)", str(e))
+                why = re.match(r"(unsafe script|non-Saudi or rude word|against our beliefs or customs): (.+)", str(e))
                 if why and why.group(2) not in avoid:
                     avoid.append(why.group(2))
                 if src == "gemini" and model in _GEM_SKIP:
@@ -1102,6 +1107,23 @@ def make_story(plan):
                 if "429" in str(e) and src == "ms":
                     time.sleep(35)
     raise RuntimeError(f"all story sources failed: {last}")
+
+
+FIRE_WORDS = re.compile(r"\b(fire|fires|campfire|campfires|bonfire|bonfires|firepit|fireplace|fireplaces|flame|flames|flaming|ember|embers|"
+                        r"coal|coals|blaze|heater|heaters|brazier|hearth|firewood)\b", re.I)
+FIRE_DISTANCE = ("Kiki and Zuzu sit clearly far from the fire, a safe distance of several meters away, "
+                 "with the fire small in the background behind them; an adult tends it and the children never touch it.")
+
+
+def fire_distance(st):
+    """Every scene where fire shows (in the scene itself or in the episode's setting) gets one fixed line saying the two
+    children sit clearly far from it, so the picture never puts them beside the flames."""
+    in_setting = bool(FIRE_WORDS.search(str(st.get("setting") or "")))
+    for x in st.get("shots") or []:
+        scene = str(x.get("scene") or "").strip()
+        if (in_setting or FIRE_WORDS.search(scene)) and FIRE_DISTANCE not in scene:
+            x["scene"] = (scene.rstrip(". ") + ". " + FIRE_DISTANCE) if scene else FIRE_DISTANCE
+    return st
 
 
 # ---------------------------------------------------------------- images
@@ -1547,30 +1569,100 @@ _LP = None
 
 
 def _speaker_face(img, speaker):
-    fs = [f for f in _faces(img) if _owner(img, f) == speaker]
-    return fs[0] if fs else None
+    return _owners(img).get(speaker)
+
+
+def _face_candidates(img):
+    """Every face both detectors see: LivePortrait's own InsightFace SCRFD (already loaded for the lips, and much
+    stronger on cartoon faces) plus OpenCV YuNet. Each: box (x, y, w, h), the two eyes, the nose, the score."""
+    out = []
+    try:
+        _, cropper, _ = _liveportrait()
+        for f in cropper.face_analysis_wrapper.get(img, flag_do_landmark_2d_106=False, direction="large-small"):
+            if f.kps is None:
+                continue
+            x0, y0, x1, y1 = (float(v) for v in f.bbox)
+            k = np.asarray(f.kps, np.float32)
+            out.append({"box": (x0, y0, x1 - x0, y1 - y0), "eyes": (tuple(map(float, k[0])), tuple(map(float, k[1]))),
+                        "nose": tuple(map(float, k[2])), "score": float(f.det_score)})
+    except Exception as e:  # noqa: BLE001 - YuNet below still works on its own
+        log(f"insightface faces: {str(e)[:160]}")
+    h, w = img.shape[:2]
+    det = cv2.FaceDetectorYN.create(FACE_MODEL, "", (w, h), 0.35, 0.3, 50)
+    _, fs = det.detect(img)
+    for x in ([] if fs is None else fs):
+        out.append({"box": tuple(float(v) for v in x[:4]), "eyes": ((float(x[4]), float(x[5])), (float(x[6]), float(x[7]))),
+                    "nose": (float(x[8]), float(x[9])), "score": float(x[14])})
+    return out
+
+
+def _iou(a, b):
+    iw = max(0.0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+    ih = max(0.0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+    return iw * ih / (a[2] * a[3] + b[2] * b[3] - iw * ih + 1e-6)
+
+
+def _measure(img, gray, f):
+    """bridge: dark share between the eyes (Zuzu's glasses bridge is black, Kiki has skin there); ring: dark share around
+    the eyes (glasses rims; near 1 means hair or a dark object, not a face); skin: skin-coloured share around the nose;
+    sat: median colour strength there (the characters' warm skin is strong, wool, lamps and sky are pale)."""
+    (ax, ay), (bx, by) = f["eyes"]
+    d = max(float(np.hypot(bx - ax, by - ay)), 4.0)
+    cx, cy = (ax + bx) / 2, (ay + by) / 2
+    br = gray[max(int(cy - 0.15 * d), 0):max(int(cy + 0.10 * d), 0), max(int(cx - 0.18 * d), 0):max(int(cx + 0.18 * d), 0)]
+    bridge = float((br < 70).mean()) if br.size else 0.0
+    x0, y0 = max(int(min(ax, bx) - 0.6 * d), 0), max(int(min(ay, by) - 0.6 * d), 0)
+    sub = gray[y0:max(int(max(ay, by) + 0.35 * d), 0), x0:max(int(max(ax, bx) + 0.6 * d), 0)]
+    ring = []
+    if sub.size:
+        yy, xx = np.mgrid[y0:y0 + sub.shape[0], x0:x0 + sub.shape[1]]
+        for ex, ey in ((ax, ay), (bx, by)):
+            r = np.hypot(xx - ex, yy - ey)
+            m = (r > 0.30 * d) & (r < 0.52 * d) & (yy < ey + 0.25 * d)
+            ring.append(float((sub[m] < 70).mean()) if m.any() else 0.0)
+    nx, ny = f["nose"]
+    rr = max(int(0.3 * d), 3)
+    patch = img[max(int(ny - rr), 0):max(int(ny + rr), 0), max(int(nx - rr), 0):max(int(nx + rr), 0)]
+    skin, sat = 0.0, 0.0
+    if patch.size:
+        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+        hh, ss, vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        skin = float((((hh <= 25) | (hh >= 165)) & (ss >= 35) & (ss <= 210) & (vv >= 90)).mean())
+        sat = float(np.median(ss))
+    f.update(bridge=bridge, ring=float(np.mean(ring)) if ring else 1.0, skin=skin, sat=sat, d=d)
+    return f
 
 
 def _faces(img):
-    h, w = img.shape[:2]
-    det = cv2.FaceDetectorYN.create(FACE_MODEL, "", (w, h), 0.4, 0.3, 50)
-    _, f = det.detect(img)
-    if f is None:
-        return []
-    f = sorted(f, key=lambda x: -x[2] * x[3])[:2]
-    return [{"box": tuple(int(v) for v in x[:4]), "ml": (float(x[10]), float(x[11])), "mr": (float(x[12]), float(x[13]))}
-            for x in f]
+    """Real character faces only: one box per face (best score), skin around the nose, eyes far enough apart,
+    not a dark blob, and not tiny next to the biggest face."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    kept = []
+    for f in sorted(_face_candidates(img), key=lambda c: -c["score"]):
+        if all(_iou(f["box"], k["box"]) < 0.3 for k in kept):
+            kept.append(_measure(img, gray, f))
+    good = [f for f in kept if f["score"] >= 0.3 and f["skin"] >= 0.5 and f["sat"] >= 95 and f["d"] >= 0.2 * f["box"][2]
+            and f["ring"] < 0.7]
+    if good:
+        big = max(f["box"][2] * f["box"][3] for f in good)
+        good = [f for f in good if f["box"][2] * f["box"][3] >= 0.3 * big]
+    for f in good:
+        f["box"] = tuple(int(round(v)) for v in f["box"])
+    return good
 
 
-def _owner(img, fc):
-    x, y, w, h = fc["box"]
-    reg = img[min(y + h, img.shape[0] - 1):min(y + int(2.2 * h), img.shape[0]), max(x - w // 4, 0):x + w + w // 4]
-    if reg.size == 0:
-        return ""
-    hsv = cv2.cvtColor(reg, cv2.COLOR_BGR2HSV)
-    yellow = ((hsv[..., 0] > 18) & (hsv[..., 0] < 35) & (hsv[..., 1] > 120)).mean()
-    green = ((hsv[..., 0] > 40) & (hsv[..., 0] < 85) & (hsv[..., 1] > 90)).mean()
-    return "kiki" if yellow > green else "zuzu"
+def _owners(img):
+    """Who is who by the face itself, whatever the episode's clothes: Zuzu always wears big black glasses (dark bridge
+    between the eyes), Kiki never does. Returns {"kiki": face, "zuzu": face} with whoever was found."""
+    good = _faces(img)
+    res = {}
+    ks = sorted([f for f in good if f["bridge"] < 0.2], key=lambda f: -f["score"])
+    zs = sorted([f for f in good if f["bridge"] >= 0.2 and f["ring"] >= 0.08], key=lambda f: -f["score"] * min(1.0, f["bridge"] / 0.4))
+    if ks:
+        res["kiki"] = ks[0]
+    if zs:
+        res["zuzu"] = zs[0]
+    return res
 
 
 def _liveportrait():
