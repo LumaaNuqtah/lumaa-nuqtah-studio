@@ -1012,6 +1012,10 @@ def _trends_file():
 # the ending. The fields follow the open-source video-content-analyzer skill (github.com/bradautomates/head-of-content,
 # MIT). The formulas go back into data/trends.json (committed with the history), so later episodes reuse them.
 VIRAL_MAX, VIRAL_BATCH = 10, 5
+# Watching the outliers starts on Flash-Lite: the free tier gives the Flash models only 20 requests a day per project
+# (AI Studio rate-limit page, 2026-12-23) and those are kept for writing the episodes; Flash-Lite has 500.
+VIRAL_MODELS = [m.strip() for m in os.environ.get(
+    "GEM_VIRAL_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest").split(",") if m.strip()]
 # Outliers that the searches catch but that are no model for this channel: worship, health claims, sport, politics.
 OFF_TOPIC = re.compile(r"(?:الله|دعاء|اسلام|إسلام|قرآن|قران|حديث|صلاة|أذان|اذان|رمضان|فوائد|علاج|مرض|دواء|كرة|مباراة|نادي|"
                        r"لاعب|عسكر|جيش|خيانة|football|soccer|legends?\b)|(?<!\w)حب(?!\w)", re.I)
@@ -1039,7 +1043,9 @@ def viral_batch(batch):
                        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 8192,
                                             "responseMimeType": "application/json"}}).encode()
     last = ""
-    for model in TEXT_MODELS:
+    for model in VIRAL_MODELS:
+        if model in _GEM_SKIP:
+            continue
         req = urllib.request.Request(GEM_TEXT_URL.format(model), data=body,
                                      headers={"Content-Type": "application/json", "x-goog-api-key": key})
         use("gemini_video")
@@ -1053,6 +1059,8 @@ def viral_batch(batch):
         except urllib.error.HTTPError as e:
             last = f"{model} HTTP {e.code}: {e.read().decode()[:160]}"
             event("viral", model, False, last)
+            if e.code == 429:
+                _GEM_SKIP.add(model)          # this model's daily limit is used up: the writers skip it too
             continue
         except Exception as e:  # noqa: BLE001 - next model
             last = f"{model}: {e}"
