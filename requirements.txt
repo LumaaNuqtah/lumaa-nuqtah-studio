@@ -7,7 +7,6 @@ torch==2.6.0
 torchaudio==2.6.0
 torchvision==0.21.0
 chatterbox-tts==0.1.7
-edge-tts==7.4.2
 onnx==1.16.1
 onnxruntime==1.19.2
 pykalman==0.9.7

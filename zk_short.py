@@ -7,8 +7,7 @@ Sources (each with automatic failover to the next):
           against all past episodes
   story : same writers; written, then reviewed by the same writer (five openings scored, logic, facts, dialect)
   images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist)
-  voices: Gemini TTS (whole episode, 2 voices, 1 request) -> Microsoft Saudi neural voices via edge-tts (per line,
-          no key) -> NAMAA Saudi TTS on CPU (per line)
+  voices: Gemini TTS (whole episode, 2 voices, 1 request) -> NAMAA Saudi TTS on CPU (per line)
   mouths: LivePortrait lip retargeting (github.com/KwaiVGI/LivePortrait, MIT) on CPU
   meta  : same writers (description + hashtags + tags) -> fixed template
 Run all stages:   python zk_short.py
@@ -1409,13 +1408,10 @@ def make_images(shots, folder, setting, outfits=None):
 GEM_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEM_MODEL = os.environ.get("GEM_TTS_MODEL", "gemini-3.8-flash-tts")
 GEM_VOICES = {"kiki": ("Kiki", "Leda", "Saudi Arabic dialect, cheerful little 7-year-old girl, playful and lively, brisk pace"),
-              "zuzu": ("Zuzu", "Fenrir", "Saudi Arabic dialect, curious little 7-year-old boy, excited, brisk pace")}
+              "zuzu": ("Zuzu", "Puck", "Saudi Arabic dialect, curious little 7-year-old boy, excited, brisk pace")}
 REF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "voices")
 _NAMAA = None
-# Microsoft Edge's free online neural voices (github.com/rany2/edge-tts, no key, no account): the two Saudi voices,
-# raised in pitch and a little faster so they sound like two lively 7-year-olds. (voice, rate, pitch)
-EDGE_VOICES = {"kiki": ("ar-SA-ZariyahNeural", "+6%", "+30Hz"),
-               "zuzu": ("ar-SA-HamedNeural", "+6%", "+55Hz")}
+
 
 
 def duration(path):
@@ -1640,29 +1636,6 @@ def namaa_line(text, speaker, path):
     torchaudio.save(path, wav, _NAMAA.sr)
 
 
-def edge_line(text, speaker, path):
-    """One line through Microsoft's neural Saudi voice, saved as 24 kHz mono WAV at path."""
-    import asyncio
-    import edge_tts
-    voice, rate, pitch = EDGE_VOICES[speaker]
-    mp3 = path[:-4] + ".mp3"
-
-    async def go():
-        await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(mp3)
-    for k in range(3):
-        try:
-            asyncio.run(go())
-            if os.path.getsize(mp3) < 2000:
-                raise RuntimeError("empty audio")
-            break
-        except Exception:  # noqa: BLE001 - the service drops a connection now and then
-            if k == 2:
-                raise
-            time.sleep(3 + 3 * k)
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", path],
-                   check=True)
-
-
 def lines_voices(shots, folder, line_fn, lead, gap):
     """Per-line voices through line_fn (all lines or none), laid one after another."""
     segments, t = [], 0.0
@@ -1680,8 +1653,9 @@ def lines_voices(shots, folder, line_fn, lead, gap):
 
 
 def make_voices(shots, folder, lead=0.12, gap=0.30):
-    """Returns (segments, total, audio_path, source). Gemini first (one request per episode), then Microsoft's Saudi
-    neural voices per line (edge-tts), then NAMAA per line on the runner's CPU."""
+    """Returns (segments, total, audio_path, source). Gemini first (one request per episode, the Saudi voices the owner
+    chose), then NAMAA Saudi TTS per line on the runner's CPU. (Microsoft's edge voices were tried and rejected: MSA
+    accent on Saudi text, thin when raised.)"""
     try:
         path = os.path.join(folder, "dialogue.wav")
         gemini_dialogue(shots, path)
@@ -1700,14 +1674,6 @@ def make_voices(shots, folder, lead=0.12, gap=0.30):
     except Exception as e:  # noqa: BLE001 - failover to the next voice source
         log("voices fail via gemini:", str(e)[:200])
         event("voices", "gemini", False, e)
-    try:
-        segments, total = lines_voices(shots, folder, edge_line, lead, gap)
-        log(f"voices OK via edge ({total:.1f}s)")
-        event("voices", "edge", True)
-        return segments, total, build_audio(segments, folder, total), "edge"
-    except Exception as e:  # noqa: BLE001 - failover to NAMAA on the runner itself
-        log("voices fail via edge:", str(e)[:200])
-        event("voices", "edge", False, e)
     segments, total = lines_voices(shots, folder, namaa_line, lead, gap)
     log(f"voices OK via namaa ({total:.1f}s)")
     event("voices", "namaa", True)
