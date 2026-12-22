@@ -6,7 +6,8 @@ safetensors==0.5.3
 torch==2.6.0
 torchaudio==2.6.0
 torchvision==0.21.0
-chatterbox-tts==0.1.7
+transformers==5.2.0
+soundfile>=0.12.1
 onnx==1.16.1
 onnxruntime==1.19.2
 pykalman==0.9.7

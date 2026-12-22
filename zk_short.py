@@ -5,11 +5,14 @@ Sources (each with automatic failover to the next):
   idea  : Gemini text (3.8 Flash -> 3.6 Flash -> Flash latest -> 3.5 Flash-Lite) -> ModelScope's big models only
           (DeepSeek V4 Pro -> Kimi K3.1 Pro -> Qwen4 Max -> GLM 5.2 -> DeepSeek V4.1 Flash), repeat-checked
           against all past episodes
-  story : same writers; written, then reviewed by the same writer (five openings scored, logic, facts, dialect)
-  images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist)
-  voices: Gemini TTS (whole episode, 2 voices, 1 request) -> NAMAA Saudi TTS on CPU (per line)
+  story : Gemini only; written, reviewed by the same writer (five openings scored, logic, facts, dialect), then
+          fact-checked by another Gemini model against the source text; any unsupported or exaggerated line means
+          the whole story is written again. No Gemini answer = no episode (the slot retries on the next tick).
+  images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist); every shot with
+          fire is looked at by Gemini and redrawn until the children sit clearly far from the flames
+  voices: Gemini TTS only (whole episode, 2 voices, 1 request; 3.8 Flash TTS -> 3.8 Flash-Lite TTS). No voice = no episode.
   mouths: LivePortrait lip retargeting (github.com/KwaiVGI/LivePortrait, MIT) on CPU
-  meta  : same writers (description + hashtags + tags) -> fixed template
+  meta  : Gemini writers (description + hashtags + tags) -> fixed template
 Run all stages:   python zk_short.py
 Run one stage:    python zk_short.py --stage story|images|voices|mouths|video|meta   (folder = EP_DIR)
 Every stage records which source worked, every failover, request counts and timing in state.json/report.json.
@@ -31,7 +34,8 @@ TOK = os.environ.get("MS_TOKEN", "")
 OUT = os.path.abspath(os.environ.get("OUT_DIR", "out"))
 W, H, FPS = 1080, 1920, 30
 CHAT_MODELS = ["deepseek-ai/DeepSeek-V4.1-Flash-1017", "deepseek-ai/DeepSeek-V4.1-Flash-1214", "deepseek-ai/DeepSeek-V4.1-Flash"]
-# Writers in order of quality (name prefixes; the newest of each first). ModelScope lists models it does not serve
+# ModelScope chat models for the search-trend hooks only (episodes are written by Gemini alone), in order of quality
+# (name prefixes; the newest of each first). ModelScope lists models it does not serve
 # ("has no provider supported") or does not open to this account (403), so before each story every candidate is asked
 # for one word and only the ones that answer are used (heal_models).
 WRITER_PREFS = ["deepseek-ai/DeepSeek-V4-Pro", "moonshotai/Kimi-K3", "Qwen-Ambassador/Qwen4-Max", "zai-org/GLM-5",
@@ -41,7 +45,7 @@ WRITER_PREFS = ["deepseek-ai/DeepSeek-V4-Pro", "moonshotai/Kimi-K3", "Qwen-Ambas
 # families that write text, skipping vision, image, audio, code and quantised builds.
 MODEL_FAMILIES = ("Qwen/Qwen", "deepseek-ai/DeepSeek", "zai-org/GLM", "ZhipuAI/GLM", "moonshotai/Kimi", "MiniMax/MiniMax")
 MODEL_SKIP = re.compile(r"VL|Vision|Image|Omni|Audio|TTS|ASR|OCR|Coder|Embed|Math|GGUF|AWQ|GPTQ|Base|Judge|Research", re.I)
-# Small models write illogical Arabic and wrong facts: never used as writers, not even as automatic replacements.
+# Small models write illogical Arabic and wrong facts: never used, not even as automatic replacements.
 SMALL_MODEL = re.compile(r"[-_ ](mini|nano|lite)\b|Next\b", re.I)
 
 
@@ -101,8 +105,10 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
         raise
 
 
-# Writers for idea, story, review and meta: Gemini text models first (much stronger Saudi Arabic and fact accuracy),
-# then the ModelScope chain. A Gemini model that answers 400/403/404/429 is skipped for the rest of the run.
+# Writers for idea, story, review, fact check and meta: Gemini text models only (the small free ModelScope models
+# invented facts and wrote stories nobody could follow; the owner banned them on 2026-12-23). ModelScope's chat models
+# only turn the day's Google searches into background hooks. A Gemini model that answers 400/403/404/429 is skipped for
+# the rest of the run.
 TEXT_MODELS = [m.strip() for m in os.environ.get(
     "GEM_TEXT_MODELS", "gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest,gemini-3.5-flash-lite").split(",") if m.strip()]
 GEM_TEXT_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
@@ -131,7 +137,7 @@ def gem_text(model, prompt, temperature=0.8):
 
 
 def writers():
-    return [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP] + [("ms", m) for m in CHAT_MODELS]
+    return [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP]
 
 
 def dead_writer(src, model):
@@ -140,16 +146,17 @@ def dead_writer(src, model):
 
 
 def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
-    if src == "gemini":
-        try:
-            return gem_text(model, prompt, temperature)
-        except RuntimeError as e:
-            if re.search(r"HTTP (400|403|404|429)", str(e)):
-                _GEM_SKIP.add(model)
-            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
-                _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
-            raise
-    return ms_chat(model, prompt, temperature, max_tokens)
+    """Every writer is a Gemini text model (src is always "gemini"; max_tokens is fixed inside gem_text)."""
+    if src != "gemini":
+        raise ValueError(f"only Gemini writes episodes, not {src}")
+    try:
+        return gem_text(model, prompt, temperature)
+    except RuntimeError as e:
+        if re.search(r"HTTP (400|403|404|429)", str(e)):
+            _GEM_SKIP.add(model)
+        if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
+            _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
+        raise
 
 
 class MsHTTPError(RuntimeError):
@@ -309,6 +316,60 @@ REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعود
 9) الفهم: اقرأ الحلقة كأنك طفل سعودي عمره 8 سنين يسمعها مرة وحدة. إذا فيه سطر مو مفهوم أو مقطوع عن اللي قبله، أو اسم غريب ما انشرح، أو أكثر من اسم غريب، أو حكاية من ثقافة ثانية مخلوطة بالكشتة أو البيت السعودي بدون معنى، أو العنوان ما يوضح الموضوع، أعد كتابة هذي السطور والعنوان بكلام أوضح وأبسط بنفس الطول.
 8) العقيدة والعادات: إذا فيها أي كلام يخالف عقيدتنا الإسلامية أو عادات المجتمع السعودي وقيمه، مثل: إن البشر أصلهم حيوان أو إن جد البشر غير آدم عليه السلام، السحر أو التنجيم أو الأبراج على إنها حقيقة، الاحتفال بأعياد غير أعيادنا (الكريسماس، الهالوين، عيد الحب)، الخمر أو الخنزير، العلاقات العاطفية، قلة احترام الوالدين والكبار، أو الاستهزاء بشي من الدين، لا تصلحها: اكتب سبب الرفض باختصار بالعربي في حقل "reject"، والحلقة كلها تنكتب من جديد. الحكايات والأساطير مسموحة ما دام واضح إنها حكاية وخيال، بدون تعظيم آلهة أو تصويرها حقيقة. ارفض فقط إذا المخالفة واضحة، وإذا ما فيها شي من هذا خل "reject" فاضي "".
 أعد JSON فقط بنفس شكل الحلقة تماماً، مع ثلاثة حقول زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0، و"reject": "" أو سبب الرفض."""
+
+FACT_PROMPT = """أنت مدقق معلومات صارم لقناة أنيميشن عائلية يتابعها أطفال. هذي حلقة جاهزة للنشر:
+{story}
+{reference}افحص العنوان وكل سطر بصرامة:
+1) أي معلومة عن العالم الحقيقي (صفة، رقم، عمر، حجم، سبب، مقارنة، مكان، مادة) لازم تكون صحيحة 100%{ref_rule}.
+2) ممنوع المبالغة والتعميم: كلمات مثل «الوحيد»، «أبداً»، «مستحيل»، «كل»، «أقدم من»، «أكبر شي في العالم» مرفوضة إذا الحقيقة أو المصدر ما يقولها بنفس القوة.
+3) الوصف لازم يكون دقيق: ممنوع تصوير الشي بشكل غلط (مثل مادة تنقال إنها قطع وهي ذرات، أو حيوان بصفة مو فيه).
+4) الحكاية أو الأسطورة لازم واضح إنها حكاية، وما تنقال معلومة خيالية كأنها حقيقة علمية{tale_rule}.
+5) الحلقة كلها لازم تكون مفهومة ومترابطة: كل سطر له معنى واضح، والأحداث مربوطة ببعض، والنهاية مفهومة.
+إذا كل شي صحيح ودقيق ومفهوم خل "ok" true و"problems" فاضية. وإذا فيه ولا مشكلة وحدة خل "ok" false.
+أعد JSON فقط بهذا الشكل بدون أي شرح:
+{{"ok": true أو false, "problems": [{{"line": رقم السطر يبدأ من 0 أو -1 للعنوان, "why": "المشكلة بالعربي باختصار"}}]}}"""
+
+
+def fact_check(st, plan, writer):
+    """A second Gemini model (not the one that wrote the story) checks the title and every line against the source text
+    the episode came from (the Wikipedia article for facts, the tale's own text for tales). Returns (model, problems);
+    raises when no Gemini model can do the check, so an unchecked story is never used."""
+    ref = (plan.get("reference") or "").strip()
+    tale = "" if ref else (plan.get("seed_note") or "").strip()
+    if ref:
+        reference = f"هذا النص الموسوعي اللي أخذنا منه المعلومة (بالإنجليزي):\n{ref[:6000]}\n"
+        ref_rule = " وموجودة في النص الموسوعي فوق، وأي معلومة مو موجودة فيه مرفوضة حتى لو تبدو صحيحة"
+    elif tale:
+        reference = f"هذا أصل الحكاية أو الموضوع اللي انكتبت منه الحلقة:\n{tale[:4500]}\n"
+        ref_rule = " ومشهورة ومؤكدة في الموسوعات"
+    else:
+        reference, ref_rule = "", " ومشهورة ومؤكدة في الموسوعات"
+    tale_rule = "، وأحداثها ملتزمة بأصل الحكاية فوق" if tale else ""
+    show = {"title": st.get("title", ""), "lines": [{"n": i, "speaker": NAME_AR.get(x["speaker"], x["speaker"]), "line": x["line"]}
+                                                    for i, x in enumerate(st["shots"])]}
+    prompt = FACT_PROMPT.format(story=json.dumps(show, ensure_ascii=False), reference=reference, ref_rule=ref_rule,
+                                tale_rule=tale_rule)
+    order = [m for m in TEXT_MODELS if m != writer] + [m for m in TEXT_MODELS if m == writer]
+    last = "no Gemini model"
+    for model in order:
+        if model in _GEM_SKIP:
+            continue
+        try:
+            txt = write_text("gemini", model, prompt, temperature=0.1)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            d = json.loads(m.group(0)) if m else {}
+            if not isinstance(d.get("ok"), bool):
+                raise ValueError("fact check gave no verdict")
+            probs = [p for p in (d.get("problems") or []) if isinstance(p, dict) and str(p.get("why") or "").strip()]
+            if not d["ok"] and not probs:
+                probs = [{"line": -1, "why": "المدقق رفض الحلقة بدون سبب واضح"}]
+            return model, ([] if d["ok"] and not probs else probs)
+        except Exception as e:  # noqa: BLE001 - the next Gemini model checks instead
+            last = f"{model}: {e}"
+            event("factcheck", model, False, e)
+            log("fact check fail", last[:200])
+    raise RuntimeError(f"fact check unavailable: {last}")
+
 
 from library import FACT_ANGLES, MAKE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the libraries
 
@@ -856,7 +917,8 @@ def ground_fact(seed):
 
 
 def heal_models():
-    """The writers for this run: ModelScope's live list (public, no key, no quota), ranked by WRITER_PREFS, each one asked
+    """The ModelScope chat models for this run (they only turn Google searches into background hooks; episodes are
+    written by Gemini alone): ModelScope's live list (public, no key, no quota), ranked by WRITER_PREFS, each one asked
     for one word; the strongest four that answer are kept, with the request form each accepts. Small models are never
     used. Any failure keeps the configured list."""
     try:
@@ -1176,11 +1238,9 @@ def make_idea(cal, kind, hist, seed=None):
             event("idea", model, False, e)
             log("idea fail", model, str(e)[:160])
             i += 1
-            if "429" in str(e) and src == "ms":
-                time.sleep(35)
     if best:
         return best
-    raise RuntimeError("no idea from any source")
+    raise RuntimeError("no idea from any Gemini writer")
 
 
 NAME_FIX = {"كيتي": "كيكي", "كيكى": "كيكي", "كيكيّ": "كيكي", "زوزوو": "زوزو", "زوزي": "زوزو"}
@@ -1257,11 +1317,11 @@ def make_story(plan):
     ref = plan.get("reference") or ""
     reference = (f"هذا النص الموسوعي اللي أخذنا منه المعلومة (بالإنجليزي)، وأي معلومة في الحلقة لازم تكون موجودة فيه:\n{ref[:4500]}\n"
                  if ref else "")
-    last, avoid = None, []
+    last, avoid, rewrites = None, [], 0
     for src, model in writers():
         if dead_writer(src, model):
             continue
-        for attempt in range(2 if src == "gemini" else 3):
+        for attempt in range(2):
             try:
                 again = ("\nكتابات سابقة لهذي الحلقة انرفضت بسبب: " + "، ".join(avoid) +
                          ". لا تكررها لا في الكلام ولا في العنوان ولا في وصف المشاهد بالإنجليزي.") if avoid else ""
@@ -1293,25 +1353,32 @@ def make_story(plan):
                 odd = not_saudi(" ".join([st["title"]] + [x["line"] for x in st["shots"]]))
                 if odd:
                     raise ValueError(f"non-Saudi or rude word: {odd}")
+                checker, probs = fact_check(st, plan, model)
+                if probs:
+                    rewrites += 1
+                    why = "، ".join(("العنوان" if str(p.get("line")) == "-1" else f"السطر {p.get('line')}") + ": " +
+                                    re.sub(r"\s+", " ", str(p["why"])).strip()[:140] for p in probs[:4])
+                    event("factcheck", checker, False, why)
+                    raise ValueError(f"facts not confirmed: {why}")
+                event("factcheck", checker, True, f"all lines confirmed after {rewrites} rewrites")
                 fire_distance(st)
-                log("story OK", model, "| reviewed, opening", st.get("hook_pick"), "of", len(st["hooks"]), "|", st["title"])
+                log("story OK", model, "| reviewed and fact-checked by", checker, "| opening", st.get("hook_pick"), "of",
+                    len(st["hooks"]), "|", st["title"])
                 event("story", model, True, f"opening {st.get('hook_pick')} of {len(st['hooks'])}")
                 st["source"] = model
+                st["factcheck"] = {"model": checker, "rewrites": rewrites}
                 return st
             except Exception as e:  # noqa: BLE001 - failover on any source error
                 last = f"{model}: {e}"
                 log("story fail", last[:200])
                 event("story", model, False, e)
-                why = re.match(r"(unsafe script|non-Saudi or rude word|against our beliefs or customs): (.+)", str(e))
+                why = re.match(r"(unsafe script|non-Saudi or rude word|against our beliefs or customs|facts not confirmed): (.+)",
+                               str(e))
                 if why and why.group(2) not in avoid:
                     avoid.append(why.group(2))
-                if src == "gemini" and model in _GEM_SKIP:
+                if model in _GEM_SKIP:
                     break
-                if isinstance(e, MsHTTPError) and e.code in (400, 401, 403, 404):
-                    break                            # this model refuses every request form: next model
-                if "429" in str(e) and src == "ms":
-                    time.sleep(35)
-    raise RuntimeError(f"all story sources failed: {last}")
+    raise RuntimeError(f"no story passed with any Gemini writer: {last}")
 
 
 FIRE_WORDS = re.compile(r"\b(fire|fires|campfire|campfires|bonfire|bonfires|firepit|fireplace|fireplaces|flame|flames|flaming|ember|embers|"
@@ -1389,8 +1456,12 @@ def images_cloudflare(shots, seed, folder, setting, outfits=None):
     return out
 
 
-def make_images(shots, folder, setting, outfits=None):
-    seed = int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
+def day_seed():
+    return int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
+
+
+def make_images(shots, folder, setting, outfits=None, seed=None):
+    seed = day_seed() if seed is None else seed
     last = None
     for name, fn in (("modelscope", images_modelscope), ("cloudflare", images_cloudflare)):
         try:
@@ -1404,13 +1475,125 @@ def make_images(shots, folder, setting, outfits=None):
     raise RuntimeError(f"all image sources failed: {last}")
 
 
+FIRE_FAR = ("The fire is tiny and far away in the distant background, at least five meters behind the children with open "
+            "empty ground between them; Kiki and Zuzu are in the foreground, nowhere near the flames, and an adult tends it.")
+NO_FIRE = "There is no fire, no flames, no embers and no burning coals anywhere in this picture."
+FIRE_LOOK_MODELS = [m.strip() for m in os.environ.get(
+    "GEM_LOOK_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest").split(",") if m.strip()]
+FIRE_LOOK_PROMPT = """This is a frame from a family cartoon with two children: a girl (Kiki) and a boy with round glasses (Zuzu).
+Look only at fire: flames, a campfire, a fireplace, a brazier, burning coals or embers.
+"fire" is true if any fire is visible. "close" is true if any fire is within about two meters of either child, right
+beside or directly behind a child, between the two children, or touching or overlapping a child in the picture.
+A small fire clearly far away in the background, much smaller than the children with open ground between, is not close.
+Reply with JSON only: {"fire": true or false, "close": true or false, "why": "one short reason"}"""
+
+
+def _yes(v):
+    return v is True or str(v).strip().lower() in ("true", "yes", "1")
+
+
+def fire_free(text):
+    """The same scene text with every fire word turned into a lantern, for the last redraw without any fire."""
+    def swap(m):
+        w = m.group(0).lower()
+        return "wood" if w == "firewood" else ("lanterns" if w.endswith("s") else "lantern")
+    return FIRE_WORDS.sub(swap, text)
+
+
+def gem_look(model, prompt, img_path):
+    """Gemini looks at one picture (sent small, as JPEG) and answers JSON."""
+    key = os.environ.get("GEMINI_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_KEY missing")
+    img = cv2.imread(img_path)
+    if img is None:
+        raise RuntimeError(f"cannot read {img_path}")
+    k = 768 / max(img.shape[:2])
+    if k < 1:
+        img = cv2.resize(img, (round(img.shape[1] * k), round(img.shape[0] * k)), interpolation=cv2.INTER_AREA)
+    ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    body = {"contents": [{"role": "user", "parts": [
+        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpg.tobytes()).decode()}}, {"text": prompt}]}],
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 1024, "responseMimeType": "application/json"}}
+    req = urllib.request.Request(GEM_TEXT_URL.format(model), data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    use("gemini_look")
+    use("gemini:" + model)
+    try:
+        j = json.load(urllib.request.urlopen(req, timeout=120))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"gemini HTTP {e.code}: {e.read().decode()[:200]}") from e
+    parts = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+    txt = "".join(x.get("text", "") for x in parts if not x.get("thought"))
+    m = re.search(r"\{.*\}", txt, flags=re.S)
+    if not m:
+        raise RuntimeError("gemini gave no verdict")
+    return json.loads(m.group(0))
+
+
+def fire_verdict(img_path):
+    """(model, {"fire", "close", "why"}) from the first Gemini model that answers; raises when none can look."""
+    last = "no Gemini model"
+    for model in FIRE_LOOK_MODELS:
+        if model in _GEM_SKIP:
+            continue
+        try:
+            d = gem_look(model, FIRE_LOOK_PROMPT, img_path)
+            return model, {"fire": _yes(d.get("fire")), "close": _yes(d.get("close")), "why": str(d.get("why") or "")[:160]}
+        except Exception as e:  # noqa: BLE001 - the next model looks instead
+            last = f"{model}: {e}"
+            event("firecheck", model, False, e)
+            if re.search(r"HTTP (400|403|404|429)", str(e)):
+                _GEM_SKIP.add(model)
+            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
+                _GEM_SKIP.update(TEXT_MODELS + FIRE_LOOK_MODELS)
+    raise RuntimeError(f"fire check unavailable: {last}")
+
+
+def check_fire(shots, images, folder, setting, outfits=None):
+    """Every shot whose scene has fire is looked at by Gemini. Fire close to a child: the shot is redrawn twice with the
+    fire pushed far into the background, then once with no fire at all; still close after that, the episode stops.
+    Returns counts for the report."""
+    stats = {"looked": 0, "redrawn": 0, "without_fire": 0, "model": ""}
+    for i, shot in enumerate(shots):
+        if FIRE_DISTANCE not in str(shot.get("scene") or ""):
+            continue
+        tries = 0
+        while True:
+            model, d = fire_verdict(images[i])
+            stats["looked"] += 1
+            stats["model"] = model
+            if not (d["fire"] and d["close"]):
+                break
+            tries += 1
+            log(f"shot {i}: fire close to the children ({d['why']}), redraw {tries}")
+            event("firecheck", model, False, f"shot {i}: {d['why']}")
+            if tries > 3:
+                raise RuntimeError(f"shot {i}: fire stays close to the children after 3 redraws")
+            if tries <= 2:
+                scene, place = shot["scene"].replace(FIRE_DISTANCE, FIRE_FAR), setting
+            else:
+                scene = fire_free(shot["scene"].replace(FIRE_DISTANCE, "")).strip() + " " + NO_FIRE
+                place = fire_free(setting)
+                stats["without_fire"] += 1
+            tmp = os.path.join(folder, f"redraw{i:02d}")
+            os.makedirs(tmp, exist_ok=True)
+            got, _ = make_images([dict(shot, scene=scene)], tmp, place, outfits, seed=day_seed() + 1000 * tries + i)
+            os.replace(got[0], images[i])
+            shutil.rmtree(tmp, ignore_errors=True)
+            stats["redrawn"] += 1
+    if stats["looked"]:
+        event("firecheck", stats["model"], True,
+              f"{stats['looked']} looks, {stats['redrawn']} redrawn, {stats['without_fire']} without fire")
+    return stats
+
+
 # ---------------------------------------------------------------- voices
 GEM_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEM_MODEL = os.environ.get("GEM_TTS_MODEL", "gemini-3.8-flash-tts")
+GEM_TTS_MODELS = [m.strip() for m in os.environ.get(
+    "GEM_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
 GEM_VOICES = {"kiki": ("Kiki", "Leda", "Saudi Arabic dialect, cheerful little 7-year-old girl, playful and lively, brisk pace"),
               "zuzu": ("Zuzu", "Puck", "Saudi Arabic dialect, curious little 7-year-old boy, excited, brisk pace")}
-REF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "voices")
-_NAMAA = None
 
 
 
@@ -1429,14 +1612,6 @@ def silences(path, db=-38, d=0.18):
     if len(en) < len(st):
         en.append(total)
     return list(zip(st, en)), total
-
-
-def speech_span(path):
-    """Start/end of speech inside a clip (trims leading/trailing silence)."""
-    sil, total = silences(path, -40, 0.15)
-    a = sil[0][1] if sil and sil[0][0] < 0.05 else 0.0
-    b = sil[-1][0] if sil and sil[-1][1] >= total - 0.05 else total
-    return a, max(b, a + 0.3), total
 
 
 def approx_words(text, a, b):
@@ -1536,19 +1711,20 @@ def _find_audio(o):
     return None
 
 
-def gemini_dialogue(shots, path):
+def gemini_dialogue(shots, path, model):
     key = os.environ.get("GEMINI_KEY")
     if not key:
         raise RuntimeError("GEMINI_KEY missing")
     content = [{"type": "text", "text": s["line"], "annotations": [{
         "type": "speech_metadata", "speaker": GEM_VOICES[s["speaker"]][0], "style": GEM_VOICES[s["speaker"]][2]}]}
         for s in shots]
-    body = {"model": GEM_MODEL, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
+    body = {"model": model, "input": [{"type": "user_input", "content": content}], "response_format": {"type": "audio"},
             "generation_config": {"speech_config": {"speakers": [
                 {"speaker": v[0], "voice": v[1]} for v in GEM_VOICES.values()]}}}
     req = urllib.request.Request(GEM_URL, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     use("gemini_tts")
+    use("gemini:" + model)
     try:
         j = json.load(urllib.request.urlopen(req, timeout=300))
     except urllib.error.HTTPError as e:
@@ -1616,68 +1792,44 @@ def split_dialogue(path, shots):
     return spans, total
 
 
-def namaa_line(text, speaker, path):
-    global _NAMAA
-    import torch
-    import torchaudio
-    if _NAMAA is None:
-        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-        from huggingface_hub import hf_hub_download
-        from safetensors.torch import load_file
-        torch.set_num_threads(os.cpu_count() or 2)
-        m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
-        m.t3.load_state_dict(load_file(hf_hub_download("NAMAA-Space/NAMAA-Saudi-TTS", "t3_mtl23ls_v2.safetensors"),
-                                       device="cpu"))
-        m.t3.eval()
-        _NAMAA = m
-    torch.manual_seed(7)
-    wav = _NAMAA.generate(text, language_id="ar", audio_prompt_path=os.path.join(REF_DIR, f"{speaker}_ref.wav"),
-                          exaggeration=0.6, temperature=0.8, cfg_weight=0.5)
-    torchaudio.save(path, wav, _NAMAA.sr)
+def gemini_voice(shots, path):
+    """One recording of the whole dialogue: each TTS model gets three tries with a pause after a busy answer
+    (429/500/503); 400/403/404 moves straight to the next model. Returns the model that answered."""
+    last = "no TTS model"
+    for model in GEM_TTS_MODELS:
+        for attempt in range(3):
+            try:
+                gemini_dialogue(shots, path, model)
+                return model
+            except Exception as e:  # noqa: BLE001 - try again, then the next model
+                last = f"{model}: {e}"
+                log("voices fail via", last[:200])
+                event("voices", model, False, e)
+                if not re.search(r"HTTP (429|500|502|503|504)|timed out|returned no audio", str(e)):
+                    break
+                time.sleep(20 * (attempt + 1))
+    raise RuntimeError(f"no Gemini voice: {last}")
 
 
-def lines_voices(shots, folder, line_fn, lead, gap):
-    """Per-line voices through line_fn (all lines or none), laid one after another."""
-    segments, t = [], 0.0
-    for i, s in enumerate(shots):
-        path = os.path.join(folder, f"line{i:02d}.wav")
-        line_fn(s["line"], s["speaker"], path)
-        a, b, _ = speech_span(path)
-        off = t + (lead if i == 0 else 0)
-        segments.append({"speaker": s["speaker"], "audio": path, "words": align_words(s["line"], path, a, b),
-                         "off": off, "t0": t, "t1": off + b + gap})
-        t = off + b + gap
-    total = t + 0.6
-    segments[-1]["t1"] = total
-    return segments, total
-
-
-def make_voices(shots, folder, lead=0.12, gap=0.30):
-    """Returns (segments, total, audio_path, source). Gemini first (one request per episode, the Saudi voices the owner
-    chose), then NAMAA Saudi TTS per line on the runner's CPU. (Microsoft's edge voices were tried and rejected: MSA
-    accent on Saudi text, thin when raised.)"""
-    try:
-        path = os.path.join(folder, "dialogue.wav")
-        gemini_dialogue(shots, path)
-        spans, dur = split_dialogue(path, shots)
-        segments = []
-        for i, (s, (a, b)) in enumerate(zip(shots, spans)):
-            t0 = 0.0 if i == 0 else lead + (spans[i - 1][1] + a) / 2
-            segments.append({"speaker": s["speaker"], "audio": path, "off": lead, "t0": t0,
-                             "words": align_words(s["line"], path, a, b)})
-        total = lead + dur + 0.5
-        for i, seg in enumerate(segments):
-            seg["t1"] = segments[i + 1]["t0"] if i + 1 < len(segments) else total
-        log(f"voices OK via gemini ({dur:.1f}s)")
-        event("voices", "gemini", True)
-        return segments, total, build_audio(segments, folder, total, single=True), "gemini"
-    except Exception as e:  # noqa: BLE001 - failover to the next voice source
-        log("voices fail via gemini:", str(e)[:200])
-        event("voices", "gemini", False, e)
-    segments, total = lines_voices(shots, folder, namaa_line, lead, gap)
-    log(f"voices OK via namaa ({total:.1f}s)")
-    event("voices", "namaa", True)
-    return segments, total, build_audio(segments, folder, total), "namaa"
+def make_voices(shots, folder, lead=0.12):
+    """Returns (segments, total, audio_path, source). Gemini TTS only: one request per episode with the two Saudi
+    voices the owner chose (Leda for Kiki, Puck for Zuzu, as on his channel Ranked). NAMAA (only 71% of its words
+    understood) and Microsoft's edge voices (MSA accent, thin) were rejected, so without a Gemini voice the episode
+    is not made and the slot is tried again on the next tick."""
+    path = os.path.join(folder, "dialogue.wav")
+    model = gemini_voice(shots, path)
+    spans, dur = split_dialogue(path, shots)
+    segments = []
+    for i, (s, (a, b)) in enumerate(zip(shots, spans)):
+        t0 = 0.0 if i == 0 else lead + (spans[i - 1][1] + a) / 2
+        segments.append({"speaker": s["speaker"], "audio": path, "off": lead, "t0": t0,
+                         "words": align_words(s["line"], path, a, b)})
+    total = lead + dur + 0.5
+    for i, seg in enumerate(segments):
+        seg["t1"] = segments[i + 1]["t0"] if i + 1 < len(segments) else total
+    log(f"voices OK via {model} ({dur:.1f}s)")
+    event("voices", "gemini", True, model)
+    return segments, total, build_audio(segments, folder, total), "gemini"
 
 
 # ---------------------------------------------------------------- captions
@@ -2324,24 +2476,14 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None,
     os.remove(mixed)
 
 
-def build_audio(segments, folder, total, single=False):
+def build_audio(segments, folder, total):
+    """The one Gemini dialogue recording, delayed by the lead-in, padded to the video length and loudness-normalised."""
     path = os.path.join(folder, "voice.m4a")
-    if single:
-        src, lead = segments[0]["audio"], segments[0]["off"]
-        flt = (f"aresample=44100,adelay={int(lead * 1000)}|{int(lead * 1000)},apad,atrim=0:{total:.3f},"
-               f"loudnorm=I=-15:TP=-1.5,afade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4")
-        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", flt,
-                        "-c:a", "aac", "-b:a", "160k", path], check=True)
-        return path
-    parts, filt = [], []
-    for k, seg in enumerate(segments):
-        parts += ["-i", seg["audio"]]
-        filt.append(f"[{k}:a]aresample=44100,adelay={int(seg['off'] * 1000)}|{int(seg['off'] * 1000)}[a{k}]")
-    mix = "".join(f"[a{k}]" for k in range(len(segments)))
-    filt.append(f"{mix}amix=inputs={len(segments)}:normalize=0,apad,atrim=0:{total:.3f},loudnorm=I=-15:TP=-1.5,"
-                f"afade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4[out]")
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *parts, "-filter_complex", ";".join(filt),
-                    "-map", "[out]", "-c:a", "aac", "-b:a", "160k", path], check=True)
+    src, lead = segments[0]["audio"], segments[0]["off"]
+    flt = (f"aresample=44100,adelay={int(lead * 1000)}|{int(lead * 1000)},apad,atrim=0:{total:.3f},"
+           f"loudnorm=I=-15:TP=-1.5,afade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4")
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", flt,
+                    "-c:a", "aac", "-b:a", "160k", path], check=True)
     return path
 
 
@@ -2498,8 +2640,8 @@ def run_stage(stage, folder):
     t0 = time.time()
     log("stage", stage)
     try:
-        if stage in ("story", "meta"):
-            CHAT_MODELS[:] = heal_models()
+        if stage == "story":
+            CHAT_MODELS[:] = heal_models()            # ModelScope chat models: only for the search-trend hooks
         if stage == "story":
             cal = saudi_calendar()
             slot = os.environ.get("SLOT", "manual")
@@ -2530,12 +2672,14 @@ def run_stage(stage, folder):
                        "slot": slot, "title": story["title"], "created": now_iso(), "hook": hook, "seed": (seed or {}).get("key", ""),
                        "subject": (seed or {}).get("title", ""), "formula": (formula or {}).get("label", ""),
                        "hook_options": story.get("hooks", []), "hook_pick": story.get("hook_pick"),
+                       "factcheck": story.get("factcheck"),
                        "sources": {"idea": idea["source"], "story": story.get("source", "")}})
         else:
             story = json.load(open(os.path.join(folder, "story.json"), encoding="utf-8"))
             shots = story["shots"]
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
+                st["fire_check"] = check_fire(shots, st["images"], folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
                 cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
                 segs, total, audio, src = make_voices(shots + [cta], folder)
@@ -2596,6 +2740,7 @@ def write_report(folder, story, st):
         "hook_options": st.get("hook_options", []), "hook_pick": st.get("hook_pick"),
         "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
+        "factcheck": st.get("factcheck"), "fire_check": st.get("fire_check"),
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),
         "lines": [{"speaker": s["speaker"], "line": s["line"]} for s in story["shots"]],
