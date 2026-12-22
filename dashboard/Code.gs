@@ -13,7 +13,7 @@ var WRITERS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'g
 var STAGE_CHAINS = {
   story: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017']),
   images: ['modelscope', 'cloudflare'],
-  voices: ['gemini', 'edge', 'namaa'],
+  voices: ['gemini', 'namaa'],
   mouths: ['liveportrait'],
   video: ['ffmpeg'],
   meta: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'template'])
