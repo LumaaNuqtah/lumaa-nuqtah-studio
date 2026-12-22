@@ -1,65 +1,66 @@
 {
- "title": "أقدم من الشمس والقمر والأرض كلها",
- "topic": "زوزو يشوف كيكي حجر صغير من قاع البحر في الكشتة، ويحسبه عادي — وكيكي تكشف إن هذا الحجر يكبر سنويّاً بمليمتر واحد بس، يعني عمره أكثر من ٥٠٠ مليون سنة وأبطأ شي في الوجود كله أبطأ من هالحجر!",
- "kind": "fact",
- "audience": "kids",
+ "title": "ليش ما دخلوا بيت الجناذي؟",
+ "topic": "زوزو يمسك كيكي في سوق الهند ويقول: «اشتري نفسك بألف درهم»، وهي تضحك وتقول: «هذي حكاية الفرّج!»، ويكشفون سر بقاء البطل حيّاً بعد دخول دار الجناذية.",
+ "kind": "story",
+ "audience": "all",
  "occasion": [],
- "calendar": "اليوم الاثنين 2026-12-21 (12/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.29,
+ "calendar": "اليوم الثلاثاء 2026-12-22 (13/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.32,
  "outfits": {
-  "kiki": "Yellow puffy jacket over a white t-shirt, red knitted scarf around neck, dark jeans, small brown boots suitable for desert camping",
-  "zuzu": "Green hoodie under a navy zip-up jacket, round glasses, brown corduroy pants, small backpack beside him"
+  "kiki": "A modest white tunic with gold embroidery and a simple headscarf, suitable for an ancient merchant's daughter",
+  "zuzu": "A green thobe with round glasses and a small brown satchel, looking like a curious young traveler"
  },
- "history_count": 12,
+ "history_count": 13,
  "trends_used": 12,
  "search_trends": [
-  "موجة برد مفاجئة",
-  "نتائج الاختبارات طلعت"
+  "أمطار وغبار مفاجئ يغطي عدة مناطق",
+  "الذهب يهبط بقوة مع قوة الدولار",
+  "مواعيد صرف المعاشات معلنة لسنين جاية"
  ],
  "fx": {
-  "t": 11.278,
-  "emoji": "face_screaming_in_fear.png",
-  "sfx": "boing2.wav",
+  "t": 14.725,
+  "emoji": "face_with_open_mouth.png",
+  "sfx": "k_scratch.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-21T19:45:03+03:00",
- "seconds": 19.8,
- "shots": 6,
+ "slot": "s1",
+ "created": "2026-12-22T12:51:11+03:00",
+ "seconds": 23.1,
+ "shots": 7,
  "hook": "result",
- "seed": "سر|fb5ee4f85c|كيف يعيش أو يشتغل من الداخل، خطوة خطوة",
- "subject": "Manganese nodule",
- "formula": "تحذير مباشر من خطأ شائع يرتكبه الملايين عند تناول عشبة معينة.",
+ "seed": "عربية|a73f76f260|الحكاية من وجهة نظر شخصية ثانوية فيها",
+ "subject": "",
+ "formula": "مواجهة وجدل حاد بين صديقين حول إنفاق المال على رجل عجوز.",
  "hook_options": [
   {
-   "line": "وش هذا؟ حجر عادي من القاع!",
-   "score": 3
+   "line": "وش فيك؟ أنا بائع نعناع، مو غني!",
+   "score": 4
   },
   {
-   "line": "هذا الحجر أقدم من الأرض كلها!",
-   "score": 9
-  },
-  {
-   "line": "اكتشفنا حجر أكبر من عمر الأرض!",
-   "score": 8
-  },
-  {
-   "line": "كم تتوقعون عمر هالحجر الصغير؟",
+   "line": "ليش تبي تشتري شخص عادي ببلاش؟",
    "score": 7
   },
   {
-   "line": "فيه حجر أبطأ شي في الكون كله!",
-   "score": 6
+   "line": "أغرب تاجر يبيع نفسه بألف درهم!",
+   "score": 8
   },
   {
-   "line": "أقدم من الشمس والقمر والأرض كلها!",
+   "line": "كيف نجت من بيت الجناذي الغريب؟",
+   "score": 9
+  },
+  {
+   "line": "سر دار الجناذي اللي ما يعرفه أحد!",
+   "score": 9
+  },
+  {
+   "line": "ليش خافوا يدخلوا بيت الجناذي أصلاً؟",
    "score": 10
   }
  ],
  "hook_pick": 5,
  "cold_open": {
-  "from": 10.08,
+  "from": 13.53,
   "seconds": 1.7
  },
  "hookcheck": {
@@ -67,86 +68,89 @@
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.027011,
+  "motion": 0.030463,
   "sound_at": 0,
   "candidate": 1.625
  },
- "talking_mouths": 5,
+ "talking_mouths": 6,
  "sources": {
-  "idea": "Qwen/Qwen4-35B-A3B",
-  "story": "Qwen/Qwen4-35B-A3B",
+  "idea": "Qwen/Qwen3.8-27B",
+  "story": "Qwen/Qwen3.8-27B",
   "images": "modelscope",
   "voices": "namaa",
-  "mouths": "liveportrait 5/6",
+  "mouths": "liveportrait 6/7",
   "meta": "Qwen/Qwen4-35B-A3B"
  },
- "description": "زوزو لقى حجر صغير من قاع البحر وحسبه عادي، بس كيكي قاله إن هالحجر أقدم من الشمس والقمر والأرض كلها! وش يخلي حجر واحد أبطأ شي في الوجود؟ شوف الحلقة وقلّنا — إيش أقدم شي تعرفه أنت؟",
+ "description": "زوزو وكيكي دخلوا دار الجناذي بالغلط، وش السّر اللي خلّاهم يطلعون سالسين؟ حلقة مليانة حكايات ومواقف ما تتوقعها، وتكشف سر قديم عن الجناذية. تتوقعون شنو السر الثاني اللي عند الجناذي؟ اكتب لنا بتعليقك!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#معلومات_غريبة",
-  "#هل_تعلم",
-  "#أنيميشن_سعودي",
-  "#الكشتة"
+  "#قصص",
+  "#حكاية",
+  "#اساطير"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
   "انيميشن سعودي",
-  "هل تعلم",
-  "معلومات غريبة",
-  "هل تعلم معلومات غريبة",
-  "حجر من قاع البحر"
+  "حكايات",
+  "حكاية",
+  "قصص",
+  "دار الجناذي"
  ],
  "keywords_seen": [
-  "هل تعلم",
-  "هل تعلم له سميا",
-  "هل تعلمين ماذا فعلت اليوم",
-  "هل تعلم اصاله",
-  "هل تعلم ماذا فعلت اليوم",
-  "هل تعلم كم احبك",
-  "هل تعلمون تحيتي",
-  "هل تعلم ان الاسد ملك الغابه",
-  "هل تعلم طيور الجنة",
-  "هل تعلمين اي حزن يبعث المطر",
-  "معلومات غريبة",
-  "معلومات غريبة عن الحيوانات",
-  "معلومات غريبة عن العالم",
-  "معلومات غريبة ومرعبة",
-  "معلومات غريبة عن الفضاء"
+  "قصص",
+  "قصص الانبياء",
+  "قصص فارس",
+  "قصص رون",
+  "قصص وليد",
+  "قصص اطفال",
+  "قصص رعب",
+  "قصص في وار",
+  "قصص توكا بوكا",
+  "قصص وحكايات",
+  "حكاية ناي",
+  "حكاية الابطال",
+  "حكاية لعبة",
+  "حكاية جزيرة",
+  "حكاية ليلة"
  ],
  "lines": [
   {
    "speaker": "zuzu",
-   "line": "وش أقدم شي في الكون كله؟"
+   "line": "أنا بائع نعناع فقير، ليش تبي تشتريني؟"
   },
   {
    "speaker": "kiki",
-   "line": "هذا حجر يكبر مليمتر واحد بس كل سنة!"
+   "line": "اشتري نفسك مني بألف درهم يا تاجر!"
   },
   {
    "speaker": "zuzu",
-   "line": "مليمتر واحد؟! بطيء مرّة!"
+   "line": "هذي حكاية الفرّج! وش راح يصير؟"
   },
   {
    "speaker": "kiki",
-   "line": "يعني عمره أكثر من خمسمية مليون سنة!"
+   "line": "سأجبرك تعدي معي لدار الجناذي."
   },
   {
    "speaker": "zuzu",
-   "line": "معقولة أقدم من الأرض نفسها!"
+   "line": "لكنهم يستقذرونهم، كيف نجينا منهم؟"
   },
   {
    "speaker": "kiki",
-   "line": "طب كم طبقة يتكوّن في السنة الواحدة؟"
+   "line": "صاحت: لا بأس عليك، فنجونا بالسلامة!"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "تتوقعون وش ثاني سر عند الجناذي؟"
   }
  ],
  "timing": {
-  "story": 32.8,
-  "images": 36.0,
-  "voices": 255.6,
-  "mouths": 235.7,
-  "video": 47.1
+  "story": 181.6,
+  "images": 58.2,
+  "voices": 160.3,
+  "mouths": 163.4,
+  "video": 39.8
  },
  "usage": {
   "gemini_video": 8,
@@ -154,237 +158,265 @@
   "gemini:gemini-3.6-flash": 4,
   "gemini:gemini-flash-latest": 4,
   "gemini:gemini-3.5-flash-lite": 4,
-  "modelscope": 18,
-  "modelscope:Qwen/Qwen4-35B-A3B": 5,
-  "modelscope:Qwen/Qwen3.8-27B": 1,
+  "modelscope": 30,
+  "modelscope:Qwen/Qwen4-35B-A3B": 9,
   "gemini_text": 8,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "modelscope:Qwen/Qwen3.8-27B": 5,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1
  },
  "events": [
   {
-   "t": "2026-12-21T19:44:31+03:00",
+   "t": "2026-12-22T12:48:10+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-21T19:44:31+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "12 episodes"
+   "note": "13 episodes"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
    "ok": false,
    "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-flash-latest",
    "ok": false,
    "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
    "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
    "ok": false,
    "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-flash-latest",
    "ok": false,
    "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:32+03:00",
+   "t": "2026-12-22T12:48:11+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
    "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
   },
   {
-   "t": "2026-12-21T19:44:33+03:00",
-   "stage": "fact",
-   "source": "wikipedia",
-   "ok": true,
-   "note": "Manganese nodule 6000 chars"
-  },
-  {
-   "t": "2026-12-21T19:44:35+03:00",
+   "t": "2026-12-22T12:48:14+03:00",
    "stage": "search_trends",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": true,
+   "note": "10 trends, 3 hooks"
+  },
+  {
+   "t": "2026-12-22T12:48:15+03:00",
+   "stage": "idea",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-22T12:48:15+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-22T12:48:15+03:00",
+   "stage": "idea",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-22T12:48:15+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+  },
+  {
+   "t": "2026-12-22T12:48:16+03:00",
+   "stage": "idea",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": false,
    "note": "HTTP Error 429: Too Many Requests"
   },
   {
-   "t": "2026-12-21T19:44:40+03:00",
-   "stage": "search_trends",
+   "t": "2026-12-22T12:48:55+03:00",
+   "stage": "idea",
    "source": "Qwen/Qwen3.8-27B",
    "ok": true,
-   "note": "10 trends, 2 hooks"
+   "note": "similar 0.32"
   },
   {
-   "t": "2026-12-21T19:44:40+03:00",
-   "stage": "idea",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
-  },
-  {
-   "t": "2026-12-21T19:44:41+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
-  },
-  {
-   "t": "2026-12-21T19:44:41+03:00",
-   "stage": "idea",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
-  },
-  {
-   "t": "2026-12-21T19:44:41+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
-  },
-  {
-   "t": "2026-12-21T19:44:44+03:00",
-   "stage": "idea",
-   "source": "Qwen/Qwen4-35B-A3B",
-   "ok": true,
-   "note": "similar 0.29"
-  },
-  {
-   "t": "2026-12-21T19:45:03+03:00",
+   "t": "2026-12-22T12:49:16+03:00",
    "stage": "story",
    "source": "Qwen/Qwen4-35B-A3B",
+   "ok": false,
+   "note": "latin letters in a line"
+  },
+  {
+   "t": "2026-12-22T12:49:27+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": false,
+   "note": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "t": "2026-12-22T12:50:22+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen4-35B-A3B",
+   "ok": false,
+   "note": "non-Saudi or rude word: ليه"
+  },
+  {
+   "t": "2026-12-22T12:50:37+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "bad title"
+  },
+  {
+   "t": "2026-12-22T12:50:49+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
+   "ok": false,
+   "note": "bad title"
+  },
+  {
+   "t": "2026-12-22T12:51:11+03:00",
+   "stage": "story",
+   "source": "Qwen/Qwen3.8-27B",
    "ok": true,
    "note": "opening 5 of 6"
   },
   {
-   "t": "2026-12-21T19:45:39+03:00",
+   "t": "2026-12-22T12:52:09+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-21T19:45:39+03:00",
+   "t": "2026-12-22T12:52:09+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": false,
    "note": "gemini HTTP 403: {\"error\":{\"message\":\"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavai"
   },
   {
-   "t": "2026-12-21T19:49:54+03:00",
+   "t": "2026-12-22T12:54:49+03:00",
    "stage": "voices",
    "source": "namaa",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-21T19:53:53+03:00",
+   "t": "2026-12-22T12:57:34+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "5/6 shots, still shots: [1]"
+   "note": "6/7 shots, still shots: [3]"
   },
   {
-   "t": "2026-12-21T19:54:40+03:00",
+   "t": "2026-12-22T12:58:15+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-21T19:54:40+03:00",
+   "t": "2026-12-22T12:58:15+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "19.8s"
+   "note": "23.1s"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:16+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "Qwen/Qwen4-35B-A3B > Qwen/Qwen3.8-27B > zai-org/GLM-4.7-Flash > deepseek-ai/DeepSeek-V4.1-Flash-1017"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:16+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
    "note": "39 phrases"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:16+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:16+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
    "ok": false,
    "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:17+03:00",
    "stage": "meta",
    "source": "gemini-flash-latest",
    "ok": false,
    "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T19:54:42+03:00",
+   "t": "2026-12-22T12:58:17+03:00",
    "stage": "meta",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
    "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
   },
   {
-   "t": "2026-12-21T19:54:47+03:00",
+   "t": "2026-12-22T12:58:22+03:00",
    "stage": "meta",
    "source": "Qwen/Qwen4-35B-A3B",
    "ok": true,
-   "note": "8 tags, 11 off-topic dropped"
+   "note": "8 tags, 10 off-topic dropped"
   }
  ]
 }
