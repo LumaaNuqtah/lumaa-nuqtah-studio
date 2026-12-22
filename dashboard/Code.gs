@@ -11,12 +11,12 @@ var ALLOWED = ['lumaa.nuqtah@gmail.com', 'yalsefry@gmail.com'];
 var ENGINEER_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 var WRITERS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
 var STAGE_CHAINS = {
-  story: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017']),
+  story: WRITERS,
   images: ['modelscope', 'cloudflare'],
-  voices: ['gemini', 'namaa'],
+  voices: ['gemini'],
   mouths: ['liveportrait'],
   video: ['ffmpeg'],
-  meta: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'template'])
+  meta: WRITERS.concat(['template'])
 };
 
 function doGet() {
@@ -170,7 +170,7 @@ function health_() {
           { 'x-goog-api-key': prop_('GEMINI_KEY') }),
     probe('GitHub (المحرك والحلقات)', 'https://api.github.com/rate_limit',
           { Authorization: 'Bearer ' + prop_('GH_TOKEN') }),
-    probe('Hugging Face (أوزان LivePortrait وصوت NAMAA الاحتياطي)', 'https://huggingface.co/api/models/KwaiVGI/LivePortrait'),
+    probe('Hugging Face (أوزان LivePortrait ونموذج توقيت الكلمات)', 'https://huggingface.co/api/models/KwaiVGI/LivePortrait'),
     probe('YouTube (القناة)', 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID)
   ];
   var obj = { list: out, checked: riyadhTime_(new Date()) };
@@ -210,6 +210,7 @@ function usageToday_(eps, cfg) {
       { name: 'ModelScope (كل الطلبات)', used: sum.modelscope || 0, limit: lim.modelscope_day || 0 },
       { name: 'Gemini الكتابة (كل الطلبات)', used: sum.gemini_text || 0, limit: 0 },
       { name: 'Gemini TTS', used: sum.gemini_tts || 0, limit: lim.gemini_tts_day || 0 },
+      { name: 'Gemini فحص النار في الصور', used: sum.gemini_look || 0, limit: 0 },
       { name: 'Cloudflare', used: sum.cloudflare || 0, limit: 0 },
       { name: 'GitHub Actions', used: count, limit: 0, note: 'مجاني بدون حد للمستودع العام' }
     ].concat(perModel)
