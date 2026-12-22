@@ -1483,7 +1483,8 @@ def make_images(shots, folder, setting, outfits=None, seed=None):
 
 FIRE_FAR = ("The fire is tiny and far away in the distant background, at least five meters behind the children with open "
             "empty ground between them; Kiki and Zuzu are in the foreground, nowhere near the flames, and an adult tends it.")
-NO_FIRE = "There is no fire, no flames, no embers and no burning coals anywhere in this picture."
+NO_FIRE = ("There is no fire, no flames, no candles, no lanterns, no embers and no burning coals anywhere in this picture; "
+           "the scene is lit by soft moonlight.")
 FIRE_LOOK_MODELS = [m.strip() for m in os.environ.get(
     "GEM_LOOK_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest").split(",") if m.strip()]
 FIRE_LOOK_PROMPT = """This is a frame from a family cartoon with two children: a girl (Kiki) and a boy with round glasses (Zuzu).
@@ -1499,11 +1500,10 @@ def _yes(v):
 
 
 def fire_free(text):
-    """The same scene text with every fire word turned into a lantern, for the last redraw without any fire."""
-    def swap(m):
-        w = m.group(0).lower()
-        return "wood" if w == "firewood" else ("lanterns" if w.endswith("s") else "lantern")
-    return FIRE_WORDS.sub(swap, text)
+    """The scene or setting text without any phrase that mentions fire (split at commas, semicolons, sentence ends and
+    "with"), for the redraws without fire. A lantern is not a replacement: it has a flame too."""
+    parts = re.split(r",\s*|;\s*|\.\s+|\s+with\s+", str(text or ""))
+    return ", ".join(p.strip(" .") for p in parts if p.strip(" .") and not FIRE_WORDS.search(p))
 
 
 def gem_look(model, prompt, img_path):
@@ -1557,9 +1557,9 @@ def fire_verdict(img_path):
 
 
 def check_fire(shots, images, folder, setting, outfits=None):
-    """Every shot whose scene has fire is looked at by Gemini. Fire close to a child: the shot is redrawn twice with the
-    fire pushed far into the background, then once with no fire at all; still close after that, the episode stops.
-    Returns counts for the report."""
+    """Every shot whose scene has fire is looked at by Gemini. Fire close to a child: the shot is redrawn once with the
+    fire pushed far into the background, then up to twice with no fire at all (the picture model often ignores
+    "far"); still close after that, the episode stops. Returns counts for the report."""
     stats = {"looked": 0, "redrawn": 0, "without_fire": 0, "model": ""}
     for i, shot in enumerate(shots):
         if FIRE_DISTANCE not in str(shot.get("scene") or ""):
@@ -1576,11 +1576,11 @@ def check_fire(shots, images, folder, setting, outfits=None):
             event("firecheck", model, False, f"shot {i}: {d['why']}")
             if tries > 3:
                 raise RuntimeError(f"shot {i}: fire stays close to the children after 3 redraws")
-            if tries <= 2:
+            if tries == 1:
                 scene, place = shot["scene"].replace(FIRE_DISTANCE, FIRE_FAR), setting
             else:
-                scene = fire_free(shot["scene"].replace(FIRE_DISTANCE, "")).strip() + " " + NO_FIRE
-                place = fire_free(setting)
+                scene = (fire_free(shot["scene"].replace(FIRE_DISTANCE, "")) + ". " + NO_FIRE).lstrip(". ")
+                place = fire_free(setting) or "a Saudi desert at night under the stars"
                 stats["without_fire"] += 1
             tmp = os.path.join(folder, f"redraw{i:02d}")
             os.makedirs(tmp, exist_ok=True)
