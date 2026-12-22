@@ -82,8 +82,13 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
     use("modelscope")
     if body and body.get("model"):
         use("modelscope:" + body["model"])
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if path.startswith("v1/chat"):  # the reason goes into the log, so a refused model shows why
+            raise MsHTTPError(e.code, f"{e.reason} {e.read().decode('utf-8', 'replace')[:300]}") from e
+        raise
 
 
 # Writers for idea, story, review and meta: Gemini text models first (much stronger Saudi Arabic and fact accuracy),
@@ -119,6 +124,11 @@ def writers():
     return [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP] + [("ms", m) for m in CHAT_MODELS]
 
 
+def dead_writer(src, model):
+    """A Gemini model already refused in this run (the whole project once Google closes its free tier)."""
+    return src == "gemini" and model in _GEM_SKIP
+
+
 def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
     if src == "gemini":
         try:
@@ -126,11 +136,74 @@ def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
         except RuntimeError as e:
             if re.search(r"HTTP (400|403|404|429)", str(e)):
                 _GEM_SKIP.add(model)
+            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
+                _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
             raise
-    j = ms_req("POST", "v1/chat/completions", {
-        "model": model, "max_tokens": max_tokens, "temperature": temperature, "enable_thinking": False,
-        "messages": [{"role": "user", "content": prompt}]}, timeout=180)
-    return re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+    return ms_chat(model, prompt, temperature, max_tokens)
+
+
+class MsHTTPError(RuntimeError):
+    def __init__(self, code, text):
+        super().__init__(f"HTTP Error {code}: {text}")
+        self.code = code
+
+
+# How each ModelScope model accepts a chat request, learned in this run: "nothink" (thinking switched off, the fastest),
+# "plain" (no thinking switch: some big models reject it or only think), "stream" (models that answer only by stream).
+_MS_MODE = {}
+
+
+def ms_chat(model, prompt, temperature, max_tokens):
+    last = None
+    for mode in ([_MS_MODE[model]] if model in _MS_MODE else ["nothink", "plain", "stream"]):
+        body = {"model": model, "temperature": temperature, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens if mode == "nothink" else max(4 * max_tokens, 8000)}
+        if mode == "nothink":
+            body["enable_thinking"] = False
+        try:
+            txt = ms_stream(body) if mode == "stream" else (ms_req("POST", "v1/chat/completions", body, timeout=240)
+                                                            ["choices"][0]["message"].get("content") or "")
+        except MsHTTPError as e:
+            if e.code != 400:
+                raise
+            last = e
+            log(f"{model} refused mode {mode}: {str(e)[:220]}")
+            continue
+        txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S).strip()
+        if not txt:
+            raise RuntimeError(f"{model} returned no text ({mode})")
+        _MS_MODE[model] = mode
+        return txt
+    raise last
+
+
+def ms_stream(body, timeout=300):
+    """Server-sent events: joins the answer pieces, leaves out the model's reasoning."""
+    body = dict(body, stream=True)
+    req = urllib.request.Request(MS + "v1/chat/completions", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"})
+    use("modelscope")
+    use("modelscope:" + body["model"])
+    out = []
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            for raw in r:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    ch = (json.loads(data).get("choices") or [{}])[0]
+                except ValueError:
+                    continue
+                piece = (ch.get("delta") or {}).get("content") or ""
+                if piece:
+                    out.append(piece)
+    except urllib.error.HTTPError as e:
+        raise MsHTTPError(e.code, e.read().decode("utf-8", "replace")[:300]) from e
+    return "".join(out)
 
 
 def wiki_text(title, limit=6000):
@@ -916,10 +989,7 @@ def load_search_trends(limit=20):
         return [], len(rows)
     for model in CHAT_MODELS:
         try:
-            j = ms_req("POST", "v1/chat/completions", {
-                "model": model, "max_tokens": 400, "temperature": 0.3, "enable_thinking": False,
-                "messages": [{"role": "user", "content": SEARCH_PROMPT.format(items="\n".join(items))}]}, timeout=90)
-            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            txt = ms_chat(model, SEARCH_PROMPT.format(items="\n".join(items)), 0.3, 400)
             m = re.search(r"\{.*\}", txt, flags=re.S)
             hooks = json.loads(m.group(0)).get("hooks", []) if m else []
             hooks = [h.strip() for h in hooks if isinstance(h, str) and 4 <= len(h.strip()) <= 80
@@ -943,7 +1013,9 @@ def make_idea(cal, kind, hist, seed=None):
     search = "\n".join(f"- {h}" for h in hooks) or "- (لا يوجد)"
     rejected, best = [], None
     chain, i = writers(), 0
-    for attempt in range(6):
+    for attempt in range(len(chain) + 4):
+        while i < len(chain) and dead_writer(*chain[i]):
+            i += 1
         if i >= len(chain):
             break
         src, model = chain[i]
@@ -1063,6 +1135,8 @@ def make_story(plan):
                  if ref else "")
     last, avoid = None, []
     for src, model in writers():
+        if dead_writer(src, model):
+            continue
         for attempt in range(2 if src == "gemini" else 3):
             try:
                 again = ("\nكتابات سابقة لهذي الحلقة انرفضت بسبب: " + "، ".join(avoid) +
@@ -1109,6 +1183,8 @@ def make_story(plan):
                     avoid.append(why.group(2))
                 if src == "gemini" and model in _GEM_SKIP:
                     break
+                if isinstance(e, MsHTTPError) and e.code in (400, 401, 403, 404):
+                    break                            # this model refuses every request form: next model
                 if "429" in str(e) and src == "ms":
                     time.sleep(35)
     raise RuntimeError(f"all story sources failed: {last}")
@@ -2278,6 +2354,8 @@ def make_meta(story, topic, kind=""):
     base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS}.get(kind, BASE_KEYWORDS)
     base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS}.get(kind, BASE_TAGS)
     for src, model in writers():
+        if dead_writer(src, model):
+            continue
         try:
             txt = write_text(src, model, META_PROMPT.format(
                 title=story["title"], topic=topic, lines=lines, keywords="\n".join(f"- {k}" for k in kw) or "- (لا يوجد)"),
