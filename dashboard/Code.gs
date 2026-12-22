@@ -11,12 +11,12 @@ var ALLOWED = ['lumaa.nuqtah@gmail.com', 'yalsefry@gmail.com'];
 var ENGINEER_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 var WRITERS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
 var STAGE_CHAINS = {
-  story: WRITERS.concat(['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash']),
+  story: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017']),
   images: ['modelscope', 'cloudflare'],
-  voices: ['gemini', 'namaa'],
+  voices: ['gemini', 'edge', 'namaa'],
   mouths: ['liveportrait'],
   video: ['ffmpeg'],
-  meta: WRITERS.concat(['Qwen/Qwen4-35B-A3B', 'Qwen/Qwen3.8-27B', 'zai-org/GLM-4.7-Flash', 'template'])
+  meta: WRITERS.concat(['deepseek-ai/DeepSeek-V4-Pro-0813', 'moonshotai/Kimi-K3.1-Pro', 'Qwen-Ambassador/Qwen4-Max', 'zai-org/GLM-5.2', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'template'])
 };
 
 function doGet() {
