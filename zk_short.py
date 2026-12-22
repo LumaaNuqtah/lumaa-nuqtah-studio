@@ -31,14 +31,25 @@ MS = "https://api-inference.modelscope.ai/"
 TOK = os.environ.get("MS_TOKEN", "")
 OUT = os.path.abspath(os.environ.get("OUT_DIR", "out"))
 W, H, FPS = 1080, 1920, 30
-CHAT_MODELS = ["deepseek-ai/DeepSeek-V4-Pro-0813", "moonshotai/Kimi-K3.1-Pro", "Qwen-Ambassador/Qwen4-Max",
-               "zai-org/GLM-5.2", "deepseek-ai/DeepSeek-V4.1-Flash-1017"]
+CHAT_MODELS = ["deepseek-ai/DeepSeek-V4.1-Flash-1017", "deepseek-ai/DeepSeek-V4.1-Flash-1214", "deepseek-ai/DeepSeek-V4.1-Flash"]
+# Writers in order of quality (name prefixes; the newest of each first). ModelScope lists models it does not serve
+# ("has no provider supported") or does not open to this account (403), so before each story every candidate is asked
+# for one word and only the ones that answer are used (heal_models).
+WRITER_PREFS = ["deepseek-ai/DeepSeek-V4-Pro", "moonshotai/Kimi-K3", "Qwen-Ambassador/Qwen4-Max", "zai-org/GLM-5",
+                "deepseek-ai/DeepSeek-V4.1-Flash", "Qwen/Qwen3.5-397B", "Qwen-Ambassador/Qwen3.8-Max",
+                "Qwen-Ambassador/Qwen3.7-Max", "MiniMax/MiniMax-M", "stepfun-ai/Step-5", "Qwen-Ambassador/Qwen3.7-Plus"]
 # When ModelScope retires or renames a model, the engine replaces it on its own (see heal_models): newest models of these
 # families that write text, skipping vision, image, audio, code and quantised builds.
 MODEL_FAMILIES = ("Qwen/Qwen", "deepseek-ai/DeepSeek", "zai-org/GLM", "ZhipuAI/GLM", "moonshotai/Kimi", "MiniMax/MiniMax")
 MODEL_SKIP = re.compile(r"VL|Vision|Image|Omni|Audio|TTS|ASR|OCR|Coder|Embed|Math|GGUF|AWQ|GPTQ|Base|Judge|Research", re.I)
 # Small models write illogical Arabic and wrong facts: never used as writers, not even as automatic replacements.
-SMALL_MODEL = re.compile(r"A\d{1,2}B\b|(?<![\d.])\d{1,2}(\.\d)?B\b|mini|nano|Next", re.I)
+SMALL_MODEL = re.compile(r"[-_ ](mini|nano|lite)\b|Next\b", re.I)
+
+
+def small_model(name):
+    """Fewer than 100 billion parameters in total (27B, 35B-A3B, 0.3B ...), or a mini/nano/lite build."""
+    sizes = [float(x) for x in re.findall(r"(?<![A-Za-z\d.])(\d+(?:\.\d+)?)B\b", name)]
+    return bool(SMALL_MODEL.search(name)) or (bool(sizes) and max(sizes) < 100)
 IMG_MODEL = "Tongyi-MAI/Z-Image-Turbo"
 STYLE = ("Vertical 9:16 Pixar-style 3D cartoon, soft cinematic lighting, vibrant warm colors, "
          "high detail, clean composition, no text, no letters, no watermark.")
@@ -82,8 +93,13 @@ def ms_req(method, path, body=None, extra=None, timeout=90):
     use("modelscope")
     if body and body.get("model"):
         use("modelscope:" + body["model"])
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if path.startswith("v1/chat"):  # the reason goes into the log, so a refused model shows why
+            raise MsHTTPError(e.code, f"{e.reason} {e.read().decode('utf-8', 'replace')[:300]}") from e
+        raise
 
 
 # Writers for idea, story, review and meta: Gemini text models first (much stronger Saudi Arabic and fact accuracy),
@@ -119,6 +135,11 @@ def writers():
     return [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP] + [("ms", m) for m in CHAT_MODELS]
 
 
+def dead_writer(src, model):
+    """A Gemini model already refused in this run (the whole project once Google closes its free tier)."""
+    return src == "gemini" and model in _GEM_SKIP
+
+
 def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
     if src == "gemini":
         try:
@@ -126,11 +147,74 @@ def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
         except RuntimeError as e:
             if re.search(r"HTTP (400|403|404|429)", str(e)):
                 _GEM_SKIP.add(model)
+            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
+                _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
             raise
-    j = ms_req("POST", "v1/chat/completions", {
-        "model": model, "max_tokens": max_tokens, "temperature": temperature, "enable_thinking": False,
-        "messages": [{"role": "user", "content": prompt}]}, timeout=180)
-    return re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+    return ms_chat(model, prompt, temperature, max_tokens)
+
+
+class MsHTTPError(RuntimeError):
+    def __init__(self, code, text):
+        super().__init__(f"HTTP Error {code}: {text}")
+        self.code = code
+
+
+# How each ModelScope model accepts a chat request, learned in this run: "nothink" (thinking switched off, the fastest),
+# "plain" (no thinking switch: some big models reject it or only think), "stream" (models that answer only by stream).
+_MS_MODE = {}
+
+
+def ms_chat(model, prompt, temperature, max_tokens):
+    last = None
+    for mode in ([_MS_MODE[model]] if model in _MS_MODE else ["nothink", "plain", "stream"]):
+        body = {"model": model, "temperature": temperature, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens if mode == "nothink" else max(4 * max_tokens, 8000)}
+        if mode == "nothink":
+            body["enable_thinking"] = False
+        try:
+            txt = ms_stream(body) if mode == "stream" else (ms_req("POST", "v1/chat/completions", body, timeout=240)
+                                                            ["choices"][0]["message"].get("content") or "")
+        except MsHTTPError as e:
+            if e.code != 400 or "no provider" in str(e):
+                raise
+            last = e
+            log(f"{model} refused mode {mode}: {str(e)[:220]}")
+            continue
+        txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S).strip()
+        if not txt:
+            raise RuntimeError(f"{model} returned no text ({mode})")
+        _MS_MODE[model] = mode
+        return txt
+    raise last
+
+
+def ms_stream(body, timeout=300):
+    """Server-sent events: joins the answer pieces, leaves out the model's reasoning."""
+    body = dict(body, stream=True)
+    req = urllib.request.Request(MS + "v1/chat/completions", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"})
+    use("modelscope")
+    use("modelscope:" + body["model"])
+    out = []
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            for raw in r:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    ch = (json.loads(data).get("choices") or [{}])[0]
+                except ValueError:
+                    continue
+                piece = (ch.get("delta") or {}).get("content") or ""
+                if piece:
+                    out.append(piece)
+    except urllib.error.HTTPError as e:
+        raise MsHTTPError(e.code, e.read().decode("utf-8", "replace")[:300]) from e
+    return "".join(out)
 
 
 def wiki_text(title, limit=6000):
@@ -191,7 +275,9 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 - استخدم كلمات سعودية فقط: «وش» بدل «شو»، «كذا» بدل «هيك»، «زين» بدل «منيح»، «وش رأيك» أو «تتوقعون» بدل «تفتكرون».
 - كل شخصية ترد على الثانية، ولا تسأل الشخصية وتجاوب نفسها في نفس السطر.
 - أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم، الملك، السارق) يُذكر بالكلام فقط ولا يظهر في الصور، أو يمثّل دوره زوزو أو كيكي. أما الحيوانات والكائنات والأشياء السحرية في الحكايات فتظهر في الصور عادي.
-- الحياة السعودية تظهر في الحلقة بشكل طبيعي حسب الوقت (الكشتة وشبّة النار والسمر، الدلة والقهوة والتمر، الفروة، المطر، البحر، المصايف...).
+- لازم طفل سعودي عمره 8 سنين يفهم الحلقة من أول مرة يسمعها: أول سطر يقول بوضوح وش الموضوع، كل سطر جملة قصيرة كاملة المعنى بكلمات يومية، وكل سطر مربوط باللي قبله (سؤال ثم جواب ثم اكتشاف)، والنهاية واضحة.
+- أي اسم غريب (كائن أو مكان أو شي) ينقال باسمه العربي المعروف، ويتعرّف أول ما ينذكر بكلمتين أو ثلاث (مثل: «الفينيق، الطائر الأسطوري»)، وما يكون في الحلقة أكثر من اسم غريب واحد.
+- الحياة السعودية تظهر في الحلقة بشكل طبيعي حسب الوقت (الكشتة وشبّة النار والسمر، الدلة والقهوة والتمر، الفروة، المطر، البحر، المصايف...) إذا كانت تناسب الموضوع. الحكاية أو الأسطورة من ثقافة ثانية تنحكى في عالمها وزمانها، وما تنحط داخل الكشتة أو البيت السعودي بدون معنى.
 - النار جزء من حياتنا في الشتاء (شبّة الكشتة، الدلة على الجمر، المدفأة)، تظهر في المشاهد والكلام عادي، والكبار هم اللي يشعلونها ويتعاملون معها، وزوزو وكيكي يجلسون حولها بمسافة: ما يشعلونها ولا يلعبون فيها ولا يلمسونها.
 - المحتوى آمن تماماً ولا يتأذى منه أحد إذا قلده طفل: ممنوع الكهرباء والأدوية والكريمات والبهارات على الجسم والسكاكين والسلاح والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
 - ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
@@ -221,6 +307,7 @@ REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعود
 5) الأمان: إذا فيها شي ممكن يؤذي أحد لو قلده طفل (طفل يشعل النار أو يلعب فيها أو يلمسها، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) بدّله بشي آمن بنفس الفكرة. النار نفسها في الكشتة والسمر والدلة مسموحة ما دام الكبار هم اللي يتعاملون معها.
 6) لا تغيّر عدد اللقطات ولا المتكلم في كل لقطة، وخل طول كل سطر من 5 إلى 12 كلمة، ولا تحوّلها لكلام وعظي.
 7) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
+9) الفهم: اقرأ الحلقة كأنك طفل سعودي عمره 8 سنين يسمعها مرة وحدة. إذا فيه سطر مو مفهوم أو مقطوع عن اللي قبله، أو اسم غريب ما انشرح، أو أكثر من اسم غريب، أو حكاية من ثقافة ثانية مخلوطة بالكشتة أو البيت السعودي بدون معنى، أو العنوان ما يوضح الموضوع، أعد كتابة هذي السطور والعنوان بكلام أوضح وأبسط بنفس الطول.
 8) العقيدة والعادات: إذا فيها أي كلام يخالف عقيدتنا الإسلامية أو عادات المجتمع السعودي وقيمه، مثل: إن البشر أصلهم حيوان أو إن جد البشر غير آدم عليه السلام، السحر أو التنجيم أو الأبراج على إنها حقيقة، الاحتفال بأعياد غير أعيادنا (الكريسماس، الهالوين، عيد الحب)، الخمر أو الخنزير، العلاقات العاطفية، قلة احترام الوالدين والكبار، أو الاستهزاء بشي من الدين، لا تصلحها: اكتب سبب الرفض باختصار بالعربي في حقل "reject"، والحلقة كلها تنكتب من جديد. الحكايات والأساطير مسموحة ما دام واضح إنها حكاية وخيال، بدون تعظيم آلهة أو تصويرها حقيقة. ارفض فقط إذا المخالفة واضحة، وإذا ما فيها شي من هذا خل "reject" فاضي "".
 أعد JSON فقط بنفس شكل الحلقة تماماً، مع ثلاثة حقول زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0، و"reject": "" أو سبب الرفض."""
 
@@ -576,6 +663,83 @@ def _items(text):
 FANTASY_PLACES, FANTASY_THINGS, STORY_TWISTS = _items(FANTASY_PLACES), _items(FANTASY_THINGS), _items(STORY_TWISTS)
 
 
+def ar_titles(titles):
+    """English Wikipedia title -> its Arabic Wikipedia title ("" when Arabic Wikipedia has no article on it), one request
+    for up to 50 titles. None when Wikipedia could not be asked."""
+    url = ("https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=langlinks&lllang=ar&lllimit=500"
+           "&titles=" + urllib.parse.quote("|".join(titles[:50])))
+    try:
+        j = json.load(urllib.request.urlopen(urllib.request.Request(
+            url, headers={"User-Agent": "zk-short/1.0 (lumaa.nuqtah@gmail.com)"}), timeout=30))
+    except Exception as e:  # noqa: BLE001 - the caller then takes the subject without this check
+        event("known", "wikipedia", False, e)
+        return None
+    q = j.get("query") or {}
+    back = {}
+    for k in ("normalized", "redirects"):
+        for x in q.get(k) or []:
+            back[x["to"]] = back.get(x["from"], x["from"])
+    out = {t: "" for t in titles[:50]}
+    for pg in (q.get("pages") or {}).values():
+        ar = next((ll.get("*") or ll.get("title") or "" for ll in pg.get("langlinks") or []), "")
+        src = pg.get("title", "")
+        while src in back and src not in out:
+            src = back[src]
+        if src in out:
+            out[src] = ar
+    return out
+
+
+KNOWN_VIEWS = 300   # views of the Arabic article in the last 30 days: camel ~2800, phoenix ~830, manganese nodule ~17
+
+
+def ar_views(titles):
+    """Arabic Wikipedia title -> its page views over the last 30 days (up to 50 titles; the API answers them in parts,
+    followed with its continue token). None on failure."""
+    base = ("https://ar.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=30&redirects=1"
+            "&titles=" + urllib.parse.quote("|".join(titles[:50])))
+    out, back, cont = {t: 0 for t in titles[:50]}, {}, {}
+    try:
+        for _ in range(12):
+            url = base + "".join(f"&{k}={urllib.parse.quote(str(v))}" for k, v in cont.items())
+            j = json.load(urllib.request.urlopen(urllib.request.Request(
+                url, headers={"User-Agent": "zk-short/1.0 (lumaa.nuqtah@gmail.com)"}), timeout=30))
+            q = j.get("query") or {}
+            for k in ("normalized", "redirects"):
+                for x in q.get(k) or []:
+                    back[x["to"]] = back.get(x["from"], x["from"])
+            for pg in (q.get("pages") or {}).values():
+                src = pg.get("title", "")
+                while src in back and src not in out:
+                    src = back[src]
+                if src in out and pg.get("pageviews"):
+                    out[src] = sum(int(v or 0) for v in pg["pageviews"].values())
+            cont = j.get("continue") or {}
+            if not cont:
+                break
+    except Exception as e:  # noqa: BLE001 - then the Arabic article alone decides
+        event("known", "wikipedia-views", False, e)
+        return None
+    return out
+
+
+def _known(pool, candidates):
+    """Keeps the subjects a Saudi child can know: for facts and legendary creatures and objects from Wikipedia, only the
+    ones Arabic Wikipedia has an article on (obscure ones like a Basque wolf spirit are left out). Returns
+    [(item, angle, arabic_name)] in the same order; everything passes when Wikipedia cannot be asked."""
+    need = [it["t"] for it, _ in candidates if re.search(r"[A-Za-z]", it.get("t", ""))
+            and (pool == "fact" or str(it.get("s", "")).startswith(("Legendary creature", "Mythical object")))]
+    ar = ar_titles(list(dict.fromkeys(need))) if need else {}
+    if ar is None:
+        return [(it, a, "") for it, a in candidates]
+    views = ar_views(list(dict.fromkeys(v for v in ar.values() if v))) if any(ar.values()) else {}
+    out = [(it, a, ar.get(it.get("t", ""), "")) for it, a in candidates
+           if it.get("t", "") not in need or (ar.get(it["t"]) and (views is None or views.get(ar[it["t"]], 0) >= KNOWN_VIEWS))]
+    event("known", "wikipedia", True, f"{len(out)} of {len(candidates)} subjects well known in Arabic "
+                                      f"(article and {KNOWN_VIEWS}+ views a month)")
+    return out
+
+
 def _library_seed(label, pool, angles, seeds, rnd, gap=120):
     """One library entry + one way of telling it that no earlier episode used; the same entry also waits `gap` episodes.
     The idea and the script get the entry's own text, so the episode follows the real tale."""
@@ -586,29 +750,44 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120):
     mine = [x.split("|") for x in seeds if x.count("|") == 2 and x.split("|")[0] == label]
     told = {m[1] for m in mine}
     recent = {x.split("|")[1] for x in seeds[:gap] if x.count("|") == 2}
-    pick = None
-    for _ in range(400):  # random tries first: the libraries hold thousands of entries
-        it, a = rnd.choice(items), rnd.choice(angles)
-        if f"{label}|{it['i']}|{a}" not in used and it["i"] not in recent:
-            pick = (it, a)
+    known, seen, first = [], set(), None
+    for _round in range(3 if pool in ("fact", "legend") else 1):   # up to 3 batches of 40 until a well-known one
+        fresh = []
+        for _ in range(4000):  # random tries first: the libraries hold thousands of entries
+            it, a = rnd.choice(items), rnd.choice(angles)
+            if f"{label}|{it['i']}|{a}" not in used and it["i"] not in recent and it["i"] not in seen:
+                seen.add(it["i"])
+                fresh.append((it, a))
+                if len(fresh) >= 40:
+                    break
+        if not fresh:
             break
-    if pick is None:
+        first = first or fresh[0]
+        known = _known(pool, fresh) if pool in ("fact", "legend") else [(it, a, "") for it, a in fresh]
+        if known:
+            break
+    if not first:
         combos = [(it, a) for it in items for a in angles if f"{label}|{it['i']}|{a}" not in used]
-        pick = rnd.choice(combos) if combos else (rnd.choice(items), rnd.choice(angles))
-    it, a = pick
+        first = rnd.choice(combos) if combos else (rnd.choice(items), rnd.choice(angles))
+    it, a, ar_name = (known or [(first[0], first[1], "")])[0]
     again = "\nهذي انحكت قبل بطريقة ثانية في القناة، فخل الحلقة مختلفة تماماً عنها." if it["i"] in told else ""
     title, src, text = it.get("t", ""), it.get("s", ""), (it.get("x") or "")[:3500]
     if pool == "fact":
         name = re.sub(r"\s*\(.*?\)", "", title).strip()
+        ar_clean = re.sub(r"\s*\(.*?\)", "", ar_name).strip()
+        called = f"اسمه بالعربي المعروف: «{ar_clean}»" if ar_clean else "اكتب اسمه بالعربي"
         return {"place": label, "thing": it["i"], "twist": a, "key": f"{label}|{it['i']}|{a}", "title": name,
-                "wiki": title, "note": (f"موضوع الحلقة: {name} (اكتب اسمه بالعربي، والمجموعة: {src}).\nالزاوية: {a}.{again}")}
+                "wiki": title, "ar": ar_name,
+                "note": (f"موضوع الحلقة: {name} ({called}، والمجموعة: {src}).\nالزاوية: {a}.{again}")}
     if pool == "make":
         note = (f"الحلقة عن كيف يُصنع: {title} (اكتب اسمه بالعربي).\nالزاوية: {a}.\n"
                 f"اذكر بس الخطوات المعروفة والمؤكدة لصنعه وبالترتيب الحقيقي، ولا تخترع خطوات، وبدون أرقام دقيقة إلا المشهورة.{again}")
     elif src.startswith(("Legendary creature", "Mythical object")):
         what = "الكائن الأسطوري" if src.startswith("Legendary") else "الشي الأسطوري"
         origin = src.split("(", 1)[1].rstrip(")") if "(" in src else ""
-        note = (f"الحلقة حكاية خيالية كاملة عن {what}: «{title}»{' من ' + origin if origin else ''}.\nوصفه في الأساطير: {text}\n"
+        named = re.sub(r"\s*\(.*?\)", "", ar_name).strip() if ar_name else title
+        note = (f"الحلقة حكاية خيالية كاملة عن {what}: «{named}»{' من ' + origin if origin else ''}"
+                f"{' (بالإنجليزي: ' + title + ')' if ar_name else ''}.\nوصفه في الأساطير: {text}\n"
                 f"طريقة السرد: {a}.\nزوزو وكيكي يلقونه في مغامرة لها بداية وذروة ونهاية في نفس الحلقة، وشكله لطيف مو مخيف.{again}")
     elif src == "مجمع الأمثال":
         note = (f"الحلقة حكاية تمثّل المثل العربي: «{title}».\nمعناه وقصته: {text}\nطريقة السرد: {a}.\n"
@@ -678,9 +857,9 @@ def ground_fact(seed):
 
 
 def heal_models():
-    """Check the writing models against ModelScope's live list (public, no key, no quota) before each run. A model that
-    is gone is swapped for the same name under a new owner if there is one, then the list is topped up to four with the
-    newest models of the trusted families. Any failure keeps the configured list."""
+    """The writers for this run: ModelScope's live list (public, no key, no quota), ranked by WRITER_PREFS, each one asked
+    for one word; the strongest four that answer are kept, with the request form each accepts. Small models are never
+    used. Any failure keeps the configured list."""
     try:
         data = json.loads(urllib.request.urlopen(urllib.request.Request(MS + "v1/models", headers={"User-Agent": "zk"}),
                                                  timeout=20).read().decode())
@@ -688,23 +867,42 @@ def heal_models():
     except Exception as e:  # noqa: BLE001 - the list is advice only
         event("models", "modelscope", False, e)
         return list(CHAT_MODELS)
-    if not live:
-        return list(CHAT_MODELS)
-    out = []
-    for m in CHAT_MODELS:
-        if m in live:
-            out.append(m)
-            continue
-        same = sorted((x for x in live if x.split("/")[-1] == m.split("/")[-1] and not SMALL_MODEL.search(x)),
-                      key=lambda x: (not x.startswith(MODEL_FAMILIES), -live[x]))
-        if same:
-            out.append(same[0])
-    fresh = sorted((x for x in live if x.startswith(MODEL_FAMILIES) and not MODEL_SKIP.search(x)
-                    and not SMALL_MODEL.search(x) and x not in out), key=lambda x: -live[x])
-    out += fresh[:max(0, 4 - len(out))]
-    gone = [m for m in CHAT_MODELS if m not in out]
-    event("models", "modelscope", True, " > ".join(out) + (f" (replaced: {', '.join(gone)})" if gone else ""))
-    return out or list(CHAT_MODELS)
+    cands = []
+    for pref in WRITER_PREFS:
+        cands += sorted((x for x in live if x.startswith(pref) and x not in cands and not MODEL_SKIP.search(x)
+                         and not small_model(x)), key=lambda x: -live[x])
+    cands += [m for m in CHAT_MODELS if m in live and m not in cands]
+    good, refused = [], []
+    for m in cands:
+        if len(good) >= 4:
+            break
+        why = ms_probe(m)
+        (refused.append(f"{m} ({why})") if why else good.append(m))
+    event("models", "modelscope", bool(good), " > ".join(good) + (f" | refused: {'; '.join(refused)}" if refused else ""))
+    return good or list(CHAT_MODELS)
+
+
+def ms_probe(model):
+    """'' when the model answers a one-word request (its request form is remembered), else the short reason."""
+    body = {"model": model, "temperature": 0, "max_tokens": 16, "messages": [{"role": "user", "content": "قل: تم"}]}
+    for mode in ("nothink", "plain"):
+        b = dict(body, enable_thinking=False) if mode == "nothink" else body
+        try:
+            ms_req("POST", "v1/chat/completions", b, timeout=60)
+            _MS_MODE.setdefault(model, mode)
+            return ""
+        except MsHTTPError as e:
+            txt = str(e)
+            if "no provider" in txt or "does not have access" in txt or e.code in (401, 403, 404, 429):
+                return "no provider" if "no provider" in txt else ("no access" if e.code in (401, 403) else str(e.code))
+        except Exception as e:  # noqa: BLE001 - a timeout or a broken answer: not usable now
+            return type(e).__name__
+    try:
+        ms_stream(dict(body), timeout=60)
+        _MS_MODE.setdefault(model, "stream")
+        return ""
+    except Exception as e:  # noqa: BLE001
+        return str(getattr(e, "code", "")) or type(e).__name__
 
 
 def pick_hook(rnd):
@@ -916,10 +1114,7 @@ def load_search_trends(limit=20):
         return [], len(rows)
     for model in CHAT_MODELS:
         try:
-            j = ms_req("POST", "v1/chat/completions", {
-                "model": model, "max_tokens": 400, "temperature": 0.3, "enable_thinking": False,
-                "messages": [{"role": "user", "content": SEARCH_PROMPT.format(items="\n".join(items))}]}, timeout=90)
-            txt = re.sub(r"<think>.*?</think>", "", j["choices"][0]["message"].get("content") or "", flags=re.S)
+            txt = ms_chat(model, SEARCH_PROMPT.format(items="\n".join(items)), 0.3, 400)
             m = re.search(r"\{.*\}", txt, flags=re.S)
             hooks = json.loads(m.group(0)).get("hooks", []) if m else []
             hooks = [h.strip() for h in hooks if isinstance(h, str) and 4 <= len(h.strip()) <= 80
@@ -943,7 +1138,9 @@ def make_idea(cal, kind, hist, seed=None):
     search = "\n".join(f"- {h}" for h in hooks) or "- (لا يوجد)"
     rejected, best = [], None
     chain, i = writers(), 0
-    for attempt in range(6):
+    for attempt in range(len(chain) + 4):
+        while i < len(chain) and dead_writer(*chain[i]):
+            i += 1
         if i >= len(chain):
             break
         src, model = chain[i]
@@ -1063,6 +1260,8 @@ def make_story(plan):
                  if ref else "")
     last, avoid = None, []
     for src, model in writers():
+        if dead_writer(src, model):
+            continue
         for attempt in range(2 if src == "gemini" else 3):
             try:
                 again = ("\nكتابات سابقة لهذي الحلقة انرفضت بسبب: " + "، ".join(avoid) +
@@ -1109,6 +1308,8 @@ def make_story(plan):
                     avoid.append(why.group(2))
                 if src == "gemini" and model in _GEM_SKIP:
                     break
+                if isinstance(e, MsHTTPError) and e.code in (400, 401, 403, 404):
+                    break                            # this model refuses every request form: next model
                 if "429" in str(e) and src == "ms":
                     time.sleep(35)
     raise RuntimeError(f"all story sources failed: {last}")
@@ -2278,6 +2479,8 @@ def make_meta(story, topic, kind=""):
     base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS}.get(kind, BASE_KEYWORDS)
     base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS}.get(kind, BASE_TAGS)
     for src, model in writers():
+        if dead_writer(src, model):
+            continue
         try:
             txt = write_text(src, model, META_PROMPT.format(
                 title=story["title"], topic=topic, lines=lines, keywords="\n".join(f"- {k}" for k in kw) or "- (لا يوجد)"),
