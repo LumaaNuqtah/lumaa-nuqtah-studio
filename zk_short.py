@@ -126,7 +126,7 @@ def gem_text(model, prompt, temperature=0.8):
     use("gemini_text")
     use("gemini:" + model)
     try:
-        j = json.load(urllib.request.urlopen(req, timeout=240))
+        j = json.load(urllib.request.urlopen(req, timeout=180))
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"gemini HTTP {e.code}: {e.read().decode()[:200]}") from e
     parts = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
@@ -146,17 +146,23 @@ def dead_writer(src, model):
 
 
 def write_text(src, model, prompt, temperature=0.8, max_tokens=2500):
-    """Every writer is a Gemini text model (src is always "gemini"; max_tokens is fixed inside gem_text)."""
+    """Every writer is a Gemini text model (src is always "gemini"; max_tokens is fixed inside gem_text). Google's
+    "high demand" answers (500/502/503/504) are tried again twice, 15 then 30 seconds later, before giving up."""
     if src != "gemini":
         raise ValueError(f"only Gemini writes episodes, not {src}")
-    try:
-        return gem_text(model, prompt, temperature)
-    except RuntimeError as e:
-        if re.search(r"HTTP (400|403|404|429)", str(e)):
-            _GEM_SKIP.add(model)
-        if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
-            _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
-        raise
+    for attempt in range(3):
+        try:
+            return gem_text(model, prompt, temperature)
+        except RuntimeError as e:
+            if re.search(r"HTTP (500|502|503|504)", str(e)) and attempt < 2:
+                log("gemini busy:", model, f"trying again in {15 * (attempt + 1)}s")
+                time.sleep(15 * (attempt + 1))
+                continue
+            if re.search(r"HTTP (400|403|404|429)", str(e)):
+                _GEM_SKIP.add(model)
+            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
+                _GEM_SKIP.update(TEXT_MODELS)        # project-wide: no other Gemini model will answer either
+            raise
 
 
 class MsHTTPError(RuntimeError):
@@ -323,7 +329,7 @@ FACT_PROMPT = """أنت مدقق معلومات صارم لقناة أنيميش
 1) أي معلومة عن العالم الحقيقي (صفة، رقم، عمر، حجم، سبب، مقارنة، مكان، مادة) لازم تكون صحيحة 100%{ref_rule}.
 2) ممنوع المبالغة والتعميم: كلمات مثل «الوحيد»، «أبداً»، «مستحيل»، «كل»، «أقدم من»، «أكبر شي في العالم» مرفوضة إذا الحقيقة أو المصدر ما يقولها بنفس القوة.
 3) الوصف لازم يكون دقيق: ممنوع تصوير الشي بشكل غلط (مثل مادة تنقال إنها قطع وهي ذرات، أو حيوان بصفة مو فيه).
-4) الحكاية أو الأسطورة لازم واضح إنها حكاية، وما تنقال معلومة خيالية كأنها حقيقة علمية{tale_rule}.
+4) الحكايات والأساطير والأمثال: الخيال فيها مسموح (شي سحري، حيوان يتكلم، كنز عجيب، دلة سحرية) ما دام واضح إنها حكاية، وهذا مو خطأ: لا ترفض الخيال نفسه ولا كلمة «سحري» أو «عجيب». ارفض فقط معلومة عن العالم الحقيقي تنقال غلط، أو شي خيالي ينقال كأنه حقيقة علمية عن عالمنا{tale_rule}.
 5) الحلقة كلها لازم تكون مفهومة ومترابطة: كل سطر له معنى واضح، والأحداث مربوطة ببعض، والنهاية مفهومة.
 إذا كل شي صحيح ودقيق ومفهوم خل "ok" true و"problems" فاضية. وإذا فيه ولا مشكلة وحدة خل "ok" false.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
