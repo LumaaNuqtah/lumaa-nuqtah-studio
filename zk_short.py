@@ -2,11 +2,13 @@
 """ZuzuWaKiki short-video engine: story -> images -> voices -> captions -> 9:16 video.
 
 Sources (each with automatic failover to the next):
-  idea  : Gemini text (3.8 Flash -> 3.6 Flash -> Flash latest -> 3.5 Flash-Lite) -> ModelScope chat, repeat-checked
+  idea  : Gemini text (3.8 Flash -> 3.6 Flash -> Flash latest -> 3.5 Flash-Lite) -> ModelScope's big models only
+          (DeepSeek V4 Pro -> Kimi K3.1 Pro -> Qwen4 Max -> GLM 5.2 -> DeepSeek V4.1 Flash), repeat-checked
           against all past episodes
   story : same writers; written, then reviewed by the same writer (five openings scored, logic, facts, dialect)
   images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist)
-  voices: Gemini TTS (whole episode, 2 voices, 1 request) -> NAMAA Saudi TTS on CPU (per line)
+  voices: Gemini TTS (whole episode, 2 voices, 1 request) -> Microsoft Saudi neural voices via edge-tts (per line,
+          no key) -> NAMAA Saudi TTS on CPU (per line)
   mouths: LivePortrait lip retargeting (github.com/KwaiVGI/LivePortrait, MIT) on CPU
   meta  : same writers (description + hashtags + tags) -> fixed template
 Run all stages:   python zk_short.py
@@ -29,11 +31,14 @@ MS = "https://api-inference.modelscope.ai/"
 TOK = os.environ.get("MS_TOKEN", "")
 OUT = os.path.abspath(os.environ.get("OUT_DIR", "out"))
 W, H, FPS = 1080, 1920, 30
-CHAT_MODELS = ["Qwen/Qwen4-35B-A3B", "Qwen/Qwen3.8-27B", "zai-org/GLM-4.7-Flash"]
+CHAT_MODELS = ["deepseek-ai/DeepSeek-V4-Pro-0813", "moonshotai/Kimi-K3.1-Pro", "Qwen-Ambassador/Qwen4-Max",
+               "zai-org/GLM-5.2", "deepseek-ai/DeepSeek-V4.1-Flash-1017"]
 # When ModelScope retires or renames a model, the engine replaces it on its own (see heal_models): newest models of these
 # families that write text, skipping vision, image, audio, code and quantised builds.
 MODEL_FAMILIES = ("Qwen/Qwen", "deepseek-ai/DeepSeek", "zai-org/GLM", "ZhipuAI/GLM", "moonshotai/Kimi", "MiniMax/MiniMax")
 MODEL_SKIP = re.compile(r"VL|Vision|Image|Omni|Audio|TTS|ASR|OCR|Coder|Embed|Math|GGUF|AWQ|GPTQ|Base|Judge|Research", re.I)
+# Small models write illogical Arabic and wrong facts: never used as writers, not even as automatic replacements.
+SMALL_MODEL = re.compile(r"A\d{1,2}B\b|(?<![\d.])\d{1,2}(\.\d)?B\b|mini|nano|Next", re.I)
 IMG_MODEL = "Tongyi-MAI/Z-Image-Turbo"
 STYLE = ("Vertical 9:16 Pixar-style 3D cartoon, soft cinematic lighting, vibrant warm colors, "
          "high detail, clean composition, no text, no letters, no watermark.")
@@ -690,12 +695,12 @@ def heal_models():
         if m in live:
             out.append(m)
             continue
-        same = sorted((x for x in live if x.split("/")[-1] == m.split("/")[-1]),
+        same = sorted((x for x in live if x.split("/")[-1] == m.split("/")[-1] and not SMALL_MODEL.search(x)),
                       key=lambda x: (not x.startswith(MODEL_FAMILIES), -live[x]))
         if same:
             out.append(same[0])
-    fresh = sorted((x for x in live if x.startswith(MODEL_FAMILIES) and not MODEL_SKIP.search(x) and x not in out),
-                   key=lambda x: -live[x])
+    fresh = sorted((x for x in live if x.startswith(MODEL_FAMILIES) and not MODEL_SKIP.search(x)
+                    and not SMALL_MODEL.search(x) and x not in out), key=lambda x: -live[x])
     out += fresh[:max(0, 4 - len(out))]
     gone = [m for m in CHAT_MODELS if m not in out]
     event("models", "modelscope", True, " > ".join(out) + (f" (replaced: {', '.join(gone)})" if gone else ""))
@@ -1206,6 +1211,10 @@ GEM_VOICES = {"kiki": ("Kiki", "Leda", "Saudi Arabic dialect, cheerful little 7-
               "zuzu": ("Zuzu", "Fenrir", "Saudi Arabic dialect, curious little 7-year-old boy, excited, brisk pace")}
 REF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "voices")
 _NAMAA = None
+# Microsoft Edge's free online neural voices (github.com/rany2/edge-tts, no key, no account): the two Saudi voices,
+# raised in pitch and a little faster so they sound like two lively 7-year-olds. (voice, rate, pitch)
+EDGE_VOICES = {"kiki": ("ar-SA-ZariyahNeural", "+6%", "+30Hz"),
+               "zuzu": ("ar-SA-HamedNeural", "+6%", "+55Hz")}
 
 
 def duration(path):
@@ -1430,8 +1439,48 @@ def namaa_line(text, speaker, path):
     torchaudio.save(path, wav, _NAMAA.sr)
 
 
+def edge_line(text, speaker, path):
+    """One line through Microsoft's neural Saudi voice, saved as 24 kHz mono WAV at path."""
+    import asyncio
+    import edge_tts
+    voice, rate, pitch = EDGE_VOICES[speaker]
+    mp3 = path[:-4] + ".mp3"
+
+    async def go():
+        await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(mp3)
+    for k in range(3):
+        try:
+            asyncio.run(go())
+            if os.path.getsize(mp3) < 2000:
+                raise RuntimeError("empty audio")
+            break
+        except Exception:  # noqa: BLE001 - the service drops a connection now and then
+            if k == 2:
+                raise
+            time.sleep(3 + 3 * k)
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", path],
+                   check=True)
+
+
+def lines_voices(shots, folder, line_fn, lead, gap):
+    """Per-line voices through line_fn (all lines or none), laid one after another."""
+    segments, t = [], 0.0
+    for i, s in enumerate(shots):
+        path = os.path.join(folder, f"line{i:02d}.wav")
+        line_fn(s["line"], s["speaker"], path)
+        a, b, _ = speech_span(path)
+        off = t + (lead if i == 0 else 0)
+        segments.append({"speaker": s["speaker"], "audio": path, "words": align_words(s["line"], path, a, b),
+                         "off": off, "t0": t, "t1": off + b + gap})
+        t = off + b + gap
+    total = t + 0.6
+    segments[-1]["t1"] = total
+    return segments, total
+
+
 def make_voices(shots, folder, lead=0.12, gap=0.30):
-    """Returns (segments, total, audio_path, source). Gemini first (one request per episode), NAMAA per line next."""
+    """Returns (segments, total, audio_path, source). Gemini first (one request per episode), then Microsoft's Saudi
+    neural voices per line (edge-tts), then NAMAA per line on the runner's CPU."""
     try:
         path = os.path.join(folder, "dialogue.wav")
         gemini_dialogue(shots, path)
@@ -1450,18 +1499,16 @@ def make_voices(shots, folder, lead=0.12, gap=0.30):
     except Exception as e:  # noqa: BLE001 - failover to the next voice source
         log("voices fail via gemini:", str(e)[:200])
         event("voices", "gemini", False, e)
-    segments, t = [], 0.0
-    for i, s in enumerate(shots):
-        path = os.path.join(folder, f"line{i:02d}.wav")
-        namaa_line(s["line"], s["speaker"], path)
-        a, b, _ = speech_span(path)
-        off = t + (lead if i == 0 else 0)
-        segments.append({"speaker": s["speaker"], "audio": path, "words": align_words(s["line"], path, a, b),
-                         "off": off, "t0": t, "t1": off + b + gap})
-        t = off + b + gap
-        log(f"voice {i} OK via namaa")
-    total = t + 0.6
-    segments[-1]["t1"] = total
+    try:
+        segments, total = lines_voices(shots, folder, edge_line, lead, gap)
+        log(f"voices OK via edge ({total:.1f}s)")
+        event("voices", "edge", True)
+        return segments, total, build_audio(segments, folder, total), "edge"
+    except Exception as e:  # noqa: BLE001 - failover to NAMAA on the runner itself
+        log("voices fail via edge:", str(e)[:200])
+        event("voices", "edge", False, e)
+    segments, total = lines_voices(shots, folder, namaa_line, lead, gap)
+    log(f"voices OK via namaa ({total:.1f}s)")
     event("voices", "namaa", True)
     return segments, total, build_audio(segments, folder, total), "namaa"
 
