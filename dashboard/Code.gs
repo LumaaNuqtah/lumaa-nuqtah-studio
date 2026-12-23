@@ -210,7 +210,6 @@ function usageToday_(eps, cfg) {
       { name: 'ModelScope (كل الطلبات)', used: sum.modelscope || 0, limit: lim.modelscope_day || 0 },
       { name: 'Gemini الكتابة (كل الطلبات)', used: sum.gemini_text || 0, limit: 0 },
       { name: 'Gemini TTS', used: sum.gemini_tts || 0, limit: lim.gemini_tts_day || 0 },
-      { name: 'Gemini فحص النار في الصور', used: sum.gemini_look || 0, limit: 0 },
       { name: 'Cloudflare', used: sum.cloudflare || 0, limit: 0 },
       { name: 'GitHub Actions', used: count, limit: 0, note: 'مجاني بدون حد للمستودع العام' }
     ].concat(perModel)
