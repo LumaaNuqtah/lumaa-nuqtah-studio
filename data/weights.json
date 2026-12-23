@@ -1,13 +1,15 @@
 {
- "updated": "2026-12-22 06:17",
+ "updated": "2026-12-23 06:17",
  "scored": 0,
- "first_day": 2,
+ "first_day": 3,
  "means": {
-  "fact": null,
+  "fact": 1.132,
   "story": null,
   "make": null
  },
- "counts": {},
+ "counts": {
+  "fact": 1
+ },
  "weights": {
   "fact": 40,
   "story": 40,
@@ -22,9 +24,11 @@
  "hook_means": {
   "result": null,
   "shock": null,
-  "question": null,
+  "question": 1.132,
   "challenge": null
  },
- "hook_counts": {},
+ "hook_counts": {
+  "question": 1
+ },
  "rule": "share of viewers who stayed past the opening (engaged views / views, at least 20 views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
 }
