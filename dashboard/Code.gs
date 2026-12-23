@@ -610,6 +610,7 @@ function dailyJobs_() {
 var PLAYLISTS = {
   fact: ['أسرار ومعلومات مدهشة', 'حقائق صحيحة ومدهشة عن الحيوانات والطبيعة والفضاء وجسم الإنسان والأشياء من حولنا، مع زوزو وكيكي'],
   story: ['حكايات زوزو وكيكي', 'حكايات كاملة في حلقة وحدة: حكايات عالمية، وأساطير، وحكايات عربية من جحا وكليلة ودمنة وألف ليلة وليلة، وحكايات خيالية مع زوزو وكيكي'],
+  riddle: ['ألغاز زوزو وكيكي', 'ألغاز عن الحيوانات والقطط والطبيعة: كيكي تعطي التلميحات وزوزو يخمن، والجواب الصحيح في الآخر'],
   make: ['كيف يُصنع؟', 'زوزو وكيكي يتبعون رحلة الأشياء اللي نعرفها من أصلها لين توصل جاهزة'],
   occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
   custom: ['حلقات مختارة', 'حلقات مختارة من زوزو وكيكي']
@@ -790,7 +791,7 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { fact: 40, story: 40, make: 20 };
+var BASE_WEIGHTS = { fact: 40, riddle: 30, story: 30 };  // owner 2026-12-23: riddles, legends, facts ("make" is off)
 // Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
 var BASE_HOOKS = { result: 25, shock: 25, question: 25, challenge: 25 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
