@@ -8,8 +8,8 @@ Sources (each with automatic failover to the next):
   story : Gemini only; written, reviewed by the same writer (five openings scored, logic, facts, dialect), then
           fact-checked by another Gemini model against the source text; any unsupported or exaggerated line means
           the whole story is written again. No Gemini answer = no episode (the slot retries on the next tick).
-  images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist); every shot with
-          fire is looked at by Gemini and redrawn until the children sit clearly far from the flames
+  images: ModelScope Z-Image-Turbo -> Cloudflare Workers AI FLUX-2 Klein (when CF_* secrets exist); every scene with
+          fire carries one fixed line: the children sit clearly far from it
   voices: Gemini TTS only (whole episode, 2 voices, 1 request; 3.8 Flash TTS -> 3.8 Flash-Lite TTS). No voice = no episode.
   mouths: LivePortrait lip retargeting (github.com/KwaiVGI/LivePortrait, MIT) on CPU
   meta  : Gemini writers (description + hashtags + tags) -> fixed template
@@ -1470,12 +1470,8 @@ def images_cloudflare(shots, seed, folder, setting, outfits=None):
     return out
 
 
-def day_seed():
-    return int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
-
-
-def make_images(shots, folder, setting, outfits=None, seed=None):
-    seed = day_seed() if seed is None else seed
+def make_images(shots, folder, setting, outfits=None):
+    seed = int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
     last = None
     for name, fn in (("modelscope", images_modelscope), ("cloudflare", images_cloudflare)):
         try:
@@ -1487,119 +1483,6 @@ def make_images(shots, folder, setting, outfits=None, seed=None):
             log("images fail", last[:200])
             event("images", name, False, e)
     raise RuntimeError(f"all image sources failed: {last}")
-
-
-FIRE_FAR = ("The fire is tiny and far away in the distant background, at least five meters behind the children with open "
-            "empty ground between them; Kiki and Zuzu are in the foreground, nowhere near the flames, and an adult tends it.")
-NO_FIRE = ("There is no fire, no flames, no candles, no lanterns, no embers and no burning coals anywhere in this picture; "
-           "the scene is lit by soft moonlight.")
-FIRE_LOOK_MODELS = [m.strip() for m in os.environ.get(
-    "GEM_LOOK_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest").split(",") if m.strip()]
-FIRE_LOOK_PROMPT = """This is a frame from a family cartoon with two children: a girl (Kiki) and a boy with round glasses (Zuzu).
-Look only at fire: flames, a campfire, a fireplace, a brazier, burning coals or embers.
-"fire" is true if any fire is visible. "close" is true if any fire is within about two meters of either child, right
-beside or directly behind a child, between the two children, or touching or overlapping a child in the picture.
-A small fire clearly far away in the background, much smaller than the children with open ground between, is not close.
-Reply with JSON only: {"fire": true or false, "close": true or false, "why": "one short reason"}"""
-
-
-def _yes(v):
-    return v is True or str(v).strip().lower() in ("true", "yes", "1")
-
-
-def fire_free(text):
-    """The scene or setting text without any phrase that mentions fire (split at commas, semicolons, sentence ends and
-    "with"), for the redraws without fire. A lantern is not a replacement: it has a flame too."""
-    parts = re.split(r",\s*|;\s*|\.\s+|\s+with\s+", str(text or ""))
-    return ", ".join(p.strip(" .") for p in parts if p.strip(" .") and not FIRE_WORDS.search(p))
-
-
-def gem_look(model, prompt, img_path):
-    """Gemini looks at one picture (sent small, as JPEG) and answers JSON."""
-    key = os.environ.get("GEMINI_KEY")
-    if not key:
-        raise RuntimeError("GEMINI_KEY missing")
-    img = cv2.imread(img_path)
-    if img is None:
-        raise RuntimeError(f"cannot read {img_path}")
-    k = 768 / max(img.shape[:2])
-    if k < 1:
-        img = cv2.resize(img, (round(img.shape[1] * k), round(img.shape[0] * k)), interpolation=cv2.INTER_AREA)
-    ok, jpg = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
-    body = {"contents": [{"role": "user", "parts": [
-        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpg.tobytes()).decode()}}, {"text": prompt}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 1024, "responseMimeType": "application/json"}}
-    req = urllib.request.Request(GEM_TEXT_URL.format(model), data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    use("gemini_look")
-    use("gemini:" + model)
-    try:
-        j = json.load(urllib.request.urlopen(req, timeout=120))
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"gemini HTTP {e.code}: {e.read().decode()[:200]}") from e
-    parts = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
-    txt = "".join(x.get("text", "") for x in parts if not x.get("thought"))
-    m = re.search(r"\{.*\}", txt, flags=re.S)
-    if not m:
-        raise RuntimeError("gemini gave no verdict")
-    return json.loads(m.group(0))
-
-
-def fire_verdict(img_path):
-    """(model, {"fire", "close", "why"}) from the first Gemini model that answers; raises when none can look."""
-    last = "no Gemini model"
-    for model in FIRE_LOOK_MODELS:
-        if model in _GEM_SKIP:
-            continue
-        try:
-            d = gem_look(model, FIRE_LOOK_PROMPT, img_path)
-            return model, {"fire": _yes(d.get("fire")), "close": _yes(d.get("close")), "why": str(d.get("why") or "")[:160]}
-        except Exception as e:  # noqa: BLE001 - the next model looks instead
-            last = f"{model}: {e}"
-            event("firecheck", model, False, e)
-            if re.search(r"HTTP (400|403|404|429)", str(e)):
-                _GEM_SKIP.add(model)
-            if re.search(r"free tier is not available|PERMISSION_DENIED|API_KEY_INVALID", str(e)):
-                _GEM_SKIP.update(TEXT_MODELS + FIRE_LOOK_MODELS)
-    raise RuntimeError(f"fire check unavailable: {last}")
-
-
-def check_fire(shots, images, folder, setting, outfits=None):
-    """Every shot whose scene has fire is looked at by Gemini. Fire close to a child: the shot is redrawn once with the
-    fire pushed far into the background, then up to twice with no fire at all (the picture model often ignores
-    "far"); still close after that, the episode stops. Returns counts for the report."""
-    stats = {"looked": 0, "redrawn": 0, "without_fire": 0, "model": ""}
-    for i, shot in enumerate(shots):
-        if FIRE_DISTANCE not in str(shot.get("scene") or ""):
-            continue
-        tries = 0
-        while True:
-            model, d = fire_verdict(images[i])
-            stats["looked"] += 1
-            stats["model"] = model
-            if not (d["fire"] and d["close"]):
-                break
-            tries += 1
-            log(f"shot {i}: fire close to the children ({d['why']}), redraw {tries}")
-            event("firecheck", model, False, f"shot {i}: {d['why']}")
-            if tries > 3:
-                raise RuntimeError(f"shot {i}: fire stays close to the children after 3 redraws")
-            if tries == 1:
-                scene, place = shot["scene"].replace(FIRE_DISTANCE, FIRE_FAR), setting
-            else:
-                scene = (fire_free(shot["scene"].replace(FIRE_DISTANCE, "")) + ". " + NO_FIRE).lstrip(". ")
-                place = fire_free(setting) or "a Saudi desert at night under the stars"
-                stats["without_fire"] += 1
-            tmp = os.path.join(folder, f"redraw{i:02d}")
-            os.makedirs(tmp, exist_ok=True)
-            got, _ = make_images([dict(shot, scene=scene)], tmp, place, outfits, seed=day_seed() + 1000 * tries + i)
-            os.replace(got[0], images[i])
-            shutil.rmtree(tmp, ignore_errors=True)
-            stats["redrawn"] += 1
-    if stats["looked"]:
-        event("firecheck", stats["model"], True,
-              f"{stats['looked']} looks, {stats['redrawn']} redrawn, {stats['without_fire']} without fire")
-    return stats
 
 
 # ---------------------------------------------------------------- voices
@@ -2693,7 +2576,6 @@ def run_stage(stage, folder):
             shots = story["shots"]
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
-                st["fire_check"] = check_fire(shots, st["images"], folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
                 cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
                 segs, total, audio, src = make_voices(shots + [cta], folder)
@@ -2754,7 +2636,7 @@ def write_report(folder, story, st):
         "hook_options": st.get("hook_options", []), "hook_pick": st.get("hook_pick"),
         "cold_open": st.get("cold_open"), "hookcheck": st.get("hookcheck"),
         "talking_mouths": sum(1 for m in st["mouths"][:len(story["shots"])] if m), "sources": st["sources"],
-        "factcheck": st.get("factcheck"), "fire_check": st.get("fire_check"),
+        "factcheck": st.get("factcheck"),
         "description": meta["description"], "hashtags": meta["hashtags"], "tags": meta.get("tags", []),
         "keywords_seen": meta.get("keywords_seen", []),
         "lines": [{"speaker": s["speaker"], "line": s["line"]} for s in story["shots"]],
