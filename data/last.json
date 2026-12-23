@@ -1,362 +1,334 @@
 {
- "title": "أثقل حيوان في أمريكا الشمالية يفاجئ زوزو؟",
- "topic": "زوزو يندهش من بيسون أمريكي ضخم في الكشتة، وكيكي تكشف إنه أثقل حيوان بري في أمريكا الشمالية، ووزنه يوصل ١٢٧٠ كيلو — ثقيل مثل سيارة صغيرة!",
- "kind": "fact",
+ "title": "وحش بحيرة لوخ نس ظهر قدامنا بالصحراء!",
+ "topic": "بحيرة مية وسط البرد طلعت تتحرك وتطلع رقبة طويلة مثل الديناصور، وكيكي تكشف لزوزو إنه أسطورة وحش لوخ نس الاسكتلندية لكن بصيغة بحيرة صحراوية فيها مجسم آلي ذكي!",
+ "kind": "story",
  "audience": "kids",
  "occasion": [],
- "calendar": "اليوم الثلاثاء 2026-12-22 (13/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.39,
+ "calendar": "اليوم الأربعاء 2026-12-23 (14/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.34,
  "outfits": {
-  "kiki": "Yellow jacket over white t-shirt, jeans shorts, small shawl, and a warm beanie",
-  "zuzu": "Green hoodie, brown shorts, small fur vest, red-and-white shemagh wrapped around his head"
+  "kiki": "A cozy yellow winter jacket over a white t-shirt, a small warm scarf, and dark trousers",
+  "zuzu": "A green winter hoodie with a warm brown fleece vest, round glasses, and dark pants"
  },
- "history_count": 14,
+ "history_count": 15,
  "trends_used": 12,
  "search_trends": [
-  "فاكهة شتوية يتساءلون عن فوائدها",
-  "موجة مناخية قوية تقترب من ذروتها",
-  "تخريج دفعة كبيرة من التخصصات الجوية",
-  "لاعب شاب يتألق في مباراة كبيرة"
+  "الكل يتابع مباراة كبيرة الليلة",
+  "صفقات الشتاء تشتعل بين الأندية",
+  "موجة برد مفاجئة تجتاح المنطقة",
+  "نتائج الاختبارات طلعت"
  ],
  "fx": {
-  "t": 15.195,
-  "emoji": "face_screaming_in_fear.png",
+  "t": 17.042,
+  "emoji": "exploding_head.png",
   "sfx": "boing2.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
  "slot": "s2",
- "created": "2026-12-22T22:08:21+03:00",
- "seconds": 23.9,
+ "created": "2026-12-23T20:44:11+03:00",
+ "seconds": 26.5,
  "shots": 6,
- "hook": "result",
- "seed": "سر|fe4cd4b248|رقم قياسي أو شي ما يسويه غيره (إذا مذكور في النص)",
- "subject": "American bison",
- "formula": "تحذير مباشر من خطأ شائع يرتكبه الملايين عند تناول عشبة معينة.",
+ "hook": "shock",
+ "seed": "أسطورة|lb9f7e95f5|الحكاية تصير اليوم في مدينة سعودية بنفس الأحداث",
+ "subject": "Loch Ness Monster",
+ "formula": "النهاية أولاً وعبرة مؤثرة",
  "hook_options": [
   {
-   "line": "هذا البيسون الأمريكي أثقل من سيارة صغيرة!",
+   "line": "هذا الديناصور الطويل طلع فجأة بنص بحيرة المية!",
    "score": 6
   },
   {
-   "line": "حيوان واحد أثقل من سيارة كاملة، وش هو؟",
+   "line": "تعال شف هذا الوحش الطويل طلع وسط البر!",
    "score": 9
   },
   {
-   "line": "وزنه ألف ومئتين وسبعين كيلو، وش تتوقعون؟",
+   "line": "مستحيل تشوف وحش بحيرة لوخ نس هنا بالصحراء!",
    "score": 8
   },
   {
-   "line": "أثقل حيوان بري في أمريكا الشمالية كلها!",
-   "score": 7
-  },
-  {
-   "line": "لو شفت هذا الحيوان في الكشتة وش بتسوي؟",
+   "line": "ليه طلع وحش البحيرة الشهير عندنا بالبر اليوم؟",
    "score": 8
   },
   {
-   "line": "حيوان ضخم يقدر يتحمل برد شديد، من هو؟",
-   "score": 7
+   "line": "لحظة ظهور أغرب كائن أسطوري قدام خيمتنا بالليل!",
+   "score": 9
+  },
+  {
+   "line": "وش جاب أشهر وحش بالعالم وسط رمال الصحراء؟",
+   "score": 9
   }
  ],
  "hook_pick": 1,
- "cold_open": {
-  "from": 14.0,
-  "seconds": 1.7
- },
+ "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.029496,
-  "sound_at": 0,
-  "candidate": 1.75
+  "motion": 0.024809,
+  "sound_at": 0.1205,
+  "candidate": 17.125
  },
- "talking_mouths": 5,
+ "talking_mouths": 3,
  "sources": {
-  "idea": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-  "story": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "idea": "gemini-3.5-flash-lite",
+  "story": "gemini-3.5-flash-lite",
   "images": "modelscope",
-  "voices": "namaa",
-  "mouths": "liveportrait 5/6",
-  "meta": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+  "voices": "gemini",
+  "mouths": "liveportrait 3/6",
+  "meta": "gemini-3.5-flash-lite"
  },
- "description": "حيوان واحد بس أثقل من سيارة كاملة! تعالوا نشوف زوزو وش صار له مع البيسون الضخم في الكشتة. وأنت لو شفت بيسون قدامك وش بتسوي؟",
+ "factcheck": {
+  "model": "gemini-3.5-flash-lite",
+  "rewrites": 0
+ },
+ "description": "طلع لنا كائن غريب برقبته الطويلة وسط الصحراء وكأننا في بحيرة اسطورة اسكتلندية! تتوقعون وش الكائن اللي بنشوفه بكره بالبر؟",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#البيسون",
-  "#معلومات_غريبة",
-  "#هل_تعلم"
+  "#اساطير",
+  "#قصص"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
   "انيميشن سعودي",
-  "هل تعلم",
-  "معلومات غريبة",
-  "البيسون",
-  "اثقل حيوان",
-  "اثقل حيوان في امريكا الشمالية"
+  "حكايات",
+  "اساطير",
+  "قصص",
+  "حكاية"
  ],
  "keywords_seen": [
-  "هل تعلم",
-  "هل تعلم له سميا",
-  "هل تعلمين ماذا فعلت اليوم",
-  "هل تعلم اصاله",
-  "هل تعلم ماذا فعلت اليوم",
-  "هل تعلم كم احبك",
-  "هل تعلم ان الاسد ملك الغابه",
-  "هل تعلم طيور الجنة",
-  "هل تعلمين اي حزن يبعث المطر",
-  "هل تعلمون تحيتي",
-  "معلومات غريبة",
-  "معلومات غريبة عن الحيوانات",
-  "معلومات غريبة عن العالم",
-  "معلومات غريبة ومرعبة",
-  "معلومات غريبة عن الفضاء"
+  "قصص",
+  "قصص الانبياء",
+  "قصص فارس",
+  "قصص رون",
+  "قصص وليد",
+  "قصص اطفال",
+  "قصص رعب",
+  "قصص في وار",
+  "قصص توكا بوكا",
+  "قصص وحكايات",
+  "حكاية ناي",
+  "حكاية لعبة",
+  "حكاية الابطال",
+  "حكاية جزيرة",
+  "حكاية ليلة"
  ],
  "lines": [
   {
-   "speaker": "zuzu",
-   "line": "حيوان واحد أثقل من سيارة كاملة، وش هو؟"
-  },
-  {
    "speaker": "kiki",
-   "line": "هذا البيسون، وزنه يوصل ألف ومئتين وسبعين كيلو."
+   "line": "تعال شف هذا الوحش الطويل طلع وسط البر!"
   },
   {
    "speaker": "zuzu",
-   "line": "معقولة؟ يعني أثقل من سيارة كاملة؟"
+   "line": "يا ساتر وش جاب وحش لوخ نس عندنا بالصحراء؟"
   },
   {
    "speaker": "kiki",
-   "line": "إيه، وهو أثقل حيوان بري في أمريكا الشمالية كلها."
+   "line": "مو وحش حقيقي يا زوزو هذا مجسم آلي ذكي!"
   },
   {
    "speaker": "zuzu",
-   "line": "ما شاء الله! وكمان يتحمل البرد الشديد؟"
+   "line": "أفا وأنا تحمست وقعدت أدور على الأساطير القديمة!"
   },
   {
    "speaker": "kiki",
-   "line": "وش رأيك، لو شفت بيسون في الكشتة وش بتسوي؟"
+   "line": "حتى لو مجسم يبقى أغرب كائن أسطوري زرناه الليلة!"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "تتوقعون وش الكائن الأسطوري اللي بنشوفه بكره بالبر؟"
   }
  ],
  "timing": {
-  "story": 33.7,
-  "images": 35.3,
-  "voices": 261.3,
-  "mouths": 185.0,
-  "video": 44.0
+  "story": 94.3,
+  "images": 38.8,
+  "voices": 19.2,
+  "mouths": 101.0,
+  "video": 40.1
  },
  "usage": {
-  "modelscope": 45,
-  "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 2,
-  "modelscope:deepseek-ai/DeepSeek-V4-Pro": 2,
-  "modelscope:moonshotai/Kimi-K3.1-Pro": 2,
-  "modelscope:Qwen-Ambassador/Qwen4-Max": 2,
-  "modelscope:zai-org/GLM-5.2": 2,
-  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 7,
-  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1214": 2,
-  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash": 2,
-  "modelscope:Qwen/Qwen3.5-397B-A17B": 2,
-  "modelscope:Qwen-Ambassador/Qwen3.8-Max": 2,
-  "modelscope:Qwen-Ambassador/Qwen3.7-Max": 2,
-  "modelscope:MiniMax/MiniMax-M3": 2,
-  "modelscope:stepfun-ai/Step-5-Preview": 2,
-  "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 2,
-  "gemini_video": 8,
-  "gemini:gemini-3.8-flash": 4,
+  "modelscope": 27,
+  "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
+  "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
+  "modelscope:moonshotai/Kimi-K3.1-Pro": 1,
+  "modelscope:Qwen-Ambassador/Qwen4-Max": 1,
+  "modelscope:zai-org/GLM-5.2": 1,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 2,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1214": 1,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash": 1,
+  "modelscope:Qwen/Qwen3.5-397B-A17B": 1,
+  "modelscope:Qwen-Ambassador/Qwen3.8-Max": 1,
+  "modelscope:Qwen-Ambassador/Qwen3.7-Max": 1,
+  "modelscope:MiniMax/MiniMax-M3": 1,
+  "modelscope:stepfun-ai/Step-5-Preview": 1,
+  "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
+  "gemini_video": 5,
+  "gemini:gemini-3.5-flash-lite": 9,
+  "gemini:gemini-3.8-flash": 2,
   "gemini:gemini-3.6-flash": 2,
   "gemini:gemini-flash-latest": 2,
-  "gemini:gemini-3.5-flash-lite": 2,
-  "gemini_text": 2,
+  "gemini_text": 10,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
-  "gemini_tts": 1
+  "gemini_tts": 1,
+  "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-22T22:08:02+03:00",
+   "t": "2026-12-23T20:42:51+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no access); zai-org/GLM-5.2 (no provider); deepseek-ai/DeepSeek-V4.1-Flash-1214 (429); deepsee"
   },
   {
-   "t": "2026-12-22T22:08:02+03:00",
+   "t": "2026-12-23T20:42:52+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "14 episodes"
+   "note": "15 episodes"
   },
   {
-   "t": "2026-12-22T22:08:02+03:00",
+   "t": "2026-12-23T20:43:12+03:00",
    "stage": "viral",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "5 of 5 videos in 20s"
   },
   {
-   "t": "2026-12-22T22:08:03+03:00",
-   "stage": "viral",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
-  },
-  {
-   "t": "2026-12-22T22:08:03+03:00",
-   "stage": "viral",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
-  },
-  {
-   "t": "2026-12-22T22:08:03+03:00",
+   "t": "2026-12-23T20:43:24+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
+   "note": "gemini-3.5-flash-lite: Expecting property name enclosed in double quotes: line 60 column 7 (char 2828)"
   },
   {
-   "t": "2026-12-22T22:08:03+03:00",
+   "t": "2026-12-23T20:43:24+03:00",
    "stage": "viral",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini-3.8-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
+   "note": "gemini-3.8-flash HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
   },
   {
-   "t": "2026-12-22T22:08:03+03:00",
+   "t": "2026-12-23T20:43:25+03:00",
    "stage": "viral",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "gemini-3.6-flash HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
+   "note": "gemini-3.6-flash HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
   },
   {
-   "t": "2026-12-22T22:08:03+03:00",
+   "t": "2026-12-23T20:43:25+03:00",
    "stage": "viral",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini-flash-latest HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
+   "note": "gemini-flash-latest HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
   },
   {
-   "t": "2026-12-22T22:08:03+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini-3.5-flash-lite HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgr"
-  },
-  {
-   "t": "2026-12-22T22:08:05+03:00",
+   "t": "2026-12-23T20:43:25+03:00",
    "stage": "known",
    "source": "wikipedia",
    "ok": true,
-   "note": "10 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "1 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-22T22:08:05+03:00",
-   "stage": "fact",
-   "source": "wikipedia",
-   "ok": true,
-   "note": "American bison 6000 chars"
-  },
-  {
-   "t": "2026-12-22T22:08:07+03:00",
+   "t": "2026-12-23T20:43:27+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-22T22:08:08+03:00",
+   "t": "2026-12-23T20:43:28+03:00",
    "stage": "idea",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
-  },
-  {
-   "t": "2026-12-22T22:08:10+03:00",
-   "stage": "idea",
-   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "similar 0.39"
+   "note": "similar 0.34"
   },
   {
-   "t": "2026-12-22T22:08:21+03:00",
+   "t": "2026-12-23T20:44:11+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "all lines confirmed after 0 rewrites"
+  },
+  {
+   "t": "2026-12-23T20:44:11+03:00",
    "stage": "story",
-   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-22T22:08:56+03:00",
+   "t": "2026-12-23T20:44:50+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-22T22:08:57+03:00",
+   "t": "2026-12-23T20:45:09+03:00",
    "stage": "voices",
    "source": "gemini",
-   "ok": false,
-   "note": "gemini HTTP 403: {\"error\":{\"message\":\"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavai"
-  },
-  {
-   "t": "2026-12-22T22:13:17+03:00",
-   "stage": "voices",
-   "source": "namaa",
    "ok": true,
-   "note": ""
+   "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-22T22:16:26+03:00",
+   "t": "2026-12-23T20:46:51+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "5/6 shots, still shots: [2]"
+   "note": "3/6 shots, still shots: [2, 4, 6]"
   },
   {
-   "t": "2026-12-22T22:17:10+03:00",
+   "t": "2026-12-23T20:47:32+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-22T22:17:10+03:00",
+   "t": "2026-12-23T20:47:32+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "23.9s"
+   "note": "26.5s"
   },
   {
-   "t": "2026-12-22T22:17:26+03:00",
-   "stage": "models",
-   "source": "modelscope",
-   "ok": true,
-   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1214 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no access); zai-org/GLM-5.2 (no provider); deepseek-ai/"
-  },
-  {
-   "t": "2026-12-22T22:17:26+03:00",
+   "t": "2026-12-23T20:47:32+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "50 phrases"
   },
   {
-   "t": "2026-12-22T22:17:26+03:00",
+   "t": "2026-12-23T20:47:32+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio"
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-22T22:17:29+03:00",
+   "t": "2026-12-23T20:47:32+03:00",
    "stage": "meta",
-   "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-23T20:47:33+03:00",
+   "stage": "meta",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-23T20:47:39+03:00",
+   "stage": "meta",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "9 tags, 12 off-topic dropped"
+   "note": "8 tags, 4 off-topic dropped"
   }
  ]
 }
