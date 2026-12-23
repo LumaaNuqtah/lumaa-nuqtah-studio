@@ -58,12 +58,23 @@ FACT_ANGLES = [
     "فايدة له ما نتوقعها للإنسان أو الطبيعة",
 ]
 
-# Which library a tale episode comes from; "fantasy" keeps the open-ended place + thing + twist mixes.
+# Riddles take their answer from library/fact (a well-known animal or thing of nature) and their clues from its article.
+RIDDLE_ANGLES = [
+    "كيكي تعطي زوزو ثلاث تلميحات، كل وحدة أوضح من اللي قبلها",
+    "زوزو يخمن بعد كل تلميحة، ويقرب من الجواب شوي شوي",
+    "اللغز يبدأ بأغرب صفة فيه، وبعدها تلميحات عن شكله ومكان عيشه",
+    "تحدي: مين يعرف الجواب أول، زوزو ولا المشاهدين؟",
+    "اللغز على لسانه هو: أنا مين؟ وكيكي تقرأ تلميحاته",
+    "تلميحات عن أكله وبيته وحركته، والجواب في الآخر",
+]
+
+# Which library a tale episode comes from (owner 2026-12-23: legends first); "fantasy" (open-ended place + thing +
+# twist mixes) is off.
 STORY_POOLS = {
-    "fantasy": ("خيالية", 15),
-    "world": ("عالمية", 25),
-    "legend": ("أسطورة", 30),
-    "arab": ("عربية", 30),
+    "fantasy": ("خيالية", 0),
+    "world": ("عالمية", 20),
+    "legend": ("أسطورة", 60),
+    "arab": ("عربية", 20),
 }
 
 _CACHE = {}

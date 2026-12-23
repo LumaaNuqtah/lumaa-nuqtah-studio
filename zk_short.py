@@ -23,7 +23,7 @@ Ideas: every episode is an amazing true fact (subject from library/fact, facts t
 Env: MS_TOKEN, GEMINI_KEY (required), CF_ACCOUNT_ID + CF_API_TOKEN (optional), OUT_DIR (default ./out),
      EP_DIR (episode folder for --stage), TOPIC (owner's own idea), SLOT, LP_DIR, GH_TOKEN + GITHUB_REPOSITORY (history)
 """
-import base64, datetime, html, json, os, random, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, html, itertools, json, os, random, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 import cv2
@@ -275,7 +275,7 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 الوقت والمناسبة: {calendar}
 {formula_rule}الشروط:
 - {hook_rule} بدون تحية ولا تمهيد ولا شرح، والمشاهد يفهم من أول ثانية وش الشي المدهش.
-- مشهد اللقطة الأولى يُظهر الشي المدهش نفسه (الحيوان أو الكائن أو الشي أو لحظة الحكاية) كبير وقريب وواضح ووسط حركة، وزوزو وكيكي مندهشين بتعابير قوية.
+- {first_shot_rule}
 - كل سطر يزيد شيء جديد أو يكشف طبقة أعمق أو يفتح سؤال، حتى ما يحس المشاهد إن الحلقة خلصت قبل النهاية.
 - ممنوع المقالب والنكت المفتعلة والمواقف اللي ما لها منطق: الدهشة تجي من المعلومة أو الحكاية نفسها، وأي ضحكة تكون طبيعية من ردة فعل زوزو.
 {tone_rules}
@@ -290,7 +290,7 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 - لازم طفل سعودي عمره 8 سنين يفهم الحلقة من أول مرة يسمعها: أول سطر يقول بوضوح وش الموضوع، كل سطر جملة قصيرة كاملة المعنى بكلمات يومية، وكل سطر مربوط باللي قبله (سؤال ثم جواب ثم اكتشاف)، والنهاية واضحة.
 - أي اسم غريب (كائن أو مكان أو شي) ينقال باسمه العربي المعروف، ويتعرّف أول ما ينذكر بكلمتين أو ثلاث (مثل: «الفينيق، الطائر الأسطوري»)، وما يكون في الحلقة أكثر من اسم غريب واحد.
 - الحياة السعودية تظهر في الحلقة بشكل طبيعي حسب الوقت (الكشتة وشبّة النار والسمر، الدلة والقهوة والتمر، الفروة، المطر، البحر، المصايف...) إذا كانت تناسب الموضوع. الحكاية أو الأسطورة من ثقافة ثانية تنحكى في عالمها وزمانها، وما تنحط داخل الكشتة أو البيت السعودي بدون معنى.
-- النار جزء من حياتنا في الشتاء (شبّة الكشتة، الدلة على الجمر، المدفأة)، تظهر في المشاهد والكلام عادي، والكبار هم اللي يشعلونها ويتعاملون معها، وزوزو وكيكي يجلسون حولها بمسافة: ما يشعلونها ولا يلعبون فيها ولا يلمسونها.
+- النار جزء من حياتنا في الشتاء (شبّة الكشتة، الدلة على الجمر، المدفأة)، تُذكر في الكلام عادي، والكبار هم اللي يشعلونها ويتعاملون معها، وزوزو وكيكي بعيد عنها: ما يشعلونها ولا يلعبون فيها ولا يلمسونها. في وصف المكان والمشاهد بالإنجليزية لا تحط النار جنب الطفلين؛ النار صغيرة وبعيدة جنب الخيمة.
 - المحتوى آمن تماماً ولا يتأذى منه أحد إذا قلده طفل: ممنوع الكهرباء والأدوية والكريمات والبهارات على الجسم والسكاكين والسلاح والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
 - ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
 - أي معلومة تُذكر لازم تكون صحيحة 100% ومذكورة في المصادر، وممنوع الأرقام الدقيقة إلا المشهورة والمؤكدة.
@@ -312,7 +312,7 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 
 REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعودية عائلية «زوزو وكيكي» (معلومات مدهشة وحكايات وأساطير). راجع هذه الحلقة:
 {story}
-{reference}1) الهوك: اكتب 5 بدايات بديلة لسطر اللقطة الأولى (نفس المتكلم، كل وحدة من 5 إلى 11 كلمة)، كل وحدة تخلي اللي يقلّب الشورتس يوقف في أول ثانية: أغرب جزء في المعلومة أو الحكاية، أو سؤال محيّر، أو خبر صادم، بدون حرق الجواب كامل. قيّم البداية الأصلية والخمس من 10 بصرامة، واختر الأقوى وحطها سطر اللقطة الأولى، وإذا لزم عدّل وصف مشهدها (scene) بالإنجليزية بحيث يظهر الشي المدهش نفسه كبير وواضح ووسط حركة.
+{reference}1) الهوك: اكتب 5 بدايات بديلة لسطر اللقطة الأولى (نفس المتكلم، كل وحدة من 5 إلى 11 كلمة)، كل وحدة تخلي اللي يقلّب الشورتس يوقف في أول ثانية: أغرب جزء في المعلومة أو الحكاية، أو سؤال محيّر، أو خبر صادم، بدون حرق الجواب كامل. إذا الحلقة لغز: اسم الجواب ممنوع في العنوان والبدايات وكل سطر قبل الأخير، ووصف المشاهد قبل آخر لقطة ما يبين الجواب. قيّم البداية الأصلية والخمس من 10 بصرامة، واختر الأقوى وحطها سطر اللقطة الأولى، وإذا لزم عدّل وصف مشهدها (scene) بالإنجليزية بحيث يظهر الشي المدهش نفسه كبير وواضح ووسط حركة.
 2) المنطق: إذا فيه شي غير منطقي أو مفتعل أو قفلة ما لها معنى أو سطر حشو، صححه بحيث تصير الحلقة مفهومة ومشدودة وتستاهل المشاهدة لآخرها.
 3) الدقة: أي معلومة غير صحيحة أو مشكوك فيها بدّلها بمعلومة صحيحة 100%{ref_rule}، وممنوع الأرقام الدقيقة إلا المشهورة والمؤكدة.
 4) اللغة: صحح الإملاء والنحو، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح، هسه، دلوقتي، عايز، ليه، كده، مش) بمقابلها السعودي، واحذف أي شتيمة أو كلمة جارحة، واحذف أي حرف إنجليزي من الكلام والعنوان.
@@ -323,38 +323,32 @@ REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعود
 8) العقيدة والعادات: إذا فيها أي كلام يخالف عقيدتنا الإسلامية أو عادات المجتمع السعودي وقيمه، مثل: إن البشر أصلهم حيوان أو إن جد البشر غير آدم عليه السلام، السحر أو التنجيم أو الأبراج على إنها حقيقة، الاحتفال بأعياد غير أعيادنا (الكريسماس، الهالوين، عيد الحب)، الخمر أو الخنزير، العلاقات العاطفية، قلة احترام الوالدين والكبار، أو الاستهزاء بشي من الدين، لا تصلحها: اكتب سبب الرفض باختصار بالعربي في حقل "reject"، والحلقة كلها تنكتب من جديد. الحكايات والأساطير مسموحة ما دام واضح إنها حكاية وخيال، بدون تعظيم آلهة أو تصويرها حقيقة. ارفض فقط إذا المخالفة واضحة، وإذا ما فيها شي من هذا خل "reject" فاضي "".
 أعد JSON فقط بنفس شكل الحلقة تماماً، مع ثلاثة حقول زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0، و"reject": "" أو سبب الرفض."""
 
-FACT_PROMPT = """أنت مدقق معلومات صارم لقناة أنيميشن عائلية يتابعها أطفال. هذي حلقة جاهزة للنشر:
+FACT_PROMPT = """أنت مدقق معلومات صارم لقناة أنيميشن عائلية يتابعها أطفال. هذي حلقة معلومات جاهزة للنشر:
 {story}
 {reference}افحص العنوان وكل سطر بصرامة:
 1) أي معلومة عن العالم الحقيقي (صفة، رقم، عمر، حجم، سبب، مقارنة، مكان، مادة) لازم تكون صحيحة 100%{ref_rule}.
 2) ممنوع المبالغة والتعميم: كلمات مثل «الوحيد»، «أبداً»، «مستحيل»، «كل»، «أقدم من»، «أكبر شي في العالم» مرفوضة إذا الحقيقة أو المصدر ما يقولها بنفس القوة.
 3) الوصف لازم يكون دقيق: ممنوع تصوير الشي بشكل غلط (مثل مادة تنقال إنها قطع وهي ذرات، أو حيوان بصفة مو فيه).
-4) الحكايات والأساطير والأمثال: الخيال فيها مسموح (شي سحري، حيوان يتكلم، كنز عجيب، دلة سحرية) ما دام واضح إنها حكاية، وهذا مو خطأ: لا ترفض الخيال نفسه ولا كلمة «سحري» أو «عجيب». ارفض فقط معلومة عن العالم الحقيقي تنقال غلط، أو شي خيالي ينقال كأنه حقيقة علمية عن عالمنا{tale_rule}.
-5) الحلقة كلها لازم تكون مفهومة ومترابطة: كل سطر له معنى واضح، والأحداث مربوطة ببعض، والنهاية مفهومة.
+4) الحلقة كلها لازم تكون مفهومة ومترابطة: كل سطر له معنى واضح، والأحداث مربوطة ببعض، والنهاية مفهومة.
 إذا كل شي صحيح ودقيق ومفهوم خل "ok" true و"problems" فاضية. وإذا فيه ولا مشكلة وحدة خل "ok" false.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
 {{"ok": true أو false, "problems": [{{"line": رقم السطر يبدأ من 0 أو -1 للعنوان, "why": "المشكلة بالعربي باختصار"}}]}}"""
 
 
 def fact_check(st, plan, writer):
-    """A second Gemini model (not the one that wrote the story) checks the title and every line against the source text
-    the episode came from (the Wikipedia article for facts, the tale's own text for tales). Returns (model, problems);
-    raises when no Gemini model can do the check, so an unchecked story is never used."""
+    """A second Gemini model (not the one that wrote the story) checks the title and every line of an information
+    episode (fact, riddle, how-it-is-made) against its Wikipedia article. Tales, legends and proverbs are not checked
+    (owner's order 2026-12-23: the checker kept contradicting itself on them); they only pass the creed and customs
+    review. Returns (model, problems); raises when no Gemini model can do the check, so an unchecked fact is never used."""
     ref = (plan.get("reference") or "").strip()
-    tale = "" if ref else (plan.get("seed_note") or "").strip()
     if ref:
         reference = f"هذا النص الموسوعي اللي أخذنا منه المعلومة (بالإنجليزي):\n{ref[:6000]}\n"
         ref_rule = " وموجودة في النص الموسوعي فوق، وأي معلومة مو موجودة فيه مرفوضة حتى لو تبدو صحيحة"
-    elif tale:
-        reference = f"هذا أصل الحكاية أو الموضوع اللي انكتبت منه الحلقة:\n{tale[:4500]}\n"
-        ref_rule = " ومشهورة ومؤكدة في الموسوعات"
     else:
         reference, ref_rule = "", " ومشهورة ومؤكدة في الموسوعات"
-    tale_rule = "، وأحداثها ملتزمة بأصل الحكاية فوق" if tale else ""
     show = {"title": st.get("title", ""), "lines": [{"n": i, "speaker": NAME_AR.get(x["speaker"], x["speaker"]), "line": x["line"]}
                                                     for i, x in enumerate(st["shots"])]}
-    prompt = FACT_PROMPT.format(story=json.dumps(show, ensure_ascii=False), reference=reference, ref_rule=ref_rule,
-                                tale_rule=tale_rule)
+    prompt = FACT_PROMPT.format(story=json.dumps(show, ensure_ascii=False), reference=reference, ref_rule=ref_rule)
     order = [m for m in TEXT_MODELS if m != writer] + [m for m in TEXT_MODELS if m == writer]
     last = "no Gemini model"
     for model in order:
@@ -377,7 +371,7 @@ def fact_check(st, plan, writer):
     raise RuntimeError(f"fact check unavailable: {last}")
 
 
-from library import FACT_ANGLES, MAKE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the libraries
+from library import FACT_ANGLES, MAKE_ANGLES, RIDDLE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the libraries
 
 FACT_TONE = ("- الدهشة هي الأساس: السر ينكشف طبقة طبقة، كل سطر يخلي المشاهد يقول «معقولة؟!»، وأقوى جزء في اللقطة قبل الأخيرة، "
              "والكلام بسيط ومفهوم للطفل والكبير.")
@@ -385,24 +379,36 @@ STORY_TONE = ("- التشويق هو الأساس: الحكاية لها مشك�
               "في اللقطة قبل الأخيرة أو الأخيرة. النهاية طبيعية حسب الحكاية: مفرحة أو مدهشة أو فيها حكمة أو مضحكة، وما يلزم تكون مضحكة.")
 MAKE_TONE = ("- الدهشة هي الأساس: كل سطر خطوة حقيقية من صنع الشي تفاجئ المشاهد، بالترتيب الصحيح، "
              "والقفلة في اللقطة الأخيرة: الشي يوصل جاهز مع سؤال للمشاهدين.")
-TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE}
+RIDDLE_TONE = ("- التشويق هو الأساس: كل تلميحة صحيحة وتقرّب من الجواب وتخلي المشاهد يخمن معهم، والجواب ما ينقال ولا ينرسم قبل "
+               "آخر لقطة، ولما ينكشف يكون «آها!» واضحة.")
+TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE, "riddle": RIDDLE_TONE}
 # Length per kind: shots, total words and the seconds they make (a tale needs a little more room).
-LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 7, 46, 66, 35)}
+LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 7, 46, 66, 35), "riddle": (6, 7, 40, 58, 30)}
+# Episodes about the real world: checked line by line against their Wikipedia article (tales are not).
+INFO_KINDS = ("fact", "riddle", "make")
 
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
+# Shares of the episode kinds (owner 2026-12-23: riddles, legends and facts; facts mostly animals, cats and nature).
+# A share of 0 is off ("make" is kept for later). Learned shares from data/weights.json replace these only when the
+# dashboard learns every kind that is on.
 KINDS = {
     "fact": ("سر ومعلومة مدهشة", 40, "حلقة عن حقيقة مدهشة وصحيحة 100% عن الموضوع المحدد تحت: زوزو يسأل أو يندهش، وكيكي تكشف السر "
              "طبقة طبقة بكلام بسيط، وكل سطر يزيد الدهشة. الحقيقة المختارة تدهش طفل عمره 10 سنين وتنرسم في الصورة (شكل أو قدرة "
              "أو حركة أو رقم قياسي)، والشي يُذكر باسمه العربي المشهور اللي يعرفه الناس. ممنوع مواضيع التزاوج والتكاثر والولادة والموت "
              "والافتراس الدموي والأمراض، وممنوع المقالب والرهانات والنكت المفتعلة؛ الدهشة من الحقيقة نفسها."),
-    "story": ("حكاية", 40, "حكاية كاملة في نفس الحلقة: حكاية خيالية، أو حكاية عالمية معروفة، أو أسطورة، أو حكاية عربية "
+    "riddle": ("لغز", 30, "حلقة لغز: كيكي تطرح على زوزو لغز جوابه الموضوع المحدد تحت (حيوان أو شي من الطبيعة) بدون ما تقول اسمه. "
+               "كل سطر تلميحة صحيحة 100% من النص الموسوعي عنه (شكله، أكله، بيته، حركته، صوته، أغرب صفة فيه)، من الأصعب للأسهل، "
+               "وزوزو يخمن مرة أو مرتين غلط بشكل لطيف ومنطقي. السطر قبل الأخير يسأل المشاهدين: عرفتوه؟ والسطر الأخير يكشف الجواب "
+               "باسمه العربي المشهور مع أدهش معلومة فيه. اسم الجواب ممنوع في العنوان وفي كل سطر قبل الأخير، وممنوع يظهر في الصور قبل "
+               "آخر لقطة: الصور قبلها تبين زوزو وكيكي يفكرون مع تلميحة غامضة (ظل، أثر، بيته، أكله)، وآخر صورة تبينه كبير وواضح."),
+    "story": ("حكاية", 30, "حكاية كاملة في نفس الحلقة: حكاية خيالية، أو حكاية عالمية معروفة، أو أسطورة، أو حكاية عربية "
               "(جحا، كليلة ودمنة، ألف ليلة وليلة، قصص الأمثال): أساطير وحكايات شعبية، عجائب البحار والجزر والسفن، "
               "أشياء جامدة تتكلم أو تتحرك، حيوانات وكائنات سحرية (مثل الدجاجة اللي تبيض ذهب، السمكة اللي تحقق الأمنيات، المصباح، "
               "البساط الطاير)، كنوز ومغارات وممالك خيالية. زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. "
               "أول سطر هو أقوى لحظة مشوّقة من داخل الحكاية نفسها (مفاجأة أو سر أو خطر خيالي)، ثم تتصاعد، "
               "والذروة والنهاية في نفس الحلقة (اكتشاف أو حل أو مفاجأة أو حكمة)، وما يلزم تكون مضحكة. "
               "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وشخصياتها من الحكاية نفسها أو خيالية، بدون أشخاص حقيقيين."),
-    "make": ("كيف يُصنع", 20, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
+    "make": ("كيف يُصنع", 0, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
              "خطوة خطوة لين يوصل جاهز. كل خطوة معلومة صحيحة ومعروفة ومبسطة، بالترتيب الحقيقي، بدون أرقام دقيقة إلا المشهورة. "
              "هم يتفرجون ويسألون فقط: ما يشغّلون الآلات ولا يجربون الصنع بالبيت. الحرارة اسمها «الفرن الكبير في المصنع» "
              "بدون ذكر النار. العمال يُذكرون بالكلام فقط. أول سطر أغرب أو أدهش خطوة في الرحلة."),
@@ -670,8 +676,10 @@ def pick_kind(cal, rnd):
         return "occasion"
     if any(k <= 3 for _, k in cal["soon"]) and rnd.random() < 0.3:
         return "occasion"
-    names = list(KINDS)
+    names = [n for n in KINDS if KINDS[n][1] > 0]
     learned = load_weights()
+    if not all(n in learned for n in names):
+        learned = {}                       # the dashboard does not know every kind yet: the shares above
     return rnd.choices(names, weights=[learned.get(n, KINDS[n][1]) for n in names])[0]
 
 
@@ -806,10 +814,16 @@ def _known(pool, candidates):
     return out
 
 
-def _library_seed(label, pool, angles, seeds, rnd, gap=120):
+def _library_seed(label, pool, angles, seeds, rnd, gap=120, only=None):
     """One library entry + one way of telling it that no earlier episode used; the same entry also waits `gap` episodes.
-    The idea and the script get the entry's own text, so the episode follows the real tale."""
+    The idea and the script get the entry's own text, so the episode follows the real tale. `only` keeps the entries of
+    one group (it falls back to the whole library when that group has nothing left)."""
     items = load_pool(pool)
+    if only:
+        part = [it for it in items if only(it)]
+        recent_ids = {x.split("|")[1] for x in seeds[:gap] if x.count("|") == 2}
+        if [it for it in part if it["i"] not in recent_ids]:
+            items = part
     if not items:
         return None
     used = set(seeds)
@@ -842,9 +856,10 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120):
         name = re.sub(r"\s*\(.*?\)", "", title).strip()
         ar_clean = re.sub(r"\s*\(.*?\)", "", ar_name).strip()
         called = f"اسمه بالعربي المعروف: «{ar_clean}»" if ar_clean else "اكتب اسمه بالعربي"
+        note = (f"جواب اللغز: {name} ({called}، والمجموعة: {src}). الاسم ما ينقال إلا في آخر سطر.\nطريقة اللغز: {a}.{again}"
+                if label == "لغز" else f"موضوع الحلقة: {name} ({called}، والمجموعة: {src}).\nالزاوية: {a}.{again}")
         return {"place": label, "thing": it["i"], "twist": a, "key": f"{label}|{it['i']}|{a}", "title": name,
-                "wiki": title, "ar": ar_name,
-                "note": (f"موضوع الحلقة: {name} ({called}، والمجموعة: {src}).\nالزاوية: {a}.{again}")}
+                "wiki": title, "ar": ar_name, "note": note}
     if pool == "make":
         note = (f"الحلقة عن كيف يُصنع: {title} (اكتب اسمه بالعربي).\nالزاوية: {a}.\n"
                 f"اذكر بس الخطوات المعروفة والمؤكدة لصنعه وبالترتيب الحقيقي، ولا تخترع خطوات، وبدون أرقام دقيقة إلا المشهورة.{again}")
@@ -867,13 +882,36 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120):
             "title": title}
 
 
+CAT_RE = re.compile(r"\b(cat|cats|kitten|kittens|lion|lions|tiger|tigers|leopard|cheetah|lynx|caracal|serval|ocelot|jaguar|"
+                    r"cougar|puma)\b", re.I)
+NOT_CAT = re.compile(r"\b(sea lion|shark|seal|tamarin|flea|meat|jellyfish|antlion|fish)\b", re.I)
+
+
+def is_cat(it):
+    t = str(it.get("t") or "")
+    return it.get("s") == "حيوان" and bool(CAT_RE.search(t)) and not NOT_CAT.search(t)
+
+
+# Which subjects facts and riddles come from (owner 2026-12-23: children love animals, cats and nature).
+FACT_MIX = [
+    ("قطط", 20, is_cat),
+    ("حيوانات", 40, lambda it: it.get("s") == "حيوان" and not is_cat(it)),
+    ("طبيعة", 20, lambda it: it.get("s") == "أرض وطبيعة"),
+    ("نبات", 10, lambda it: it.get("s") == "نبات"),
+    ("علوم وأشياء", 10, lambda it: it.get("s") not in ("حيوان", "أرض وطبيعة", "نبات")),
+]
+
+
 def pick_seed(kind, hist, rnd):
     """Facts take a subject and an angle from library/fact; tales an entry from one of the libraries (world, legend,
     Arabic) or a fresh fantasy mix (the thing kept away from the last 20 episodes and the place from the last 6);
     "how is it made" an item and an angle. Occasions and the owner's own topics get no seed."""
     seeds = [h.get("seed") or "" for h in hist]
-    if kind == "fact":
-        return _library_seed("سر", "fact", FACT_ANGLES, seeds, rnd)
+    if kind in ("fact", "riddle"):
+        group = rnd.choices(FACT_MIX, weights=[g[1] for g in FACT_MIX])[0]
+        if kind == "riddle":
+            return _library_seed("لغز", "fact", RIDDLE_ANGLES, seeds, rnd, only=group[2])
+        return _library_seed("سر", "fact", FACT_ANGLES, seeds, rnd, only=group[2])
     if kind not in ("story", "make"):
         return None
     if kind == "make":
@@ -913,8 +951,12 @@ def ground_fact(seed):
         if len(ref) < 400:
             raise ValueError(f"article too short ({len(ref)})")
         event("fact", "wikipedia", True, f"{seed['wiki']} {len(ref)} chars")
-        seed["note"] += ("\nهذا نص موسوعي عنه بالإنجليزي. اختر منه حقيقة وحدة مدهشة تناسب الزاوية، تدهش طفل عمره 10 سنين "
-                         "وتنرسم في الصورة، ولا تذكر أي معلومة مو موجودة فيه:\n" + ref)
+        if seed.get("place") == "لغز":
+            seed["note"] += ("\nهذا نص موسوعي عن جواب اللغز بالإنجليزي. اختر منه 3 أو 4 تلميحات صحيحة ومدهشة تنرسم في الصورة، "
+                             "من الأصعب للأسهل، ولا تذكر أي معلومة مو موجودة فيه:\n" + ref)
+        else:
+            seed["note"] += ("\nهذا نص موسوعي عنه بالإنجليزي. اختر منه حقيقة وحدة مدهشة تناسب الزاوية، تدهش طفل عمره 10 سنين "
+                             "وتنرسم في الصورة، ولا تذكر أي معلومة مو موجودة فيه:\n" + ref)
         seed["reference"] = ref
     except Exception as e:  # noqa: BLE001 - without the article the writer uses only famous, certain facts
         event("fact", "wikipedia", False, e)
@@ -1077,7 +1119,7 @@ def viral_batch(batch):
                 src = batch[int(x.get("n") or 0) - 1]
             except (ValueError, IndexError):
                 src = {}
-            out.append({"kind": x.get("kind") if x.get("kind") in ("fact", "story", "make") else "fact",
+            out.append({"kind": x.get("kind") if x.get("kind") in ("fact", "story", "make", "riddle") else "fact",
                         "hook": c(x.get("hook"), 160), "opening_line": c(x.get("opening_line"), 160),
                         "first_second": c(x.get("first_second"), 240), "beats": [c(b, 140) for b in x["beats"][:6]],
                         "pacing": c(x.get("pacing"), 160), "ending": c(x.get("ending"), 160), "why": c(x.get("why"), 240),
@@ -1314,6 +1356,12 @@ def clean_outfits(o):
     return out
 
 
+FIRST_SHOT = {
+    "fact": "مشهد اللقطة الأولى يُظهر الشي المدهش نفسه (الحيوان أو الكائن أو الشي أو لحظة الحكاية) كبير وقريب وواضح ووسط حركة، وزوزو وكيكي مندهشين بتعابير قوية.",
+    "riddle": "مشهد اللقطة الأولى يُظهر كيكي تطرح اللغز بحماس وزوزو يفكر بتعبير قوي، مع تلميحة غامضة (ظل أو أثر أو بيته)، بدون ما يظهر الجواب نفسه.",
+}
+
+
 def make_story(plan):
     """plan: kind, idea, audience, calendar, hook (opening type), seed_note, reference, formula."""
     kind = plan["kind"]
@@ -1324,6 +1372,7 @@ def make_story(plan):
     prompt = STORY_PROMPT.format(
         kind_name=kname, kind_rules=krules, idea=plan["idea"], audience_rules=AUDIENCE[plan["audience"]],
         calendar=plan["calendar"], tone_rules=TONES.get(kind, FACT_TONE), hook_rule=HOOKS[plan.get("hook", "result")][2],
+        first_shot_rule=FIRST_SHOT.get(kind, FIRST_SHOT["fact"]),
         length_rule=(f"من {a} إلى {b} لقطات، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 5 إلى 11 كلمة، "
                      f"والمجموع الكلي للكلام بين {lo} و{hi} كلمة حتى تكون الحلقة قرابة {sec} ثانية."),
         formula_rule=(f"استلهم بناء الحلقة وإيقاعها (مو موضوعها) من هذي الوصفة اللي استخرجناها من مشاهدة شورتس ضاربة هالأسبوع:\n"
@@ -1367,20 +1416,21 @@ def make_story(plan):
                 odd = not_saudi(" ".join([st["title"]] + [x["line"] for x in st["shots"]]))
                 if odd:
                     raise ValueError(f"non-Saudi or rude word: {odd}")
-                checker, probs = fact_check(st, plan, model)
-                if probs:
-                    rewrites += 1
-                    why = "، ".join(("العنوان" if str(p.get("line")) == "-1" else f"السطر {p.get('line')}") + ": " +
-                                    re.sub(r"\s+", " ", str(p["why"])).strip()[:140] for p in probs[:4])
-                    event("factcheck", checker, False, why)
-                    raise ValueError(f"facts not confirmed: {why}")
-                event("factcheck", checker, True, f"all lines confirmed after {rewrites} rewrites")
-                fire_distance(st)
-                log("story OK", model, "| reviewed and fact-checked by", checker, "| opening", st.get("hook_pick"), "of",
-                    len(st["hooks"]), "|", st["title"])
+                checker = ""
+                if kind in INFO_KINDS:
+                    checker, probs = fact_check(st, plan, model)
+                    if probs:
+                        rewrites += 1
+                        why = "، ".join(("العنوان" if str(p.get("line")) == "-1" else f"السطر {p.get('line')}") + ": " +
+                                        re.sub(r"\s+", " ", str(p["why"])).strip()[:140] for p in probs[:4])
+                        event("factcheck", checker, False, why)
+                        raise ValueError(f"facts not confirmed: {why}")
+                    event("factcheck", checker, True, f"all lines confirmed after {rewrites} rewrites")
+                log("story OK", model, "| reviewed" + (f" and fact-checked by {checker}" if checker else ""), "| opening",
+                    st.get("hook_pick"), "of", len(st["hooks"]), "|", st["title"])
                 event("story", model, True, f"opening {st.get('hook_pick')} of {len(st['hooks'])}")
                 st["source"] = model
-                st["factcheck"] = {"model": checker, "rewrites": rewrites}
+                st["factcheck"] = {"model": checker, "rewrites": rewrites} if checker else None
                 return st
             except Exception as e:  # noqa: BLE001 - failover on any source error
                 last = f"{model}: {e}"
@@ -1397,19 +1447,42 @@ def make_story(plan):
 
 FIRE_WORDS = re.compile(r"\b(fire|fires|campfire|campfires|bonfire|bonfires|firepit|fireplace|fireplaces|flame|flames|flaming|ember|embers|"
                         r"coal|coals|blaze|heater|heaters|brazier|hearth|firewood)\b", re.I)
-FIRE_DISTANCE = ("Kiki and Zuzu sit clearly far from the fire, a safe distance of several meters away, "
-                 "with the fire small in the background behind them; an adult tends it and the children never touch it.")
+FIRE_FAR = ("Far away in the distant background, beside a small tent on the horizon, a tiny campfire glows; Kiki and Zuzu "
+            "are in the foreground on a carpet, many meters away from it, with open sand between them.")
+_F = FIRE_WORDS.pattern[3:-3]                                   # the fire words without the \b( )\b around them
+_FIRE_AS = re.compile(r",?\s*\b(?:as|while|with|where)\s+[^,.;!?]*?\b(?:" + _F + r")\b[^,.;!?]*", re.I)
+_FIRE_AT = re.compile(r",?\s*\b(?:by|near|beside|around|next to|in front of|close to|toward|towards|at|over|on|from|in|into)"
+                      r"\s+(?:(?:the|a|an|his|her|their|its)\s+)?(?:[\w-]+\s+){0,3}?(?:" + _F + r")\b"
+                      r"(?:\s+(?:glow|light|pit|area|side))?", re.I)
 
 
-def fire_distance(st):
-    """Every scene where fire shows (in the scene itself or in the episode's setting) gets one fixed line saying the two
-    children sit clearly far from it, so the picture never puts them beside the flames."""
-    in_setting = bool(FIRE_WORDS.search(str(st.get("setting") or "")))
-    for x in st.get("shots") or []:
-        scene = str(x.get("scene") or "").strip()
-        if (in_setting or FIRE_WORDS.search(scene)) and FIRE_DISTANCE not in scene:
-            x["scene"] = (scene.rstrip(". ") + ". " + FIRE_DISTANCE) if scene else FIRE_DISTANCE
-    return st
+def fire_off(text):
+    """The text without anything about fire: "by the campfire"-like phrases and "as the fire crackles"-like clauses go
+    first, then any clause still naming fire (a whole sentence when the fire is its subject)."""
+    t = _FIRE_AS.sub("", _FIRE_AT.sub("", str(text or "")))
+    keep = []
+    for sent in re.split(r"(?<=[.!?;])\s+", t):
+        parts = re.split(r",\s*", sent)
+        if parts and FIRE_WORDS.search(parts[0]):
+            continue
+        sent = ", ".join(c for c in parts if c.strip() and not FIRE_WORDS.search(c))
+        if sent.strip(" .,;"):
+            keep.append(sent.strip())
+    out = re.sub(r"\s+([,.;!?])", r"\1", " ".join(keep))
+    return re.sub(r"\s{2,}", " ", out).strip()
+
+
+def fire_away(shots, setting):
+    """What the picture model gets. It ignores "far" and draws a fire named in a shot right beside the children, so every
+    fire phrase leaves the shot descriptions and the setting, and when the episode has fire it comes back once, in the
+    setting, as a tiny campfire far away beside a tent. Returns (shots, setting, had_fire)."""
+    had = bool(FIRE_WORDS.search(str(setting or ""))) or any(FIRE_WORDS.search(str(x.get("scene") or "")) for x in shots)
+    if not had:
+        return shots, setting, False
+    out = [dict(x, scene=fire_off(x.get("scene")) or "Kiki and Zuzu sit together on a carpet, talking with lively faces")
+           for x in shots]
+    place = fire_off(setting) or "A Saudi desert at night under a starry sky"
+    return out, place.rstrip(" .") + ". " + FIRE_FAR, True
 
 
 # ---------------------------------------------------------------- images
@@ -1472,6 +1545,9 @@ def images_cloudflare(shots, seed, folder, setting, outfits=None):
 
 def make_images(shots, folder, setting, outfits=None):
     seed = int(datetime.datetime.now(RIYADH).strftime("%Y%m%d")) % 2_000_000_000
+    shots, setting, had_fire = fire_away(shots, setting)
+    if had_fire:
+        event("images", "engine", True, "fire moved out of the shots: a tiny campfire far away beside the tent")
     last = None
     for name, fn in (("modelscope", images_modelscope), ("cloudflare", images_cloudflare)):
         try:
@@ -1755,12 +1831,47 @@ FONT = "Tajawal Black"
 ACCENT = {"kiki": "#FFD21F", "zuzu": "#5BF27A"}
 NAME_AR = {"kiki": "كيكي", "zuzu": "زوزو"}
 CAP_X, CAP_Y = 540, 1470
-GROUP = 2
+# A caption shows a whole phrase (up to two rows of about 16 letters) from its first word until the next phrase starts,
+# with the word being said in the speaker's color, so a child has time to read it (2026-12-23: two words at a time
+# flashed by too fast to read).
+CAP_SIZE, CAP_ROW, CAP_ROWS, CAP_HOLD = 104, 16, 2, 0.45
 
 
 def sticker(start, end, style, pos, tags, text, layer=1):
     """One caption line: the style's black outline and shadow, placed at pos (center)."""
     return [f"Dialogue: {layer},{ass_time(start)},{ass_time(end)},{style},,0,0,0,,{{\\an5\\pos({pos[0]},{pos[1]}){tags}}}{text}"]
+
+
+def _rows(words):
+    """One row if the words fit CAP_ROW letters, else the two most even rows (None when even two rows do not fit)."""
+    if len(" ".join(words)) <= CAP_ROW:
+        return [words]
+    best = None
+    for i in range(1, len(words)):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        if len(a) <= CAP_ROW and len(b) <= CAP_ROW and (best is None or max(len(a), len(b)) < best[0]):
+            best = (max(len(a), len(b)), [words[:i], words[i:]])
+    return best[1] if best else None
+
+
+def caption_chunks(words):
+    """Splits a line's words into the fewest phrases that each fit CAP_ROWS rows, as even as possible (a one-word phrase
+    only when nothing else fits). Returns [(index of the first word, [[row words], ...]), ...]."""
+    n = len(words)
+    for c in range(1, n + 1):
+        best = None
+        for cuts in itertools.combinations(range(1, n), c - 1):
+            edges = (0,) + cuts + (n,)
+            parts = [words[edges[i]:edges[i + 1]] for i in range(c)]
+            rows = [_rows(p) for p in parts]
+            if any(r is None for r in rows):
+                continue
+            score = (sum(1 for p in parts if len(p) == 1 and n > 1), max(len(" ".join(p)) for p in parts))
+            if best is None or score < best[0]:
+                best = (score, edges, rows)
+        if best:
+            return [(best[1][i], r) for i, r in enumerate(best[2])]
+    return [(i, [[w]]) for i, w in enumerate(words)]
 
 
 def build_ass(segments, title, path):
@@ -1773,10 +1884,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{FONT},128,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,8,3,5,60,60,0,-1
+Style: Cap,{FONT},{CAP_SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,8,3,5,60,60,0,-1
 Style: Name,{FONT},64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,2,5,60,60,0,-1
 Style: Title,{FONT},92,&H004DE1FF,&H004DE1FF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,7,3,5,70,70,0,-1
-Style: Btn,{FONT},96,&H00FFFFFF,&H00FFFFFF,&H004D48E5,&H64000000,0,0,0,0,100,100,0,0,3,26,0,5,60,60,0,-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -1786,39 +1896,44 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev += sticker(0.15, 3.0, "Title", (540, 330), f"\\fad(0,280){pop}", ass_escape(title))
     gi = 0
     white = bgr("#FFFFFF")
-    for seg in segments:
+    firsts = [seg["off"] + seg["words"][0][0] if seg["words"] else None for seg in segments]
+    for si, seg in enumerate(segments):
         accent = bgr(ACCENT[seg["speaker"]])
         words = [(a, b, clean_word(w)) for a, b, w in seg["words"]]
         words = [x for x in words if x[2]]
         if not words:
             continue
-        ev += sticker(seg["off"] + words[0][0] - 0.05, seg["off"] + words[-1][1] + 0.2, "Name",
-                      (CAP_X, CAP_Y - 150), f"\\1c{accent}\\fad(120,120)", NAME_AR[seg["speaker"]])
-        for k in range(0, len(words), GROUP):
-            grp = words[k:k + GROUP]
+        nxt = next((t for t in firsts[si + 1:] if t is not None), None)      # the next line's first word
+        hold = seg["off"] + words[-1][1] + CAP_HOLD
+        hold = min(hold, nxt - 0.02) if nxt is not None else hold
+        ev += sticker(seg["off"] + words[0][0] - 0.05, hold, "Name",
+                      (CAP_X, CAP_Y - 190), f"\\1c{accent}\\fad(120,120)", NAME_AR[seg["speaker"]])
+        for chunk in caption_chunks([w for _, _, w in words]):
+            k0, rows = chunk
+            n = sum(len(r) for r in rows)
+            grp = words[k0:k0 + n]
             tilt = -3 if gi % 2 else 3
             gi += 1
+            later = k0 + n < len(words)
+            stop = seg["off"] + words[k0 + n][0] if later else hold
             for j, (a, b, _) in enumerate(grp):
                 start = seg["off"] + a
-                nxt = k + j + 1
-                end = seg["off"] + (words[nxt][0] if nxt < len(words) else b + 0.18)
-                said = " ".join(ass_escape(w) for _, _, w in grp[:j])
-                text = (f"{said} " if said else "") + f"{{\\1c{accent}}}{ass_escape(grp[j][2])}{{\\1c{white}}}"
+                end = seg["off"] + grp[j + 1][0] if j + 1 < len(grp) else stop
+                lines, m = [], 0
+                for r in rows:
+                    cells = []
+                    for w in r:
+                        cells.append(f"{{\\1c{accent}}}{ass_escape(w)}{{\\1c{white}}}" if m == j else ass_escape(w))
+                        m += 1
+                    lines.append(" ".join(cells))
+                text = "\\N".join(lines)
                 if j == 0:
-                    anim = (f"\\fscx60\\fscy60\\frz{tilt}\\t(0,110,\\fscx108\\fscy108\\frz0)"
-                            f"\\t(110,200,\\fscx100\\fscy100)")
+                    anim = (f"\\fscx70\\fscy70\\frz{tilt}\\t(0,120,\\fscx106\\fscy106\\frz0)"
+                            f"\\t(120,220,\\fscx100\\fscy100)")
                 else:
-                    anim = "\\fscx104\\fscy104\\t(0,120,\\fscx100\\fscy100)"
-                fade = "\\fad(0,90)" if j == len(grp) - 1 else ""
+                    anim = ""
+                fade = "\\fad(0,120)" if j == len(grp) - 1 else ""
                 ev += sticker(start, end, "Cap", (CAP_X, CAP_Y), f"\\1c{white}{anim}{fade}", text)
-    for seg in segments:
-        if seg.get("cta") and seg["words"]:
-            a = seg["off"] + seg["words"][0][0] + 0.25
-            b = seg.get("t1") or (seg["off"] + seg["words"][-1][1] + 1.0)
-            pulse = "".join(f"\\t({int(i * 600 + 300)},{int(i * 600 + 600)},\\fscx{108 if i % 2 == 0 else 100}"
-                            f"\\fscy{108 if i % 2 == 0 else 100})" for i in range(8))
-            ev.append(f"Dialogue: 2,{ass_time(a)},{ass_time(b)},Btn,,0,0,0,,{{\\an5\\pos(540,520)\\fscx30\\fscy30"
-                      f"\\t(0,200,\\fscx112\\fscy112)\\t(200,300,\\fscx100\\fscy100){pulse}}}اشترك")
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + "\n".join(ev) + "\n")
 
@@ -2056,58 +2171,6 @@ def mouth_flags(audio_path, segments, total):
     return held.astype(np.float32) / steps
 
 
-# ---------------------------------------------------------------- subscribe call at the end
-CTA_LINE = "اشتركوا وفعّلوا الجرس عشان يوصلكم كل جديد!"
-_BELL = None
-
-
-def bell_icon(size=300):
-    """Golden notification bell (BGRA), drawn once at 4x and downscaled for smooth edges."""
-    global _BELL
-    if _BELL is not None:
-        return _BELL
-    k = 4
-    S = size * k
-    img = np.zeros((S, S, 4), np.uint8)
-    cx = S // 2
-
-    def P(pts):
-        return np.array([[cx + x * k, y * k] for x, y in pts], np.int32)
-    body = []
-    for t in np.linspace(0, 1, 40):                       # right side of the dome, top to rim
-        body.append((95 * np.sin(t * np.pi / 2) ** 0.9 + 18 * t ** 3, 40 + 175 * t))
-    body = body + [(-x, y) for x, y in reversed(body)]
-    outline, gold, shade = (40, 30, 20, 255), (30, 200, 255, 255), (0, 150, 220, 255)
-    cv2.fillPoly(img, [P(body)], outline, cv2.LINE_AA)
-    inner = [(x * 0.9, 40 + (y - 40) * 0.94 + 8) for x, y in body]
-    cv2.fillPoly(img, [P(inner)], gold, cv2.LINE_AA)
-    cv2.ellipse(img, (cx + 40 * k, 120 * k), (22 * k, 55 * k), -8, 0, 360, shade, -1, cv2.LINE_AA)
-    cv2.ellipse(img, (cx - 45 * k, 110 * k), (12 * k, 40 * k), 12, 0, 360, (200, 250, 255, 255), -1, cv2.LINE_AA)
-    cv2.rectangle(img, (cx - 128 * k, 208 * k), (cx + 128 * k, 236 * k), outline, -1, cv2.LINE_AA)
-    cv2.rectangle(img, (cx - 120 * k, 213 * k), (cx + 120 * k, 230 * k), shade, -1, cv2.LINE_AA)
-    cv2.circle(img, (cx, 258 * k), 28 * k, outline, -1, cv2.LINE_AA)
-    cv2.circle(img, (cx, 258 * k), 21 * k, gold, -1, cv2.LINE_AA)
-    cv2.circle(img, (cx, 30 * k), 20 * k, outline, -1, cv2.LINE_AA)
-    cv2.circle(img, (cx, 30 * k), 13 * k, gold, -1, cv2.LINE_AA)
-    _BELL = cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
-    return _BELL
-
-
-def overlay_bell(frame, t):
-    """Bell drops in, then rings (swings from its top) for the subscribe call. t = seconds since it started."""
-    bell = bell_icon()
-    s = min(1.0, t / 0.25)                                      # pop in
-    scale = 0.4 + 0.6 * (1 - (1 - s) ** 3) + (0.08 * np.sin(t * 9) * np.exp(-t * 1.2) if s >= 1 else 0)
-    angle = 18 * np.sin(t * 14) * np.exp(-((t % 1.6) * 1.4))       # ring, pause, ring again
-    h, w = bell.shape[:2]
-    m = cv2.getRotationMatrix2D((w / 2, 20), angle, scale)
-    m[0, 2] += W / 2 - w / 2
-    m[1, 2] += 150
-    warped = cv2.warpAffine(bell, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-    a = warped[..., 3:4].astype(np.float32) / 255.0
-    return (frame.astype(np.float32) * (1 - a) + warped[..., :3].astype(np.float32) * a).astype(np.uint8)
-
-
 # ---------------------------------------------------------------- punchline effects
 # At the punchline: a 3D reaction emoji pops (Microsoft Fluent Emoji, MIT), the camera punches in with a short shake,
 # a cartoon sound plays (BigSoundBank and Kenney Interface Sounds, CC0) and a short Kenney "pop" lands with the emoji.
@@ -2128,7 +2191,7 @@ _EMOJI = {}
 def punch_fx(story, segments):
     """Time and assets of the punchline effect, or None if anything is missing."""
     try:
-        real = [sg for sg in segments if not sg.get("cta")]
+        real = segments
         k = min(max(int(story.get("punch") or 6), 1), len(real)) - 1
         seg = real[k]
         if not seg["words"]:
@@ -2224,7 +2287,7 @@ def hook_time(story, segments, fx):
     """Seconds into the episode of its strongest moment: the punch effect, else the end of the punch line."""
     if fx:
         return fx["t"]
-    real = [sg for sg in segments if not sg.get("cta") and sg["words"]]
+    real = [sg for sg in segments if sg["words"]]
     k = min(max(int(story.get("punch") or len(real)), 1), len(real)) - 1
     return real[k]["off"] + real[k]["words"][-1][1] - 0.2
 
@@ -2329,8 +2392,6 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None,
     total_frames = int(round(total * FPS))
     written, prev_tail, last = 0, [], None
     flags = mouth_flags(audio_path, segments, total) if mouths and any(mouths) else None
-    cta = [sg for sg in segments if sg.get("cta") and sg["words"]]
-    cta_t0 = (cta[0]["off"] + cta[0]["words"][0][0] - 0.15) if cta else None
     for i, (img_path, seg) in enumerate(zip(images, segments)):
         img = cv2.imread(img_path)
         alt = mouths[i] if mouths and mouths[i] else None
@@ -2350,15 +2411,12 @@ def render(images, segments, total, ass_path, audio_path, out_path, mouths=None,
             if fx:
                 dt = written / FPS - fx["t"]
                 fr = overlay_emoji(punch_camera(fr, dt), fx["emoji"], dt)
-            if cta_t0 is not None and written / FPS >= cta_t0:
-                fr = overlay_bell(fr, written / FPS - cta_t0)
             pr.stdin.write(fr.tobytes())
             written += 1
             last = clean
         prev_tail = tail
     while written < total_frames:
-        out = overlay_bell(last, written / FPS - cta_t0) if cta_t0 is not None else last
-        pr.stdin.write(out.tobytes())
+        pr.stdin.write(last.tobytes())
         written += 1
     pr.stdin.close()
     if pr.wait() != 0:
@@ -2414,17 +2472,20 @@ META_PROMPT = """هذه حلقة قصيرة من قناة الأنيميشن ا�
 BASE_TAGS = ["#زوزو_وكيكي", "#هل_تعلم", "#معلومات", "#كرتون_سعودي"]
 STORY_TAGS = ["#زوزو_وكيكي", "#حكايات", "#كرتون_سعودي"]
 MAKE_TAGS = ["#زوزو_وكيكي", "#كيف_يصنع", "#كرتون_سعودي"]
+RIDDLE_TAGS = ["#زوزو_وكيكي", "#ألغاز", "#كرتون_سعودي"]
 BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "هل تعلم", "معلومات غريبة"]
 STORY_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "حكايات"]
 MAKE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "كيف يصنع", "طريقة صنع"]
+RIDDLE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "ألغاز", "لغز"]
 
 # What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
 SUGGEST_SEEDS = {"story": ["قصص", "حكاية", "اساطير"], "make": ["كيف يصنع", "كيف تصنع"], "fact": ["هل تعلم", "معلومات غريبة"],
+                 "riddle": ["الغاز", "لغز", "حزورة"],
                  "occasion": ["معلومات", "قصص"], "custom": ["هل تعلم", "معلومات"]}
 # Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
 GENERIC_TAG_WORDS = set("""كرتون انيميشن أنيميشن سعودي سعوديه سعودية زوزو كيكي وكيكي شورتس معلومات معلومه معلومة غريبه غريبة
 تعلم هل قصص قصه قصة عائلي عائلية عائليه حكايه حكاية حكايات مغامره مغامرة مغامرات حقائق حقيقه حقيقة سر اسرار أسرار عجائب
-مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع""".split())
+مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع لغز ألغاز الغاز حزوره حزورة""".split())
 
 
 def yt_suggest(q):
@@ -2481,8 +2542,8 @@ def make_meta(story, topic, kind=""):
     lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
     kw = keyword_ideas(kind, story["title"])
     episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
-    base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS}.get(kind, BASE_KEYWORDS)
-    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS}.get(kind, BASE_TAGS)
+    base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS, "riddle": RIDDLE_KEYWORDS}.get(kind, BASE_KEYWORDS)
+    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS, "riddle": RIDDLE_TAGS}.get(kind, BASE_TAGS)
     for src, model in writers():
         if dead_writer(src, model):
             continue
@@ -2555,6 +2616,8 @@ def run_stage(stage, folder):
                 event("viral", "engine", False, e)
             hook = pick_hook(rnd)
             kind = pick_kind(cal, rnd)
+            if kind == "riddle":
+                hook = "challenge"              # a riddle opens on its question, never on its answer
             seed = ground_fact(None if kind == "custom" else pick_seed(kind, hist, rnd))
             formula = pick_formula(kind, rnd)
             idea = make_idea(cal, kind, hist, seed)
@@ -2577,18 +2640,13 @@ def run_stage(stage, folder):
             if stage == "images":
                 st["images"], st["sources"]["images"] = make_images(shots, folder, story["setting"], story.get("outfits"))
             elif stage == "voices":
-                cta = {"speaker": shots[-1]["speaker"], "line": CTA_LINE, "scene": shots[-1].get("scene", "")}
-                segs, total, audio, src = make_voices(shots + [cta], folder)
-                segs[-1]["cta"] = True
+                segs, total, audio, src = make_voices(shots, folder)
                 st.update({"segments": segs, "total": total, "audio": audio})
                 st["sources"]["voices"] = src
             elif stage == "mouths":
                 st["mouths"] = make_mouths(shots, st["images"], folder)
                 st["sources"]["mouths"] = f"liveportrait {sum(1 for m in st['mouths'] if m)}/{len(shots)}"
             elif stage == "video":
-                extra = len(st["segments"]) - len(st["images"])        # the subscribe call reuses the last shot
-                st["images"] = st["images"] + [st["images"][-1]] * max(extra, 0)
-                st["mouths"] = st["mouths"] + [st["mouths"][-1]] * max(extra, 0)
                 json.dump({"segments": st["segments"], "total": st["total"], "images": st["images"],
                            "title": story["title"], "mouths": st["mouths"]},
                           open(os.path.join(folder, "segments.json"), "w", encoding="utf-8"), ensure_ascii=False)
