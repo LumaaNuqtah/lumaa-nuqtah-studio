@@ -388,9 +388,9 @@ LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 
 INFO_KINDS = ("fact", "riddle", "make")
 
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
-# Shares of the episode kinds (owner 2026-12-23: riddles, legends and facts; facts mostly animals, cats and nature).
-# A share of 0 is off ("make" is kept for later). Learned shares from data/weights.json replace these only when the
-# dashboard learns every kind that is on.
+# Shares of the episode kinds (owner 2026-12-23: riddles, legends and facts, facts mostly animals, cats and nature;
+# 2026-12-24: "how it is made" back at its old share of 20). A share of 0 is off. Learned shares from data/weights.json
+# replace these only when the dashboard learns every kind that is on.
 KINDS = {
     "fact": ("سر ومعلومة مدهشة", 40, "حلقة عن حقيقة مدهشة وصحيحة 100% عن الموضوع المحدد تحت: زوزو يسأل أو يندهش، وكيكي تكشف السر "
              "طبقة طبقة بكلام بسيط، وكل سطر يزيد الدهشة. الحقيقة المختارة تدهش طفل عمره 10 سنين وتنرسم في الصورة (شكل أو قدرة "
@@ -408,7 +408,7 @@ KINDS = {
               "أول سطر هو أقوى لحظة مشوّقة من داخل الحكاية نفسها (مفاجأة أو سر أو خطر خيالي)، ثم تتصاعد، "
               "والذروة والنهاية في نفس الحلقة (اكتشاف أو حل أو مفاجأة أو حكمة)، وما يلزم تكون مضحكة. "
               "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وشخصياتها من الحكاية نفسها أو خيالية، بدون أشخاص حقيقيين."),
-    "make": ("كيف يُصنع", 0, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
+    "make": ("كيف يُصنع", 20, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
              "خطوة خطوة لين يوصل جاهز. كل خطوة معلومة صحيحة ومعروفة ومبسطة، بالترتيب الحقيقي، بدون أرقام دقيقة إلا المشهورة. "
              "هم يتفرجون ويسألون فقط: ما يشغّلون الآلات ولا يجربون الصنع بالبيت. الحرارة اسمها «الفرن الكبير في المصنع» "
              "بدون ذكر النار. العمال يُذكرون بالكلام فقط. أول سطر أغرب أو أدهش خطوة في الرحلة."),
