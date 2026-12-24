@@ -791,7 +791,7 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { fact: 40, riddle: 30, story: 30 };  // owner 2026-12-23: riddles, legends, facts ("make" is off)
+var BASE_WEIGHTS = { fact: 40, riddle: 30, story: 30, make: 20 };  // owner 2026-12-23/24: facts, riddles, legends, how it is made
 // Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
 var BASE_HOOKS = { result: 25, shock: 25, question: 25, challenge: 25 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
