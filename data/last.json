@@ -1,93 +1,93 @@
 {
- "title": "وحش بحيرة لوخ نس ظهر قدامنا بالصحراء!",
- "topic": "بحيرة مية وسط البرد طلعت تتحرك وتطلع رقبة طويلة مثل الديناصور، وكيكي تكشف لزوزو إنه أسطورة وحش لوخ نس الاسكتلندية لكن بصيغة بحيرة صحراوية فيها مجسم آلي ذكي!",
+ "title": "سر صندوق أبو علي الفارغ في المربعانية!",
+ "topic": "ينقض زوزو بشخصية «أبو علي» وسط عاصفة المربعانية حاملاً صندوقاً خالياً، فتتفاجأ كيكي باختفاء كنوزه وبقاء ريحة الهيل والقهوة العالقة بفروته، لتكتشف أن دفء أثره حول النار خير من غيابه ويُقال المثل.",
  "kind": "story",
- "audience": "kids",
+ "audience": "all",
  "occasion": [],
- "calendar": "اليوم الأربعاء 2026-12-23 (14/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.34,
+ "calendar": "اليوم الخميس 2026-12-24 (15/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
+ "similar": 0.36,
  "outfits": {
-  "kiki": "A cozy yellow winter jacket over a white t-shirt, a small warm scarf, and dark trousers",
-  "zuzu": "A green winter hoodie with a warm brown fleece vest, round glasses, and dark pants"
+  "kiki": "A cozy winter folklore dress with subtle golden embroidery, wrapped in a soft crimson winter shawl",
+  "zuzu": "Dressed as the legendary character Abu Ali, wearing a heavy traditional Saudi winter fur coat (Farwa) over a white thobe, a red ghutra, and his signature glasses"
  },
- "history_count": 15,
+ "history_count": 16,
  "trends_used": 12,
  "search_trends": [
   "الكل يتابع مباراة كبيرة الليلة",
-  "صفقات الشتاء تشتعل بين الأندية",
-  "موجة برد مفاجئة تجتاح المنطقة",
-  "نتائج الاختبارات طلعت"
+  "تصريحات فنية تتصدر الترند",
+  "أرقام اقتصادية جديدة تلفت الانتباه",
+  "تحذيرات رسمية من مخاطر محتملة"
  ],
  "fx": {
-  "t": 17.042,
-  "emoji": "exploding_head.png",
-  "sfx": "boing2.wav",
-  "reaction": "shock",
+  "t": 25.612,
+  "emoji": "light_bulb.png",
+  "sfx": "ding.wav",
+  "reaction": "idea",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-23T20:44:11+03:00",
- "seconds": 26.5,
- "shots": 6,
- "hook": "shock",
- "seed": "أسطورة|lb9f7e95f5|الحكاية تصير اليوم في مدينة سعودية بنفس الأحداث",
- "subject": "Loch Ness Monster",
- "formula": "النهاية أولاً وعبرة مؤثرة",
+ "slot": "s1",
+ "created": "2026-12-24T12:32:29+03:00",
+ "seconds": 31.8,
+ "shots": 7,
+ "hook": "result",
+ "seed": "عربية|ad0e9d9419|وش صار بعد نهاية الحكاية المعروفة",
+ "subject": "ريحة أبو علي ولا عدمه",
+ "formula": "سؤال محيّر",
  "hook_options": [
   {
-   "line": "هذا الديناصور الطويل طلع فجأة بنص بحيرة المية!",
+   "line": "اختفت كل كنوز أبو علي وصندوقه الفخم صار فارغ!",
    "score": 6
   },
   {
-   "line": "تعال شف هذا الوحش الطويل طلع وسط البر!",
+   "line": "خسرت كل ذهبي وفضتي في أبرد ليلة بالمربعانية!",
    "score": 9
   },
   {
-   "line": "مستحيل تشوف وحش بحيرة لوخ نس هنا بالصحراء!",
+   "line": "وش الشي اللي يسوى كل ذهب العالم بالشتاء؟",
    "score": 8
   },
   {
-   "line": "ليه طلع وحش البحيرة الشهير عندنا بالبر اليوم؟",
+   "line": "صندوق الكنز الفخم فضى بوجه أعتى عاصفة صحراوية!",
+   "score": 7
+  },
+  {
+   "line": "بعت كل ثروتي بعاصفة المربعانية والسبب صادق ومحيّر!",
    "score": 8
   },
   {
-   "line": "لحظة ظهور أغرب كائن أسطوري قدام خيمتنا بالليل!",
-   "score": 9
-  },
-  {
-   "line": "وش جاب أشهر وحش بالعالم وسط رمال الصحراء؟",
-   "score": 9
+   "line": "سرقت العاصفة كل ثروتي وصندوقي الفاخر فضى بلمحة!",
+   "score": 7
   }
  ],
  "hook_pick": 1,
- "cold_open": null,
+ "cold_open": {
+  "from": 24.41,
+  "seconds": 1.7
+ },
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.024809,
-  "sound_at": 0.1205,
-  "candidate": 17.125
+  "motion": 0.01872,
+  "sound_at": 0,
+  "candidate": 1.625
  },
- "talking_mouths": 3,
+ "talking_mouths": 5,
  "sources": {
-  "idea": "gemini-3.5-flash-lite",
-  "story": "gemini-3.5-flash-lite",
+  "idea": "gemini-3.6-flash",
+  "story": "gemini-3.6-flash",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 3/6",
-  "meta": "gemini-3.5-flash-lite"
+  "mouths": "liveportrait 5/7",
+  "meta": "gemini-3.6-flash"
  },
- "factcheck": {
-  "model": "gemini-3.5-flash-lite",
-  "rewrites": 0
- },
- "description": "طلع لنا كائن غريب برقبته الطويلة وسط الصحراء وكأننا في بحيرة اسطورة اسكتلندية! تتوقعون وش الكائن اللي بنشوفه بكره بالبر؟",
+ "factcheck": null,
+ "description": "في أبرد ليلة بالمربعانية، يرجع أبو علي ومعه صندوق فاضي بعد ما خسر كل كنوزه! وش السر الخفي اللي خلاه يضحي بكل ذهبه وفضته وسط هالعاصفة؟ شاركونا بالتعليقات وش الأشياء البسيطة اللي تدفّي شتاكم؟",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#اساطير",
-  "#قصص"
+  "#المربعانية",
+  "#حكاية"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -95,9 +95,13 @@
   "كرتون سعودي",
   "انيميشن سعودي",
   "حكايات",
-  "اساطير",
+  "المربعانية",
+  "المربعانيه",
   "قصص",
-  "حكاية"
+  "حكاية",
+  "حكايه",
+  "أبو علي",
+  "ابو علي"
  ],
  "keywords_seen": [
   "قصص",
@@ -105,52 +109,56 @@
   "قصص فارس",
   "قصص رون",
   "قصص وليد",
-  "قصص اطفال",
   "قصص رعب",
+  "قصص اطفال",
   "قصص في وار",
   "قصص توكا بوكا",
-  "قصص وحكايات",
+  "قصص جن",
   "حكاية ناي",
-  "حكاية لعبة",
   "حكاية الابطال",
   "حكاية جزيرة",
+  "حكاية لعبة",
   "حكاية ليلة"
  ],
  "lines": [
   {
-   "speaker": "kiki",
-   "line": "تعال شف هذا الوحش الطويل طلع وسط البر!"
-  },
-  {
    "speaker": "zuzu",
-   "line": "يا ساتر وش جاب وحش لوخ نس عندنا بالصحراء؟"
+   "line": "خسرت كل ذهبي وفضتي في أبرد ليلة بالمربعانية!"
   },
   {
    "speaker": "kiki",
-   "line": "مو وحش حقيقي يا زوزو هذا مجسم آلي ذكي!"
+   "line": "معقولة خسرت ذكاءك وذهبك كله وسط عاصفة المربعانية؟"
   },
   {
    "speaker": "zuzu",
-   "line": "أفا وأنا تحمست وقعدت أدور على الأساطير القديمة!"
+   "line": "بدّلت الذهب بهالفروة والقهوة عشان أرجع لكم سالم!"
   },
   {
    "speaker": "kiki",
-   "line": "حتى لو مجسم يبقى أغرب كائن أسطوري زرناه الليلة!"
+   "line": "بس الصندوق فاضي وما جبت معك ولا شي يدفّينا!"
   },
   {
    "speaker": "zuzu",
-   "line": "تتوقعون وش الكائن الأسطوري اللي بنشوفه بكره بالبر؟"
+   "line": "قربي وشمي ريحة الهيل والقهوة العالقة بفروتي الدافية!"
+  },
+  {
+   "speaker": "kiki",
+   "line": "صادق! رجعتك بالسلامة تسوى الدنيا وريحتك تدفي القلب!"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "وأنتم وش الأشياء البسيطة اللي تصنع دفء شتائكم؟"
   }
  ],
  "timing": {
-  "story": 94.3,
-  "images": 38.8,
-  "voices": 19.2,
-  "mouths": 101.0,
-  "video": 40.1
+  "story": 740.4,
+  "images": 214.4,
+  "voices": 18.5,
+  "mouths": 134.2,
+  "video": 43.4
  },
  "usage": {
-  "modelscope": 27,
+  "modelscope": 93,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:moonshotai/Kimi-K3.1-Pro": 1,
@@ -165,170 +173,148 @@
   "modelscope:MiniMax/MiniMax-M3": 1,
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
-  "gemini_video": 5,
-  "gemini:gemini-3.5-flash-lite": 9,
-  "gemini:gemini-3.8-flash": 2,
-  "gemini:gemini-3.6-flash": 2,
-  "gemini:gemini-flash-latest": 2,
-  "gemini_text": 10,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "gemini_video": 2,
+  "gemini:gemini-3.5-flash-lite": 2,
+  "gemini_text": 13,
+  "gemini:gemini-3.8-flash": 7,
+  "gemini:gemini-3.6-flash": 6,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-23T20:42:51+03:00",
+   "t": "2026-12-24T12:20:22+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no access); zai-org/GLM-5.2 (no provider); deepseek-ai/DeepSeek-V4.1-Flash-1214 (429); deepsee"
   },
   {
-   "t": "2026-12-23T20:42:52+03:00",
+   "t": "2026-12-24T12:20:22+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "15 episodes"
+   "note": "16 episodes"
   },
   {
-   "t": "2026-12-23T20:43:12+03:00",
+   "t": "2026-12-24T12:20:44+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "5 of 5 videos in 20s"
+   "note": "5 of 5 videos in 22s"
   },
   {
-   "t": "2026-12-23T20:43:24+03:00",
+   "t": "2026-12-24T12:20:54+03:00",
    "stage": "viral",
    "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini-3.5-flash-lite: Expecting property name enclosed in double quotes: line 60 column 7 (char 2828)"
-  },
-  {
-   "t": "2026-12-23T20:43:24+03:00",
-   "stage": "viral",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini-3.8-flash HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
-  },
-  {
-   "t": "2026-12-23T20:43:25+03:00",
-   "stage": "viral",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini-3.6-flash HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
-  },
-  {
-   "t": "2026-12-23T20:43:25+03:00",
-   "stage": "viral",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini-flash-latest HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
-  },
-  {
-   "t": "2026-12-23T20:43:25+03:00",
-   "stage": "known",
-   "source": "wikipedia",
    "ok": true,
-   "note": "1 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "5 of 5 videos in 11s"
   },
   {
-   "t": "2026-12-23T20:43:27+03:00",
+   "t": "2026-12-24T12:20:57+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-23T20:43:28+03:00",
+   "t": "2026-12-24T12:23:57+03:00",
    "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.34"
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-23T20:44:11+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.5-flash-lite",
+   "t": "2026-12-24T12:24:27+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "all lines confirmed after 0 rewrites"
+   "note": "similar 0.36"
   },
   {
-   "t": "2026-12-23T20:44:11+03:00",
+   "t": "2026-12-24T12:27:45+03:00",
    "stage": "story",
-   "source": "gemini-3.5-flash-lite",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-24T12:30:45+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-24T12:32:29+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-23T20:44:50+03:00",
+   "t": "2026-12-24T12:32:29+03:00",
+   "stage": "images",
+   "source": "engine",
+   "ok": true,
+   "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
+  },
+  {
+   "t": "2026-12-24T12:36:03+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-23T20:45:09+03:00",
+   "t": "2026-12-24T12:36:21+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-23T20:46:51+03:00",
+   "t": "2026-12-24T12:38:37+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "3/6 shots, still shots: [2, 4, 6]"
+   "note": "5/7 shots, still shots: [5, 6]"
   },
   {
-   "t": "2026-12-23T20:47:32+03:00",
+   "t": "2026-12-24T12:39:20+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-23T20:47:32+03:00",
+   "t": "2026-12-24T12:39:21+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "26.5s"
+   "note": "31.8s"
   },
   {
-   "t": "2026-12-23T20:47:32+03:00",
+   "t": "2026-12-24T12:39:21+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "50 phrases"
+   "note": "48 phrases"
   },
   {
-   "t": "2026-12-23T20:47:32+03:00",
+   "t": "2026-12-24T12:43:16+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+   "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-23T20:47:32+03:00",
+   "t": "2026-12-24T12:43:33+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
-  },
-  {
-   "t": "2026-12-23T20:47:33+03:00",
-   "stage": "meta",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
-  },
-  {
-   "t": "2026-12-23T20:47:39+03:00",
-   "stage": "meta",
-   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "8 tags, 4 off-topic dropped"
+   "note": "12 tags, 6 off-topic dropped"
   }
  ]
 }
