@@ -1,320 +1,356 @@
 {
- "title": "سر صندوق أبو علي الفارغ في المربعانية!",
- "topic": "ينقض زوزو بشخصية «أبو علي» وسط عاصفة المربعانية حاملاً صندوقاً خالياً، فتتفاجأ كيكي باختفاء كنوزه وبقاء ريحة الهيل والقهوة العالقة بفروته، لتكتشف أن دفء أثره حول النار خير من غيابه ويُقال المثل.",
- "kind": "story",
+ "title": "نبات عجيب اختُرعت عدسات النظارات بسبب شكله؟",
+ "topic": "بليلة المربعانية الباردة حول النار، كيكي تحيّر زوزو بلغز نبات يختبئ تحت التراب ليهزم الصقيع وتتسمّى عدسات النظارات باسمه اللاتيني، فيخمن زوزو غلط حتى ينكشف السر الشتوي الدافئ بصحن الشوربة!",
+ "kind": "riddle",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم الخميس 2026-12-24 (15/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
- "similar": 0.36,
+ "calendar": "اليوم الخميس 2026-12-24 (15/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
+ "similar": 0.31,
  "outfits": {
-  "kiki": "A cozy winter folklore dress with subtle golden embroidery, wrapped in a soft crimson winter shawl",
-  "zuzu": "Dressed as the legendary character Abu Ali, wearing a heavy traditional Saudi winter fur coat (Farwa) over a white thobe, a red ghutra, and his signature glasses"
+  "kiki": "Warm yellow padded winter jacket over a white long-sleeve shirt, dark jeans, and a knitted beanie",
+  "zuzu": "Cozy green winter hoodie with a red scarf wrapped around his neck, blue jeans, and his signature round eyeglasses"
  },
- "history_count": 16,
+ "history_count": 17,
  "trends_used": 12,
  "search_trends": [
   "الكل يتابع مباراة كبيرة الليلة",
-  "تصريحات فنية تتصدر الترند",
-  "أرقام اقتصادية جديدة تلفت الانتباه",
-  "تحذيرات رسمية من مخاطر محتملة"
+  "نتائج مباريات الدوري طلعت",
+  "أجواء حماسية قبل انطلاق البطولة",
+  "الكل ينتظر موعد عودة النجم للملاعب"
  ],
  "fx": {
-  "t": 25.612,
+  "t": 25.79,
   "emoji": "light_bulb.png",
-  "sfx": "ding.wav",
+  "sfx": "k_confirm.wav",
   "reaction": "idea",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-24T12:32:29+03:00",
- "seconds": 31.8,
+ "slot": "s2",
+ "created": "2026-12-24T19:57:11+03:00",
+ "seconds": 26.5,
  "shots": 7,
- "hook": "result",
- "seed": "عربية|ad0e9d9419|وش صار بعد نهاية الحكاية المعروفة",
- "subject": "ريحة أبو علي ولا عدمه",
- "formula": "سؤال محيّر",
+ "hook": "challenge",
+ "seed": "لغز|fa6002d694|اللغز على لسانه هو: أنا مين؟ وكيكي تقرأ تلميحاته",
+ "subject": "Lentil",
+ "formula": "حقيقة صحية يومية مفيدة",
  "hook_options": [
   {
-   "line": "اختفت كل كنوز أبو علي وصندوقه الفخم صار فارغ!",
+   "line": "تتوقع تعرف سر اللغز قبل زوزو؟ جرب معنا!",
    "score": 6
   },
   {
-   "line": "خسرت كل ذهبي وفضتي في أبرد ليلة بالمربعانية!",
+   "line": "نبات غريب غير شكل نظارتك للأبد بدون ما تدري!",
    "score": 9
   },
   {
-   "line": "وش الشي اللي يسوى كل ذهب العالم بالشتاء؟",
+   "line": "تخيل أن نظارة زوزو أخذت اسمها من حبة نبات!",
    "score": 8
   },
   {
-   "line": "صندوق الكنز الفخم فضى بوجه أعتى عاصفة صحراوية!",
-   "score": 7
+   "line": "سر عجيب يربط بين نظارتك ونبات نأكله بالشتاء!",
+   "score": 9
   },
   {
-   "line": "بعت كل ثروتي بعاصفة المربعانية والسبب صادق ومحيّر!",
+   "line": "تدري إن نظارة زوزو مسمّاة على اسم بذور صغيرة؟",
    "score": 8
   },
   {
-   "line": "سرقت العاصفة كل ثروتي وصندوقي الفاخر فضى بلمحة!",
-   "score": 7
+   "line": "فيه نبات صغير قاوم البرد وعطانا اسم عدسات النظارات!",
+   "score": 9
   }
  ],
  "hook_pick": 1,
- "cold_open": {
-  "from": 24.41,
-  "seconds": 1.7
- },
+ "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.01872,
-  "sound_at": 0,
-  "candidate": 1.625
+  "motion": 0.019903,
+  "sound_at": 0.1239,
+  "candidate": 25.75
  },
- "talking_mouths": 5,
+ "talking_mouths": 7,
  "sources": {
-  "idea": "gemini-3.6-flash",
+  "idea": "gemini-3.8-flash",
   "story": "gemini-3.6-flash",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 5/7",
+  "mouths": "liveportrait 7/7",
   "meta": "gemini-3.6-flash"
  },
- "factcheck": null,
- "description": "في أبرد ليلة بالمربعانية، يرجع أبو علي ومعه صندوق فاضي بعد ما خسر كل كنوزه! وش السر الخفي اللي خلاه يضحي بكل ذهبه وفضته وسط هالعاصفة؟ شاركونا بالتعليقات وش الأشياء البسيطة اللي تدفّي شتاكم؟",
+ "factcheck": {
+  "model": "gemini-3.5-flash-lite",
+  "rewrites": 2
+ },
+ "description": "بليلة المربعانية الباردة، كيكي تحدت زوزو بلغز نبات عجيب يختبئ تحت التراب وغير شكل النظارات للأبد!\nيا ترى تقدر تخمن وش هالنبات الشتوي الدافئ قبل ينكشف السر؟ اكتب لنا تخمينك بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#المربعانية",
-  "#حكاية"
+  "#لغز",
+  "#معلومات_عجيبة"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
-  "انيميشن سعودي",
-  "حكايات",
-  "المربعانية",
-  "المربعانيه",
-  "قصص",
-  "حكاية",
-  "حكايه",
-  "أبو علي",
-  "ابو علي"
+  "ألغاز",
+  "لغز",
+  "حزورة",
+  "نبات",
+  "معلومة عجيبة",
+  "معلومات عجيبة",
+  "نبات عجيب",
+  "عدسات النظارات"
  ],
  "keywords_seen": [
-  "قصص",
-  "قصص الانبياء",
-  "قصص فارس",
-  "قصص رون",
-  "قصص وليد",
-  "قصص رعب",
-  "قصص اطفال",
-  "قصص في وار",
-  "قصص توكا بوكا",
-  "قصص جن",
-  "حكاية ناي",
-  "حكاية الابطال",
-  "حكاية جزيرة",
-  "حكاية لعبة",
-  "حكاية ليلة"
+  "الغازات",
+  "الغازات ثاني ثانوي",
+  "لغز",
+  "لغز للاذكياء",
+  "لغز لغز",
+  "لغز رزدنت ايفل 4",
+  "لغز رزدنت ايفل 4 ريميك",
+  "لغز صعب",
+  "لغز المتحف الخاص رقم 9",
+  "لغز الشطرنج رزدنت ايفل 2",
+  "لغز الساعه رزدنت ايفل 4",
+  "لغز انشارتد 4",
+  "حزورة",
+  "حزورة فزورة",
+  "حزورة مع شطورة"
  ],
  "lines": [
   {
-   "speaker": "zuzu",
-   "line": "خسرت كل ذهبي وفضتي في أبرد ليلة بالمربعانية!"
+   "speaker": "kiki",
+   "line": "نبات غريب غير شكل نظارتك للأبد بدون ما تدري!"
   },
   {
    "speaker": "kiki",
-   "line": "معقولة خسرت ذكاءك وذهبك كله وسط عاصفة المربعانية؟"
+   "line": "نبات تبقى فلقات بذره تحت التربة ليقاوم الصقيع!"
   },
   {
    "speaker": "zuzu",
-   "line": "بدّلت الذهب بهالفروة والقهوة عشان أرجع لكم سالم!"
+   "line": "عرفتها! أظنك تقصدين بذور الجزر يا كيكي!"
   },
   {
    "speaker": "kiki",
-   "line": "بس الصندوق فاضي وما جبت معك ولا شي يدفّينا!"
-  },
-  {
-   "speaker": "zuzu",
-   "line": "قربي وشمي ريحة الهيل والقهوة العالقة بفروتي الدافية!"
+   "line": "خطأ! ينمو بقرون صغيرة وتحوي حبتين فقط!"
   },
   {
    "speaker": "kiki",
-   "line": "صادق! رجعتك بالسلامة تسوى الدنيا وريحتك تدفي القلب!"
+   "line": "وحتى عدسات النظارات سميت باسمه اللاتيني لشباهته!"
   },
   {
    "speaker": "zuzu",
-   "line": "وأنتم وش الأشياء البسيطة اللي تصنع دفء شتائكم؟"
+   "line": "معلومة عجيبة! تتوقعون عرفتوا الجواب يا أصدقاء؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "هو العدس، وعدسات النظارات سميت باسمه اللاتيني!"
   }
  ],
  "timing": {
-  "story": 740.4,
-  "images": 214.4,
-  "voices": 18.5,
-  "mouths": 134.2,
-  "video": 43.4
+  "story": 776.8,
+  "images": 38.5,
+  "voices": 17.4,
+  "mouths": 177.6,
+  "video": 27.7
  },
  "usage": {
-  "modelscope": 93,
+  "modelscope": 38,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
+  "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
   "modelscope:moonshotai/Kimi-K3.1-Pro": 1,
   "modelscope:Qwen-Ambassador/Qwen4-Max": 1,
+  "modelscope:Qwen-Ambassador/Qwen4-Max:auto": 1,
   "modelscope:zai-org/GLM-5.2": 1,
+  "modelscope:zai-org/GLM-5.1:auto": 1,
+  "modelscope:zai-org/GLM-5:auto": 1,
   "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017": 2,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1017:auto": 1,
   "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1214": 1,
+  "modelscope:deepseek-ai/DeepSeek-V4.1-Flash-1214:auto": 1,
   "modelscope:deepseek-ai/DeepSeek-V4.1-Flash": 1,
   "modelscope:Qwen/Qwen3.5-397B-A17B": 1,
   "modelscope:Qwen-Ambassador/Qwen3.8-Max": 1,
+  "modelscope:Qwen-Ambassador/Qwen3.8-Max:auto": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Max": 1,
+  "modelscope:Qwen-Ambassador/Qwen3.7-Max:auto": 1,
   "modelscope:MiniMax/MiniMax-M3": 1,
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
-  "gemini_video": 2,
-  "gemini:gemini-3.5-flash-lite": 2,
-  "gemini_text": 13,
-  "gemini:gemini-3.8-flash": 7,
+  "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
+  "gemini_text": 22,
+  "gemini:gemini-3.8-flash": 12,
   "gemini:gemini-3.6-flash": 6,
+  "gemini:gemini-flash-latest": 3,
+  "gemini:gemini-3.5-flash-lite": 1,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-24T12:20:22+03:00",
+   "t": "2026-12-24T19:44:36+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
-   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no access); zai-org/GLM-5.2 (no provider); deepseek-ai/DeepSeek-V4.1-Flash-1214 (429); deepsee"
+   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2026-12-24T12:20:22+03:00",
+   "t": "2026-12-24T19:44:36+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "16 episodes"
+   "note": "17 episodes"
   },
   {
-   "t": "2026-12-24T12:20:44+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
+   "t": "2026-12-24T19:44:38+03:00",
+   "stage": "known",
+   "source": "wikipedia",
    "ok": true,
-   "note": "5 of 5 videos in 22s"
+   "note": "13 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-24T12:20:54+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
+   "t": "2026-12-24T19:44:38+03:00",
+   "stage": "fact",
+   "source": "wikipedia",
    "ok": true,
-   "note": "5 of 5 videos in 11s"
+   "note": "Lentil 6000 chars"
   },
   {
-   "t": "2026-12-24T12:20:57+03:00",
+   "t": "2026-12-24T19:44:41+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-24T12:23:57+03:00",
+   "t": "2026-12-24T19:47:42+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-24T12:24:27+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "similar 0.36"
+   "note": "similar 0.31"
   },
   {
-   "t": "2026-12-24T12:27:45+03:00",
+   "t": "2026-12-24T19:50:31+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "السطر 0: الوصف غير دقيق؛ النص يذكر أن فلقات البذرة تبقى تحت التربة أثناء الإنبات (Hypogeal) مما يحميها من الصقيع، وليس أن النبات يقوم بـ \"دفن نفسه\"."
+  },
+  {
+   "t": "2026-12-24T19:50:31+03:00",
    "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 0: الوصف غير دقيق؛ النص يذكر أن فلقات البذرة تبقى تحت التربة أثناء الإنبات (Hypogeal) مما يحميها من الصقيع، وليس أن النبات يقوم بـ \"دفن نفسه\"."
+  },
+  {
+   "t": "2026-12-24T19:51:57+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "السطر 0: الوصف بـ «أشهر شوربة شتوية» مبالغة معلومة غير مذكورة في النص الموسوعي.، السطر 5: ادعاء أن الشوربة «تحمينا» معلومة غير موجودة في النص الموسوعي."
+  },
+  {
+   "t": "2026-12-24T19:51:57+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 0: الوصف بـ «أشهر شوربة شتوية» مبالغة معلومة غير مذكورة في النص الموسوعي.، السطر 5: ادعاء أن الشوربة «تحمينا» معلومة غير موجودة في النص الموسوعي."
+  },
+  {
+   "t": "2026-12-24T19:56:17+03:00",
+   "stage": "factcheck",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-24T12:30:45+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
+   "t": "2026-12-24T19:57:11+03:00",
+   "stage": "factcheck",
+   "source": "gemini-flash-latest",
    "ok": false,
-   "note": "The read operation timed out"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-24T12:32:29+03:00",
+   "t": "2026-12-24T19:57:11+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "all lines confirmed after 2 rewrites"
+  },
+  {
+   "t": "2026-12-24T19:57:11+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-24T12:32:29+03:00",
+   "t": "2026-12-24T19:57:11+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-24T12:36:03+03:00",
+   "t": "2026-12-24T19:57:50+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-24T12:36:21+03:00",
+   "t": "2026-12-24T19:58:07+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-24T12:38:37+03:00",
+   "t": "2026-12-24T20:01:06+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "5/7 shots, still shots: [5, 6]"
+   "note": "7/7 shots"
   },
   {
-   "t": "2026-12-24T12:39:20+03:00",
+   "t": "2026-12-24T20:01:34+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-24T12:39:21+03:00",
+   "t": "2026-12-24T20:01:34+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "31.8s"
+   "note": "26.5s"
   },
   {
-   "t": "2026-12-24T12:39:21+03:00",
+   "t": "2026-12-24T20:01:34+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "48 phrases"
+   "note": "42 phrases"
   },
   {
-   "t": "2026-12-24T12:43:16+03:00",
+   "t": "2026-12-24T20:02:30+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "The read operation timed out"
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-24T12:43:33+03:00",
+   "t": "2026-12-24T20:02:50+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "12 tags, 6 off-topic dropped"
+   "note": "11 tags, 6 off-topic dropped"
   }
  ]
 }
