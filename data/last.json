@@ -1,62 +1,62 @@
 {
- "title": "نبات عجيب اختُرعت عدسات النظارات بسبب شكله؟",
- "topic": "بليلة المربعانية الباردة حول النار، كيكي تحيّر زوزو بلغز نبات يختبئ تحت التراب ليهزم الصقيع وتتسمّى عدسات النظارات باسمه اللاتيني، فيخمن زوزو غلط حتى ينكشف السر الشتوي الدافئ بصحن الشوربة!",
+ "title": "حيوان مفترس خطير يختفي بسرعة! هل تعرفه؟",
+ "topic": "في سمرة المربعانية الباردة حول النار، كيكي تفاجئ زوزو بلغز عن مفترس خطوطه سوداء وأخت سلالته الجينية نمر الثلج، فيخمن زوزو غلط أنه ضبع، حتى ينكشف سر الببر الأسطوري!",
  "kind": "riddle",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم الخميس 2026-12-24 (15/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
- "similar": 0.31,
+ "calendar": "اليوم الجمعة 2026-12-25 (16/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
+ "similar": 0.6,
  "outfits": {
-  "kiki": "Warm yellow padded winter jacket over a white long-sleeve shirt, dark jeans, and a knitted beanie",
-  "zuzu": "Cozy green winter hoodie with a red scarf wrapped around his neck, blue jeans, and his signature round eyeglasses"
+  "kiki": "A cozy yellow winter jacket, white t-shirt, dark pants, and a warm scarf",
+  "zuzu": "A green winter hoodie, brown pants, and a small traditional Saudi farwah"
  },
- "history_count": 17,
+ "history_count": 18,
  "trends_used": 12,
  "search_trends": [
   "الكل يتابع مباراة كبيرة الليلة",
-  "نتائج مباريات الدوري طلعت",
-  "أجواء حماسية قبل انطلاق البطولة",
-  "الكل ينتظر موعد عودة النجم للملاعب"
+  "تداولات إلكترونية سريعة في السوق",
+  "إعلان غامض يشغل المتابعين",
+  "تتبع مسار هدايا العيد على الخريطة"
  ],
  "fx": {
-  "t": 25.79,
-  "emoji": "light_bulb.png",
-  "sfx": "k_confirm.wav",
-  "reaction": "idea",
+  "t": 21.955,
+  "emoji": "exploding_head.png",
+  "sfx": "block.wav",
+  "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-24T19:57:11+03:00",
- "seconds": 26.5,
+ "slot": "s1",
+ "created": "2026-12-25T12:47:34+03:00",
+ "seconds": 26.1,
  "shots": 7,
  "hook": "challenge",
- "seed": "لغز|fa6002d694|اللغز على لسانه هو: أنا مين؟ وكيكي تقرأ تلميحاته",
- "subject": "Lentil",
- "formula": "حقيقة صحية يومية مفيدة",
+ "seed": "لغز|fc99eec666|اللغز يبدأ بأغرب صفة فيه، وبعدها تلميحات عن شكله ومكان عيشه",
+ "subject": "Tiger",
+ "formula": "استشهادات قصصية ملهمة من التراث الصبري",
  "hook_options": [
   {
-   "line": "تتوقع تعرف سر اللغز قبل زوزو؟ جرب معنا!",
-   "score": 6
+   "line": "تتوقع تعرف السر قبل زوزو؟ عندك ثلاث ثواني!",
+   "score": 5
   },
   {
-   "line": "نبات غريب غير شكل نظارتك للأبد بدون ما تدري!",
+   "line": "هذا الحيوان المفترس فقد أكثر من نصف بيئته!",
    "score": 9
   },
   {
-   "line": "تخيل أن نظارة زوزو أخذت اسمها من حبة نبات!",
+   "line": "مفترس ضخم يعيش وحيداً فهل تعرف اسمه؟",
    "score": 8
   },
   {
-   "line": "سر عجيب يربط بين نظارتك ونبات نأكله بالشتاء!",
-   "score": 9
-  },
-  {
-   "line": "تدري إن نظارة زوزو مسمّاة على اسم بذور صغيرة؟",
+   "line": "قط عملاق وخطير يختفي من الغابات تدريجياً!",
    "score": 8
   },
   {
-   "line": "فيه نبات صغير قاوم البرد وعطانا اسم عدسات النظارات!",
-   "score": 9
+   "line": "حيوان خطير له خطوط سوداء فمن يكون؟",
+   "score": 7
+  },
+  {
+   "line": "أشرس صياد في الغابات يواجه خطراً عظيماً!",
+   "score": 8
   }
  ],
  "hook_pick": 1,
@@ -66,28 +66,27 @@
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.019903,
-  "sound_at": 0.1239,
-  "candidate": 25.75
+  "motion": 0.021094,
+  "sound_at": 0.1281,
+  "candidate": 22.0
  },
- "talking_mouths": 7,
+ "talking_mouths": 6,
  "sources": {
-  "idea": "gemini-3.8-flash",
-  "story": "gemini-3.6-flash",
+  "idea": "gemini-3.6-flash",
+  "story": "gemini-3.5-flash-lite",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 7/7",
-  "meta": "gemini-3.6-flash"
+  "mouths": "liveportrait 6/7",
+  "meta": "gemini-3.8-flash"
  },
  "factcheck": {
-  "model": "gemini-3.5-flash-lite",
-  "rewrites": 2
+  "model": "gemini-3.8-flash",
+  "rewrites": 4
  },
- "description": "بليلة المربعانية الباردة، كيكي تحدت زوزو بلغز نبات عجيب يختبئ تحت التراب وغير شكل النظارات للأبد!\nيا ترى تقدر تخمن وش هالنبات الشتوي الدافئ قبل ينكشف السر؟ اكتب لنا تخمينك بالتعليقات!",
+ "description": "في سمرة المربعانية الباردة كيكي فاجأت زوزو بلغز عن مفترس غامض وخطير، وزوزو كالعادة جاب العيد بتخمينه!\nتتوقعون تعرفون وش هو هذا الحيوان قبل ما يكشفه زوزو؟ شاركونا توقعاتكم بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#لغز",
-  "#معلومات_عجيبة"
+  "#لغز"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -96,68 +95,65 @@
   "ألغاز",
   "لغز",
   "حزورة",
-  "نبات",
-  "معلومة عجيبة",
-  "معلومات عجيبة",
-  "نبات عجيب",
-  "عدسات النظارات"
+  "حيوان مفترس",
+  "الببر"
  ],
  "keywords_seen": [
   "الغازات",
-  "الغازات ثاني ثانوي",
   "لغز",
-  "لغز للاذكياء",
   "لغز لغز",
   "لغز رزدنت ايفل 4",
+  "لغز للاذكياء",
   "لغز رزدنت ايفل 4 ريميك",
-  "لغز صعب",
   "لغز المتحف الخاص رقم 9",
+  "لغز صعب",
   "لغز الشطرنج رزدنت ايفل 2",
   "لغز الساعه رزدنت ايفل 4",
   "لغز انشارتد 4",
   "حزورة",
   "حزورة فزورة",
-  "حزورة مع شطورة"
+  "حزورة مع شطورة",
+  "حزورة لطفية"
  ],
  "lines": [
   {
    "speaker": "kiki",
-   "line": "نبات غريب غير شكل نظارتك للأبد بدون ما تدري!"
-  },
-  {
-   "speaker": "kiki",
-   "line": "نبات تبقى فلقات بذره تحت التربة ليقاوم الصقيع!"
+   "line": "هذا الحيوان المفترس فقد أكثر من نصف بيئته!"
   },
   {
    "speaker": "zuzu",
-   "line": "عرفتها! أظنك تقصدين بذور الجزر يا كيكي!"
+   "line": "أنا جاهز! هل هو حيوان مفترس يعيش في الغابات؟"
   },
   {
    "speaker": "kiki",
-   "line": "خطأ! ينمو بقرون صغيرة وتحوي حبتين فقط!"
-  },
-  {
-   "speaker": "kiki",
-   "line": "وحتى عدسات النظارات سميت باسمه اللاتيني لشباهته!"
+   "line": "صح، وهو مفترس قمة يصطاد الثدييات ذات الحوافر."
   },
   {
    "speaker": "zuzu",
-   "line": "معلومة عجيبة! تتوقعون عرفتوا الجواب يا أصدقاء؟"
+   "line": "أعرفه، أكيد هو الضبع الشجاع!"
   },
   {
    "speaker": "kiki",
-   "line": "هو العدس، وعدسات النظارات سميت باسمه اللاتيني!"
+   "line": "خطأ! وله فرو برتقالي وخطوط سوداء."
+  },
+  {
+   "speaker": "zuzu",
+   "line": "عرفتوه؟ علمونا بالتعليقات!"
+  },
+  {
+   "speaker": "kiki",
+   "line": "إنه الببر، القط الكبير الرائع!"
   }
  ],
  "timing": {
-  "story": 776.8,
-  "images": 38.5,
-  "voices": 17.4,
-  "mouths": 177.6,
-  "video": 27.7
+  "story": 1883.1,
+  "images": 60.2,
+  "voices": 17.5,
+  "mouths": 122.1,
+  "video": 23.9
  },
  "usage": {
-  "modelscope": 38,
+  "modelscope": 41,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -181,176 +177,247 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_text": 22,
+  "gemini_video": 2,
+  "gemini:gemini-3.5-flash-lite": 9,
+  "gemini_text": 31,
   "gemini:gemini-3.8-flash": 12,
-  "gemini:gemini-3.6-flash": 6,
+  "gemini:gemini-3.6-flash": 9,
   "gemini:gemini-flash-latest": 3,
-  "gemini:gemini-3.5-flash-lite": 1,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-24T19:44:36+03:00",
+   "t": "2026-12-25T12:16:42+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2026-12-24T19:44:36+03:00",
+   "t": "2026-12-25T12:16:42+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "17 episodes"
+   "note": "18 episodes"
   },
   {
-   "t": "2026-12-24T19:44:38+03:00",
+   "t": "2026-12-25T12:16:52+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "5 of 5 videos in 10s"
+  },
+  {
+   "t": "2026-12-25T12:17:02+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "5 of 5 videos in 10s"
+  },
+  {
+   "t": "2026-12-25T12:17:04+03:00",
    "stage": "known",
    "source": "wikipedia",
    "ok": true,
-   "note": "13 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "17 of 39 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-24T19:44:38+03:00",
+   "t": "2026-12-25T12:17:04+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Lentil 6000 chars"
+   "note": "Tiger 6000 chars"
   },
   {
-   "t": "2026-12-24T19:44:41+03:00",
+   "t": "2026-12-25T12:17:07+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-24T19:47:42+03:00",
+   "t": "2026-12-25T12:20:32+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-25T12:20:51+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "similar 0.31"
+   "note": "similar 0.62"
   },
   {
-   "t": "2026-12-24T19:50:31+03:00",
-   "stage": "factcheck",
+   "t": "2026-12-25T12:21:11+03:00",
+   "stage": "idea",
    "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "السطر 0: الوصف غير دقيق؛ النص يذكر أن فلقات البذرة تبقى تحت التربة أثناء الإنبات (Hypogeal) مما يحميها من الصقيع، وليس أن النبات يقوم بـ \"دفن نفسه\"."
+   "ok": true,
+   "note": "similar 0.60"
   },
   {
-   "t": "2026-12-24T19:50:31+03:00",
+   "t": "2026-12-25T12:24:11+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "facts not confirmed: السطر 0: الوصف غير دقيق؛ النص يذكر أن فلقات البذرة تبقى تحت التربة أثناء الإنبات (Hypogeal) مما يحميها من الصقيع، وليس أن النبات يقوم بـ \"دفن نفسه\"."
+   "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-24T19:51:57+03:00",
+   "t": "2026-12-25T12:28:04+03:00",
    "stage": "factcheck",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "السطر 0: الوصف بـ «أشهر شوربة شتوية» مبالغة معلومة غير مذكورة في النص الموسوعي.، السطر 5: ادعاء أن الشوربة «تحمينا» معلومة غير موجودة في النص الموسوعي."
+   "note": "السطر 0: الوصف بـ «أقوى مفترس» مبالغة غير مذكورة في المصدر؛ النص ذكر أنه مفترس قمة ولديه جسم قوي ومضلع لكن لم يذكر أنه الأقوى."
   },
   {
-   "t": "2026-12-24T19:51:57+03:00",
+   "t": "2026-12-25T12:28:04+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "facts not confirmed: السطر 0: الوصف بـ «أشهر شوربة شتوية» مبالغة معلومة غير مذكورة في النص الموسوعي.، السطر 5: ادعاء أن الشوربة «تحمينا» معلومة غير موجودة في النص الموسوعي."
+   "note": "facts not confirmed: السطر 0: الوصف بـ «أقوى مفترس» مبالغة غير مذكورة في المصدر؛ النص ذكر أنه مفترس قمة ولديه جسم قوي ومضلع لكن لم يذكر أنه الأقوى."
   },
   {
-   "t": "2026-12-24T19:56:17+03:00",
+   "t": "2026-12-25T12:30:39+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "العنوان: النص الموسوعي يصف الببر بأنه «قط كبير» (large cat) ومفترس قمة، ولم يذكر أنه «أضخم مفترس» في غابات آسيا.، السطر 0: صيغة التفضيل «أضخم مفترس» غير مذكورة في النص الموسوعي؛ فالنص يصفه بأنه قط كبير فقط.، السطر 6: وصفه بأنه «أضخم مفترس قمة في آسيا» مبالغة ومقارنة تفضيلية غير واردة في النص؛ فالنص "
+  },
+  {
+   "t": "2026-12-25T12:30:39+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: العنوان: النص الموسوعي يصف الببر بأنه «قط كبير» (large cat) ومفترس قمة، ولم يذكر أنه «أضخم مفترس» في غابات آسيا.، السطر 0: صيغة التفضيل «أضخم مفترس» غير مذكورة في النص الموسوعي؛ فالنص يصفه بأنه قط كبير فقط.، السطر 6: وصفه بأنه «أضخم مفترس قمة في آسيا» مبالغة ومقارنة تفضيلية غير "
+  },
+  {
+   "t": "2026-12-25T12:34:43+03:00",
    "stage": "factcheck",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-24T19:57:11+03:00",
+   "t": "2026-12-25T12:35:36+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "السطر 2: ذكر في السطر أن الببر يصطاد «الفرائص الكبيرة»، بينما النص الموسوعي حدد أنه يصطاد الثدييات ذات الحوافر (hooved mammals) ولم يصفها بالكبيرة."
   },
   {
-   "t": "2026-12-24T19:57:11+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "all lines confirmed after 2 rewrites"
-  },
-  {
-   "t": "2026-12-24T19:57:11+03:00",
+   "t": "2026-12-25T12:35:36+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 2: ذكر في السطر أن الببر يصطاد «الفرائص الكبيرة»، بينما النص الموسوعي حدد أنه يصطاد الثدييات ذات الحوافر (hooved mammals) ولم يصفها بالكبيرة."
+  },
+  {
+   "t": "2026-12-25T12:38:36+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-25T12:41:37+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-25T12:45:47+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-25T12:46:37+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "السطر 3: معلومة أنه «يهاجم بالليل» غير مذكورة في النص الموسوعي المصدر.، السطر 4: قول كيكي «خطأ» ينفي وجوده في الغابات، بينما النص المصدر يؤكد أنه يعيش في الغابات (inhabits mainly forests)."
+  },
+  {
+   "t": "2026-12-25T12:46:37+03:00",
+   "stage": "story",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "facts not confirmed: السطر 3: معلومة أنه «يهاجم بالليل» غير مذكورة في النص الموسوعي المصدر.، السطر 4: قول كيكي «خطأ» ينفي وجوده في الغابات، بينما النص المصدر يؤكد أنه يعيش في الغابات (inhabits mainly forests)."
+  },
+  {
+   "t": "2026-12-25T12:47:34+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": true,
+   "note": "all lines confirmed after 4 rewrites"
+  },
+  {
+   "t": "2026-12-25T12:47:34+03:00",
+   "stage": "story",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-24T19:57:11+03:00",
+   "t": "2026-12-25T12:47:34+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-24T19:57:50+03:00",
+   "t": "2026-12-25T12:48:34+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-24T19:58:07+03:00",
+   "t": "2026-12-25T12:48:51+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-24T20:01:06+03:00",
+   "t": "2026-12-25T12:50:55+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "7/7 shots"
+   "note": "6/7 shots, still shots: [3]"
   },
   {
-   "t": "2026-12-24T20:01:34+03:00",
+   "t": "2026-12-25T12:51:19+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-24T20:01:34+03:00",
+   "t": "2026-12-25T12:51:19+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "26.5s"
+   "note": "26.1s"
   },
   {
-   "t": "2026-12-24T20:01:34+03:00",
+   "t": "2026-12-25T12:51:19+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "42 phrases"
+   "note": "41 phrases"
   },
   {
-   "t": "2026-12-24T20:02:30+03:00",
+   "t": "2026-12-25T12:52:44+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
-  },
-  {
-   "t": "2026-12-24T20:02:50+03:00",
-   "stage": "meta",
-   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "11 tags, 6 off-topic dropped"
+   "note": "8 tags, 11 off-topic dropped"
   }
  ]
 }
