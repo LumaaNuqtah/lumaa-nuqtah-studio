@@ -1,62 +1,62 @@
 {
- "title": "حيوان مفترس خطير يختفي بسرعة! هل تعرفه؟",
- "topic": "في سمرة المربعانية الباردة حول النار، كيكي تفاجئ زوزو بلغز عن مفترس خطوطه سوداء وأخت سلالته الجينية نمر الثلج، فيخمن زوزو غلط أنه ضبع، حتى ينكشف سر الببر الأسطوري!",
+ "title": "ظاهرة تغمر اليابسة وتغير شكل الأرض.. تتوقع تعرفها قبل زوزو؟",
+ "topic": "وسط كشتة المربعانية حول شبّة النار، كيكي تتحدى زوزو والمشاهدين بلغز عن ظاهرة تغمر يابسة جافة ويصنعها البشر عمداً لزراعة الأرز، فيخمن زوزو غلط أنها نافورة ضخمة حتى ينكشف سر الفيضان الجارف!",
  "kind": "riddle",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم الجمعة 2026-12-25 (16/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
+ "calendar": "اليوم الجمعة 2026-12-25 (16/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
  "similar": 0.6,
  "outfits": {
-  "kiki": "A cozy yellow winter jacket, white t-shirt, dark pants, and a warm scarf",
-  "zuzu": "A green winter hoodie, brown pants, and a small traditional Saudi farwah"
+  "kiki": "A cozy warm winter hoodie with a small traditional scarf and comfortable trousers suitable for a cold desert night",
+  "zuzu": "A warm winter jacket over a traditional Saudi thobe with a small traditional shemagh wrapped around the neck"
  },
- "history_count": 18,
+ "history_count": 19,
  "trends_used": 12,
  "search_trends": [
-  "الكل يتابع مباراة كبيرة الليلة",
-  "تداولات إلكترونية سريعة في السوق",
-  "إعلان غامض يشغل المتابعين",
-  "تتبع مسار هدايا العيد على الخريطة"
+  "خدمة جديدة تخلص معاملاتك من البيت",
+  "مباراة قوية الليلة بين فريقين كبار",
+  "جهاز جديد نزل السوق بمواصفات قوية",
+  "الدوري الإماراتي فيه أخبار مدربين هاليومين"
  ],
  "fx": {
-  "t": 21.955,
+  "t": 26.52,
   "emoji": "exploding_head.png",
-  "sfx": "block.wav",
+  "sfx": "k_error.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-25T12:47:34+03:00",
- "seconds": 26.1,
+ "slot": "s2",
+ "created": "2026-12-25T22:23:56+03:00",
+ "seconds": 31.9,
  "shots": 7,
  "hook": "challenge",
- "seed": "لغز|fc99eec666|اللغز يبدأ بأغرب صفة فيه، وبعدها تلميحات عن شكله ومكان عيشه",
- "subject": "Tiger",
- "formula": "استشهادات قصصية ملهمة من التراث الصبري",
+ "seed": "لغز|ff6372fff0|تحدي: مين يعرف الجواب أول، زوزو ولا المشاهدين؟",
+ "subject": "Flood",
+ "formula": "موقف تعليمي يومي يخص نظافة الأطفال",
  "hook_options": [
   {
    "line": "تتوقع تعرف السر قبل زوزو؟ عندك ثلاث ثواني!",
    "score": 5
   },
   {
-   "line": "هذا الحيوان المفترس فقد أكثر من نصف بيئته!",
+   "line": "ظاهرة غريبة تغمر اليابسة الجافة وتغير شكل الأرض تماماً!",
    "score": 9
   },
   {
-   "line": "مفترس ضخم يعيش وحيداً فهل تعرف اسمه؟",
+   "line": "هل تتوقع أن المياه تغمر اليابسة بشكل مفاجئ؟",
    "score": 8
   },
   {
-   "line": "قط عملاق وخطير يختفي من الغابات تدريجياً!",
+   "line": "أتعرف ما الذي يغمر اليابسة ويغير معالم الأرض؟",
    "score": 8
   },
   {
-   "line": "حيوان خطير له خطوط سوداء فمن يكون؟",
-   "score": 7
+   "line": "ظاهرة مدهشة تغمر اليابسة وتخفي المعالم، هل تعرفها؟",
+   "score": 9
   },
   {
-   "line": "أشرس صياد في الغابات يواجه خطراً عظيماً!",
-   "score": 8
+   "line": "تخيل مياه تغطي اليابسة الجافة تماماً، فما هي؟",
+   "score": 9
   }
  ],
  "hook_pick": 1,
@@ -66,27 +66,29 @@
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.021094,
-  "sound_at": 0.1281,
-  "candidate": 22.0
+  "motion": 0.018868,
+  "sound_at": 0.1216,
+  "candidate": 26.5
  },
  "talking_mouths": 6,
  "sources": {
-  "idea": "gemini-3.6-flash",
+  "idea": "gemini-3.8-flash",
   "story": "gemini-3.5-flash-lite",
   "images": "modelscope",
   "voices": "gemini",
   "mouths": "liveportrait 6/7",
-  "meta": "gemini-3.8-flash"
+  "meta": "gemini-3.5-flash-lite"
  },
  "factcheck": {
-  "model": "gemini-3.8-flash",
-  "rewrites": 4
+  "model": "gemini-3.5-flash-lite",
+  "rewrites": 2
  },
- "description": "في سمرة المربعانية الباردة كيكي فاجأت زوزو بلغز عن مفترس غامض وخطير، وزوزو كالعادة جاب العيد بتخمينه!\nتتوقعون تعرفون وش هو هذا الحيوان قبل ما يكشفه زوزو؟ شاركونا توقعاتكم بالتعليقات!",
+ "description": "في كشتة المربعانية حول شبّة النار، كيكي تحدت زوزو بلغز عن ظاهرة غريبة تغمر اليابسة الجافة وتغير شكل الأرض. وش تتوقعون يكون الحل؟",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#لغز"
+  "#لغز",
+  "#حزورة",
+  "#الفيضان"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -95,65 +97,64 @@
   "ألغاز",
   "لغز",
   "حزورة",
-  "حيوان مفترس",
-  "الببر"
+  "ظاهره"
  ],
  "keywords_seen": [
   "الغازات",
+  "الغازات ثاني ثانوي",
   "لغز",
+  "لغز للاذكياء",
   "لغز لغز",
   "لغز رزدنت ايفل 4",
-  "لغز للاذكياء",
   "لغز رزدنت ايفل 4 ريميك",
   "لغز المتحف الخاص رقم 9",
-  "لغز صعب",
   "لغز الشطرنج رزدنت ايفل 2",
   "لغز الساعه رزدنت ايفل 4",
-  "لغز انشارتد 4",
+  "لغز مقتحم البيوت في العراق",
+  "لغز صعب",
   "حزورة",
   "حزورة فزورة",
-  "حزورة مع شطورة",
-  "حزورة لطفية"
+  "حزورة مع شطورة"
  ],
  "lines": [
   {
    "speaker": "kiki",
-   "line": "هذا الحيوان المفترس فقد أكثر من نصف بيئته!"
+   "line": "ظاهرة غريبة تغمر اليابسة الجافة وتغير شكل الأرض تماماً!"
   },
   {
    "speaker": "zuzu",
-   "line": "أنا جاهز! هل هو حيوان مفترس يعيش في الغابات؟"
+   "line": "هل هو ماء يغمر يابسة عادة تكون جافة؟"
   },
   {
    "speaker": "kiki",
-   "line": "صح، وهو مفترس قمة يصطاد الثدييات ذات الحوافر."
+   "line": "صحيح، ويحصل لما تزيد مياه الأمطار أو تفيض الأنهار."
   },
   {
    "speaker": "zuzu",
-   "line": "أعرفه، أكيد هو الضبع الشجاع!"
+   "line": "يعني مثل تجمع المطر فوق أرض مشبعة بالمياه؟"
   },
   {
    "speaker": "kiki",
-   "line": "خطأ! وله فرو برتقالي وخطوط سوداء."
+   "line": "وأحياناً يصنعها البشر عمداً لتهيئة حقول زراعة الأرز!"
   },
   {
    "speaker": "zuzu",
-   "line": "عرفتوه؟ علمونا بالتعليقات!"
+   "line": "عرفتوه؟ شاركونا إجاباتكم بالتعليقات يا أبطال!"
   },
   {
    "speaker": "kiki",
-   "line": "إنه الببر، القط الكبير الرائع!"
+   "line": "إنه الفيضان، ظاهرة غمر اليابسة الجافة بالمياه!"
   }
  ],
  "timing": {
-  "story": 1883.1,
-  "images": 60.2,
-  "voices": 17.5,
-  "mouths": 122.1,
-  "video": 23.9
+  "story": 311.2,
+  "images": 40.8,
+  "voices": 21.8,
+  "mouths": 218.6,
+  "video": 34.8
  },
  "usage": {
-  "modelscope": 41,
+  "modelscope": 38,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -177,247 +178,197 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_video": 2,
+  "gemini_text": 20,
+  "gemini:gemini-3.8-flash": 4,
+  "gemini:gemini-3.6-flash": 5,
+  "gemini:gemini-flash-latest": 2,
   "gemini:gemini-3.5-flash-lite": 9,
-  "gemini_text": 31,
-  "gemini:gemini-3.8-flash": 12,
-  "gemini:gemini-3.6-flash": 9,
-  "gemini:gemini-flash-latest": 3,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-25T12:16:42+03:00",
+   "t": "2026-12-25T22:19:13+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2026-12-25T12:16:42+03:00",
+   "t": "2026-12-25T22:19:13+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "18 episodes"
+   "note": "19 episodes"
   },
   {
-   "t": "2026-12-25T12:16:52+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "5 of 5 videos in 10s"
-  },
-  {
-   "t": "2026-12-25T12:17:02+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "5 of 5 videos in 10s"
-  },
-  {
-   "t": "2026-12-25T12:17:04+03:00",
+   "t": "2026-12-25T22:19:14+03:00",
    "stage": "known",
    "source": "wikipedia",
    "ok": true,
-   "note": "17 of 39 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "2 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-25T12:17:04+03:00",
+   "t": "2026-12-25T22:19:14+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Tiger 6000 chars"
+   "note": "Flood 6000 chars"
   },
   {
-   "t": "2026-12-25T12:17:07+03:00",
+   "t": "2026-12-25T22:19:16+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-25T12:20:32+03:00",
+   "t": "2026-12-25T22:22:15+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-25T12:20:51+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
-   "ok": true,
-   "note": "similar 0.62"
-  },
-  {
-   "t": "2026-12-25T12:21:11+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
    "ok": true,
    "note": "similar 0.60"
   },
   {
-   "t": "2026-12-25T12:24:11+03:00",
+   "t": "2026-12-25T22:22:15+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "The read operation timed out"
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-25T12:28:04+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "السطر 0: الوصف بـ «أقوى مفترس» مبالغة غير مذكورة في المصدر؛ النص ذكر أنه مفترس قمة ولديه جسم قوي ومضلع لكن لم يذكر أنه الأقوى."
-  },
-  {
-   "t": "2026-12-25T12:28:04+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "facts not confirmed: السطر 0: الوصف بـ «أقوى مفترس» مبالغة غير مذكورة في المصدر؛ النص ذكر أنه مفترس قمة ولديه جسم قوي ومضلع لكن لم يذكر أنه الأقوى."
-  },
-  {
-   "t": "2026-12-25T12:30:39+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "العنوان: النص الموسوعي يصف الببر بأنه «قط كبير» (large cat) ومفترس قمة، ولم يذكر أنه «أضخم مفترس» في غابات آسيا.، السطر 0: صيغة التفضيل «أضخم مفترس» غير مذكورة في النص الموسوعي؛ فالنص يصفه بأنه قط كبير فقط.، السطر 6: وصفه بأنه «أضخم مفترس قمة في آسيا» مبالغة ومقارنة تفضيلية غير واردة في النص؛ فالنص "
-  },
-  {
-   "t": "2026-12-25T12:30:39+03:00",
-   "stage": "story",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "facts not confirmed: العنوان: النص الموسوعي يصف الببر بأنه «قط كبير» (large cat) ومفترس قمة، ولم يذكر أنه «أضخم مفترس» في غابات آسيا.، السطر 0: صيغة التفضيل «أضخم مفترس» غير مذكورة في النص الموسوعي؛ فالنص يصفه بأنه قط كبير فقط.، السطر 6: وصفه بأنه «أضخم مفترس قمة في آسيا» مبالغة ومقارنة تفضيلية غير "
-  },
-  {
-   "t": "2026-12-25T12:34:43+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-25T12:35:36+03:00",
+   "t": "2026-12-25T22:22:53+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "السطر 2: ذكر في السطر أن الببر يصطاد «الفرائص الكبيرة»، بينما النص الموسوعي حدد أنه يصطاد الثدييات ذات الحوافر (hooved mammals) ولم يصفها بالكبيرة."
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-25T12:35:36+03:00",
+   "t": "2026-12-25T22:22:54+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "العنوان: العنوان يحتوي على عبارة غير دقيقة مقارنة بالنص، حيث النص يذكر غمر Land (يابسة) وليس زراعة الأرز بشكل مباشر في العنوان كتعريف رئيسي للشيء الم، السطر 2: زوزو يقول 'نافورة ضخمة انفجرت بالشارع' وهذه التفاصيل غير موجودة في النص الموسوعي.، السطر 4: زوزو يقول 'ماء يجتاح الأرض ويثور فوق نهرها' وهذا"
+  },
+  {
+   "t": "2026-12-25T22:22:54+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "facts not confirmed: السطر 2: ذكر في السطر أن الببر يصطاد «الفرائص الكبيرة»، بينما النص الموسوعي حدد أنه يصطاد الثدييات ذات الحوافر (hooved mammals) ولم يصفها بالكبيرة."
+   "note": "facts not confirmed: العنوان: العنوان يحتوي على عبارة غير دقيقة مقارنة بالنص، حيث النص يذكر غمر Land (يابسة) وليس زراعة الأرز بشكل مباشر في العنوان كتعريف رئيسي للشيء الم، السطر 2: زوزو يقول 'نافورة ضخمة انفجرت بالشارع' وهذه التفاصيل غير موجودة في النص الموسوعي.، السطر 4: زوزو يقول 'ماء يجتاح الأرض "
   },
   {
-   "t": "2026-12-25T12:38:36+03:00",
+   "t": "2026-12-25T22:23:19+03:00",
    "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-25T12:41:37+03:00",
-   "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-25T12:45:47+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-25T12:46:37+03:00",
-   "stage": "factcheck",
    "source": "gemini-3.6-flash",
    "ok": false,
-   "note": "السطر 3: معلومة أنه «يهاجم بالليل» غير مذكورة في النص الموسوعي المصدر.، السطر 4: قول كيكي «خطأ» ينفي وجوده في الغابات، بينما النص المصدر يؤكد أنه يعيش في الغابات (inhabits mainly forests)."
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-25T12:46:37+03:00",
+   "t": "2026-12-25T22:23:44+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "السطر 5: النص الموسوعي لا يذكر أن الفيضان الجارف أغرب شي إنه يصير بالمدن، بل يذكر أن الفيضان الحضري (Urban flooding) نوع معروف ومكتوب في النص."
+  },
+  {
+   "t": "2026-12-25T22:23:44+03:00",
    "stage": "story",
    "source": "gemini-3.5-flash-lite",
    "ok": false,
-   "note": "facts not confirmed: السطر 3: معلومة أنه «يهاجم بالليل» غير مذكورة في النص الموسوعي المصدر.، السطر 4: قول كيكي «خطأ» ينفي وجوده في الغابات، بينما النص المصدر يؤكد أنه يعيش في الغابات (inhabits mainly forests)."
+   "note": "facts not confirmed: السطر 5: النص الموسوعي لا يذكر أن الفيضان الجارف أغرب شي إنه يصير بالمدن، بل يذكر أن الفيضان الحضري (Urban flooding) نوع معروف ومكتوب في النص."
   },
   {
-   "t": "2026-12-25T12:47:34+03:00",
+   "t": "2026-12-25T22:23:56+03:00",
    "stage": "factcheck",
-   "source": "gemini-3.8-flash",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "all lines confirmed after 4 rewrites"
+   "note": "all lines confirmed after 2 rewrites"
   },
   {
-   "t": "2026-12-25T12:47:34+03:00",
+   "t": "2026-12-25T22:23:56+03:00",
    "stage": "story",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-25T12:47:34+03:00",
+   "t": "2026-12-25T22:23:56+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-25T12:48:34+03:00",
+   "t": "2026-12-25T22:24:37+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-25T12:48:51+03:00",
+   "t": "2026-12-25T22:24:58+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-25T12:50:55+03:00",
+   "t": "2026-12-25T22:28:38+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "6/7 shots, still shots: [3]"
+   "note": "6/7 shots, still shots: [1]"
   },
   {
-   "t": "2026-12-25T12:51:19+03:00",
+   "t": "2026-12-25T22:29:13+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-25T12:51:19+03:00",
+   "t": "2026-12-25T22:29:13+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "26.1s"
+   "note": "31.9s"
   },
   {
-   "t": "2026-12-25T12:51:19+03:00",
+   "t": "2026-12-25T22:29:14+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "41 phrases"
+   "note": "42 phrases"
   },
   {
-   "t": "2026-12-25T12:52:44+03:00",
+   "t": "2026-12-25T22:32:31+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2026-12-25T22:32:31+03:00",
+   "stage": "meta",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-25T22:32:31+03:00",
+   "stage": "meta",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-25T22:32:34+03:00",
+   "stage": "meta",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "8 tags, 11 off-topic dropped"
+   "note": "7 tags, 8 off-topic dropped"
   }
  ]
 }
