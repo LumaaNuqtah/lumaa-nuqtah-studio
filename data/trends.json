@@ -1,23 +1,14 @@
 {
- "updated": "2026-12-25 06:07",
+ "updated": "2026-12-26 06:07",
  "method": "views / channel average views per video",
  "searched": 200,
  "themes": [],
  "items": [
   {
-   "id": "mw-f9-KYbhc",
-   "title": "لا تفتحوا الباب للثعلب! 🐑🦊 قصص اطفال | الأغنام السبعة الجزء 1",
-   "views": 279686,
-   "score": 139.4,
-   "channel": "MemoKids",
-   "query": "قصص اطفال",
-   "published": "2026-12-22"
-  },
-  {
    "id": "1dapAKlpqOU",
    "title": "هل تعلم ماهو  ترتيب الأنبياء و الرسل !؟ #اكسبلور #shortvideo #shorts .",
-   "views": 369583,
-   "score": 61.5,
+   "views": 439691,
+   "score": 72.7,
    "channel": "Shehta Abdalla  الشيخ شحته عبد الله",
    "query": "هل تعلم",
    "published": "2026-12-21"
@@ -25,8 +16,8 @@
   {
    "id": "3A9mI43elg0",
    "title": "فاكرين يوم الجمعة عند بيت جدتنا؟ ❤️ #kidscartoon #kidsvideos #youtubeshorts",
-   "views": 441392,
-   "score": 60.2,
+   "views": 441510,
+   "score": 59.8,
    "channel": "كنبة الحكايات والمغامرات",
    "query": "قصص اطفال",
    "published": "2026-12-21"
@@ -34,62 +25,71 @@
   {
    "id": "E94QWM9VMss",
    "title": "هل تعرف هذه السُنّة في السجود؟ افعلها كما كان يفعل النبي ﷺ!",
-   "views": 437543,
-   "score": 35.6,
+   "views": 539881,
+   "score": 34.2,
    "channel": "Kareem🌙",
    "query": "هل تعلم",
    "published": "2026-12-20"
   },
   {
-   "id": "63kdnddnntw",
-   "title": "وخرج موسى من وسط البحر هل#تعلم#بلس",
-   "views": 387860,
-   "score": 32.6,
-   "channel": "هل تعلم؟ بلس",
-   "query": "هل تعلم",
-   "published": "2026-12-18"
-  },
-  {
-   "id": "Br00ndNl9Lc",
-   "title": "ماذا لو انقطع انف الإنسان معلومة مضحكة غريبة !",
-   "views": 30593,
-   "score": 30.6,
-   "channel": "اطلس المستحيل ",
-   "query": "معلومات غريبة",
-   "published": "2026-12-24"
-  },
-  {
    "id": "t2Vo7j8Cb6s",
    "title": "هل تعلم ان البيض المسلوق",
-   "views": 234499,
-   "score": 27.9,
+   "views": 289525,
+   "score": 33.8,
    "channel": "Arab Foodies شهية طيبة",
    "query": "هل تعلم",
    "published": "2026-12-22"
   },
   {
-   "id": "oiVR7vpi7TA",
-   "title": "إختبار إسلامي: هل تعرف إجابة هذه الأسئلة ؟",
-   "views": 812868,
-   "score": 24.6,
-   "channel": "Hiba nature🌷",
+   "id": "mOMMfqeHTiQ",
+   "title": "هل تعلم أن هناك من رثي محمد منير بقصيدة رائعه",
+   "views": 125988,
+   "score": 32.1,
+   "channel": "جرير والفرزدق والمتنبي وآخرون",
    "query": "هل تعلم",
-   "published": "2026-12-18"
+   "published": "2026-12-23"
   },
   {
-   "id": "XOLiNE1Jvek",
-   "title": "الجرس بيضرب لوحده نص الليل! مين اللي برّه؟ | بولي وتوتا",
-   "views": 506670,
-   "score": 16.3,
-   "channel": " يوميات موكا وكوكي والعائلة",
+   "id": "n4XV_IBz4hQ",
+   "title": "نخبةٌ من أساطير البطولة الوطنية اجتمعوا في دوري النجوم على ملعب ، أعادت إلى الأذهان ذكرياتٍ جميلة،",
+   "views": 65139,
+   "score": 26.2,
+   "channel": "LongstorySHORT",
+   "query": "اساطير",
+   "published": "2026-12-22"
+  },
+  {
+   "id": "dmQ4SJpm6WY",
+   "title": "كل الفصل ضحك على جزمتي.. إلا فهد 🥺 (elevenlabs.io) #shorts",
+   "views": 436413,
+   "score": 21.8,
+   "channel": "StatPulse",
+   "query": "قصة قصيرة",
+   "published": "2026-12-24"
+  },
+  {
+   "id": "eBLiDOL44es",
+   "title": "هل تعلم ان المقلوبة",
+   "views": 184081,
+   "score": 21.5,
+   "channel": "Arab Foodies شهية طيبة",
+   "query": "هل تعلم",
+   "published": "2026-12-21"
+  },
+  {
+   "id": "mw-f9-KYbhc",
+   "title": "لا تفتحوا الباب للثعلب! 🐑🦊 قصص اطفال | الأغنام السبعة الجزء 1",
+   "views": 1764435,
+   "score": 17.2,
+   "channel": "MemoKids",
    "query": "قصص اطفال",
-   "published": "2026-12-18"
+   "published": "2026-12-22"
   },
   {
    "id": "_Hhjhv6t8MY",
    "title": "زيارة الدب 🐻#قصص #قصص_قصيرة #كرتون #كرتون_اطفال #قصص_قبل_النوم #قصص_عربية #قصص_أطفال #مملكة_الحكايات",
-   "views": 578789,
-   "score": 15.5,
+   "views": 578919,
+   "score": 15.7,
    "channel": "مملكة الحكايات",
    "query": "قصص اطفال",
    "published": "2026-12-20"
@@ -97,92 +97,92 @@
   {
    "id": "Isyw2I93i0E",
    "title": "ثلاث رنات قصيرة ورنة طويلة.. سر ما يعرفه إلا الميت وزوجته 🤫⚰️",
-   "views": 655895,
-   "score": 12.5,
+   "views": 1085307,
+   "score": 15,
    "channel": "سوالف لينا",
    "query": "قصة قصيرة",
    "published": "2026-12-23"
   },
   {
-   "id": "DXDQzWq2QaY",
-   "title": "فُلّة نسيت تغسل إيديها قبل الأكل! 🧼🍎 | قصص أطفال تعليمية - روفي وفلة",
-   "views": 510040,
-   "score": 8.9,
-   "channel": "Rofy&Fulla",
+   "id": "K7lAbGg_U0o",
+   "title": "الثعلب غيّر صوته وخدع الأغنام! 🦊😱 قصص اطفال | الجزء 2",
+   "views": 1155276,
+   "score": 11.3,
+   "channel": "MemoKids",
    "query": "قصص اطفال",
-   "published": "2026-12-21"
-  },
-  {
-   "id": "ScinoWLG2wQ",
-   "title": "أدب الاستئذان.. فُلّة وألوان روفي! 🎨🌸 | قصص أطفال تعليمية - روفي وفلة",
-   "views": 474273,
-   "score": 8.2,
-   "channel": "Rofy&Fulla",
-   "query": "قصص اطفال",
-   "published": "2026-12-20"
-  },
-  {
-   "id": "SHKKaSTWTls",
-   "title": "نص الساندويتش 🥪 | حكايات أدهم ويونس",
-   "views": 546507,
-   "score": 7.9,
-   "channel": "A@Y kids",
-   "query": "قصص اطفال",
-   "published": "2026-12-20"
-  },
-  {
-   "id": "bG5Gl96wO-A",
-   "title": "آيس كريم😋🍨#قصص #قصص_قصيرة #قصص_أطفال #قصص_عربية #قصص_قبل_النوم #كرتون #كرتون_اطفال #مملكة_الحكايات",
-   "views": 274178,
-   "score": 7.3,
-   "channel": "مملكة الحكايات",
-   "query": "قصص اطفال",
-   "published": "2026-12-21"
-  },
-  {
-   "id": "wnFvYayhApQ",
-   "title": "من عجائب خلق الله: آخر نملة!",
-   "views": 244903,
-   "score": 6.8,
-   "channel": "عالم نصور",
-   "query": "عجائب الحيوانات",
    "published": "2026-12-23"
   },
   {
-   "id": "vKwqYo3gXa8",
-   "title": "مراد قال مش هعرف... وبعدين ركب العجلة لوحده 🚲 #حكاويتو #أطفال #قصص_أطفال #cartoon #funny #شورتس",
-   "views": 1595010,
-   "score": 6.3,
-   "channel": "حكاويتو 🧸",
+   "id": "1ZO1nCkXPFQ",
+   "title": "كيف يُصنع القلم؟ 🖊️ من عود خشبي إلى قلم حقيقي #shorts",
+   "views": 158662,
+   "score": 10,
+   "channel": "مختبر التاريخ",
+   "query": "كيف يصنع",
+   "published": "2026-12-22"
+  },
+  {
+   "id": "UjD4KWRR5GY",
+   "title": "حلم غيّر مصير أمة كاملة!",
+   "views": 469247,
+   "score": 9.7,
+   "channel": "أساطير حقيقية | Real Legends",
+   "query": "اساطير",
+   "published": "2026-12-22"
+  },
+  {
+   "id": "DXDQzWq2QaY",
+   "title": "فُلّة نسيت تغسل إيديها قبل الأكل! 🧼🍎 | قصص أطفال تعليمية - روفي وفلة",
+   "views": 510414,
+   "score": 8.8,
+   "channel": "Rofy&Fulla",
    "query": "قصص اطفال",
-   "published": "2026-12-20"
+   "published": "2026-12-21"
   },
   {
    "id": "UN_6SMPSr5c",
    "title": "هل تعلم هذه الحقائق عن الموت والجن؟ معلومات دينية ستجعلك تتأمل! #اكسبلور #ترند #معلومات #new #news",
-   "views": 145159,
-   "score": 6.1,
+   "views": 199768,
+   "score": 8.4,
    "channel": "Qassas & History",
    "query": "معلومات غريبة",
    "published": "2026-12-23"
   },
   {
-   "id": "M3JwJpxtqTw",
-   "title": "شنو بانلكم فهاذ الطريقة😂😂 #viral #viral #قصص",
-   "views": 450093,
-   "score": 4.9,
-   "channel": "L’Qisah | القصة",
-   "query": "قصص اطفال",
-   "published": "2026-12-19"
+   "id": "Br00ndNl9Lc",
+   "title": "ماذا لو انقطع انف الإنسان معلومة مضحكة غريبة !",
+   "views": 30581,
+   "score": 7.8,
+   "channel": "اطلس المستحيل ",
+   "query": "معلومات غريبة",
+   "published": "2026-12-24"
   },
   {
-   "id": "2YjIDmo06ag",
-   "title": "الذئب قلّد صوت ماما... وبوبو كان هيقع في الفخ! 🐺😱#shorts  #قصص_أطفال #كرتون #أطفال #viral",
-   "views": 473307,
-   "score": 4.6,
-   "channel": "A Drama I",
+   "id": "L2ZgxfiknCE",
+   "title": "لقينا حاجة غريبة التمساح بيبلع الحجارة؟!!!!",
+   "views": 10290,
+   "score": 7.7,
+   "channel": "غرائب عالم البحار والحيوانات",
+   "query": "معلومات غريبة",
+   "published": "2026-12-22"
+  },
+  {
+   "id": "SHKKaSTWTls",
+   "title": "نص الساندويتش 🥪 | حكايات أدهم ويونس",
+   "views": 546743,
+   "score": 7.6,
+   "channel": "A@Y kids",
    "query": "قصص اطفال",
-   "published": "2026-12-18"
+   "published": "2026-12-20"
+  },
+  {
+   "id": "wnFvYayhApQ",
+   "title": "من عجائب خلق الله: آخر نملة!",
+   "views": 267615,
+   "score": 7.4,
+   "channel": "عالم نصور",
+   "query": "عجائب الحيوانات",
+   "published": "2026-12-23"
   }
  ],
  "formulas": [
