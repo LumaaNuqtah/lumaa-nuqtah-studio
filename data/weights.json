@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-25 06:17",
- "scored": 0,
- "first_day": 4,
+ "updated": "2026-12-26 06:17",
+ "scored": 2,
+ "first_day": 2,
  "means": {
-  "fact": 1.159,
+  "fact": 1,
   "story": null,
   "make": null
  },
@@ -23,8 +23,8 @@
  },
  "hook_means": {
   "result": null,
-  "shock": 1.299,
-  "question": 1.019,
+  "shock": 1.121,
+  "question": 0.879,
   "challenge": null
  },
  "hook_counts": {
