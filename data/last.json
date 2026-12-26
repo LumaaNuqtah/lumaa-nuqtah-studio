@@ -1,95 +1,94 @@
 {
- "title": "لغز الشتاء الغامض: وش الشي اللي يزيد لهب النار؟",
- "topic": "وسط كشتة المربعانية، كيكي تطرح لغزاً على زوزو عن ظاهرة تخفض الحرارة سريعاً وتغذي النار بأكسجين أكثر فيزيد لهبها، فيخمن غلط، حتى ينكشف سر موجة البرد المدهش!",
+ "title": "كائن عجيب يتسلق بثلاث أطراف... هل تعرفه؟",
+ "topic": "في كشتة المربعانية حول النار، كيكي تطرح على زوزو لغز كائن عجيب هو الوحيد بالعالم اللي يتسلق بثلاثة أطراف حقيقية باستخدام منقاره ورقبته، فيخمن زوزو غلط أنه سنجاب، حتى ينكشف سر هذا الطائر الشجري!",
  "kind": "riddle",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم السبت 2026-12-26 (17/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
- "similar": 0.51,
+ "calendar": "اليوم السبت 2026-12-26 (17/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
+ "similar": 0.59,
  "outfits": {
-  "kiki": "A warm yellow hooded winter jacket over a white long-sleeve shirt, a cozy red knitted scarf, blue jeans, and winter boots",
-  "zuzu": "A dark green padded winter coat over a warm turtleneck sweater, dark trousers, winter boots, and his signature round glasses"
+  "kiki": "Kiki wears a warm yellow winter jacket over a white turtleneck sweater, a navy scarf around her neck, and blue jeans",
+  "zuzu": "Zuzu wears a traditional dark green mini furwa coat over a grey hoodie, brown trousers, and his signature round glasses"
  },
- "history_count": 20,
+ "history_count": 21,
  "trends_used": 12,
  "search_trends": [
-  "عاصفة شتوية قوية تلغي مئات الرحلات الجوية",
-  "مباراة كريكيت كبيرة مستمرة لليوم الثاني",
-  "قضية تزوير جوازات سفر تشغل الرأي العام",
-  "قرار مفاجئ بشأن لاعب أجنبي في الدوري"
+  "الاختبارات قربت والكل يذاكر",
+  "تأشيرة السياحة صارت أسهل لفئات أكثر",
+  "سعر الصرف يتغير والكل يتابع",
+  "رواتب العمالة المنزلية صار لها تفويض"
  ],
  "fx": {
-  "t": 24.6,
-  "emoji": "face_screaming_in_fear.png",
-  "sfx": "block.wav",
-  "reaction": "shock",
+  "t": 32.24,
+  "emoji": "light_bulb.png",
+  "sfx": "k_confirm.wav",
+  "reaction": "idea",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-26T13:52:26+03:00",
- "seconds": 25.3,
- "shots": 6,
+ "slot": "s2",
+ "created": "2026-12-26T19:43:06+03:00",
+ "seconds": 33.0,
+ "shots": 7,
  "hook": "challenge",
- "seed": "لغز|ffc9c01d7e|كيكي تعطي زوزو ثلاث تلميحات، كل وحدة أوضح من اللي قبلها",
- "subject": "Cold wave",
+ "seed": "لغز|f5b1bcb36b|اللغز يبدأ بأغرب صفة فيه، وبعدها تلميحات عن شكله ومكان عيشه",
+ "subject": "Parrot",
  "formula": "مبالغة ساخرة",
  "hook_options": [
   {
-   "line": "تتوقع تعرف السر قبل زوزو؟ وش الشي اللي يقوي النار بأكسجينه؟",
+   "line": "تتوقع تعرف السر قبل زوزو؟ عندي لغز كائن عجيب!",
    "score": 6
   },
   {
-   "line": "تدري إن البرد الشديد يقدر يزيد لهب النار وقوتها؟",
+   "line": "تعرف الحيوان الوحيد اللي يتسلق جبل بثلاث أطراف؟",
    "score": 8
   },
   {
-   "line": "وش الشي المرعب اللي يخلي نار الكشتة تشعل أكثر؟",
-   "score": 7
-  },
-  {
-   "line": "تخيل هوا بارد يزيد النار قوة بدل ما يطفيها!",
+   "line": "مستحيل تتوقع مين المخلوق اللي يتسلق بثلاث أطراف!",
    "score": 9
   },
   {
-   "line": "وش السر الغريب اللي يخلي الشتاء يشعل النار بقوة؟",
+   "line": "لغز محير اليوم: من الكائن اللي يتسلق بثلاث أطراف؟",
+   "score": 7
+  },
+  {
+   "line": "سمعت قبل كذا عن مخلوق عجيب يتسلق بثلاث أطراف؟",
    "score": 8
   },
   {
-   "line": "لو قلت لك إن البرد يزيد النار لهب تصدقني؟",
-   "score": 7
+   "line": "تحداك تحزر اسم كائن ذكي يتسلق بثلاث أطراف!",
+   "score": 8
   }
  ],
- "hook_pick": 3,
+ "hook_pick": 2,
  "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.026376,
-  "sound_at": 0.2043,
-  "candidate": 24.625
+  "motion": 0.021242,
+  "sound_at": 0.1212,
+  "candidate": 32.25
  },
- "talking_mouths": 6,
+ "talking_mouths": 7,
  "sources": {
   "idea": "gemini-3.6-flash",
   "story": "gemini-3.6-flash",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 6/6",
+  "mouths": "liveportrait 7/7",
   "meta": "gemini-3.6-flash"
  },
  "factcheck": {
   "model": "gemini-flash-latest",
-  "rewrites": 1
+  "rewrites": 0
  },
- "description": "بوسط كشتة المربعانية، كيكي جابت لغز حير زوزو عن هواء بارد يزيد النار اشتعال بدل ما يطفيها!\nيا ترى وش السر العجيب اللي ينزل الحرارة فجأة ويزيد اللهب؟ شاركونا توقعاتكم بالتعليقات!",
+ "description": "في جو المربعانية وحول النار، كيكي جابت لغز عجيب لزوزو عن مخلوق يتسلق بثلاث أطراف! تتوقعون وش هو هذا الكائن الغريب ولا بتتوهقون مثل زوزو؟ شاركونا إجاباتكم بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
   "#لغز",
-  "#الشتاء",
-  "#حزورة",
-  "#المربعانية"
+  "#معلومات",
+  "#كشتة"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -98,63 +97,68 @@
   "ألغاز",
   "لغز",
   "حزورة",
-  "الشتاء",
-  "موجة البرد",
-  "كشتة المربعانية",
-  "لغز الشتاء"
+  "معلومة",
+  "معلومات",
+  "الببغاء",
+  "كشتة",
+  "المربعانية"
  ],
  "keywords_seen": [
   "الغازات",
-  "الغازات ثاني ثانوي",
   "لغز",
-  "لغز رزدنت ايفل 4",
-  "لغز رزدنت ايفل 4 ريميك",
-  "لغز صعب",
-  "لغز المتحف الخاص رقم 9",
   "لغز للاذكياء",
+  "لغز رزدنت ايفل 4",
+  "لغز صعب",
+  "لغز رزدنت ايفل 4 ريميك",
   "لغز لغز",
+  "لغز المتحف الخاص رقم 9",
   "لغز الشطرنج رزدنت ايفل 2",
   "لغز الساعه رزدنت ايفل 4",
   "لغز انشارتد 4",
   "حزورة",
   "حزورة فزورة",
-  "حزورة مع شطورة"
+  "حزورة مع شطورة",
+  "حزورة لطفية"
  ],
  "lines": [
   {
    "speaker": "kiki",
-   "line": "تخيل هوا بارد يزيد النار قوة بدل ما يطفيها!"
-  },
-  {
-   "speaker": "zuzu",
-   "line": "الحطب المضبوط! أكيد إذا زدت الحطب تقوى النار بالبر!"
+   "line": "مستحيل تتوقع مين المخلوق اللي يتسلق بثلاث أطراف!"
   },
   {
    "speaker": "kiki",
-   "line": "لا! هذا هواء يطيح الحرارة بسرعة ويدمر المزروعات بيوم!"
+   "line": "هو الكائن الوحيد اللي يتسلق بثلاث أطراف باستخدام منقاره!"
   },
   {
    "speaker": "zuzu",
-   "line": "قصدك تجمد النباتات وتتكسر أنابيب الموية بليلة وحدة؟"
+   "line": "ثلاث أطراف؟ أكيد هذا سنجاب يتسلق الأشجار بسرعة!"
   },
   {
    "speaker": "kiki",
-   "line": "بالضبط! وتخلينا نلبس ألف فروة من البرد! عرفتوه؟"
+   "line": "لا! يسكن في تجاويف الأشجار وياكل بذور ومكسرات!"
   },
   {
    "speaker": "zuzu",
-   "line": "هذي موجة البرد! هواءها كثيف بأكسجين يزيد النار اشتعالاً!"
+   "line": "طائر شديد الذكاء ويقلد أصوات البشر ببراعة!"
+  },
+  {
+   "speaker": "kiki",
+   "line": "ممتاز يا زوزو! وأنتم يا أبطال.. عرفتوه قبلنا؟"
+  },
+  {
+   "speaker": "zuzu",
+   "line": "الجواب هو الببغاء العجيب! وش رأيكم بهذه المعلومة؟"
   }
  ],
  "timing": {
-  "story": 1284.4,
-  "images": 123.3,
-  "voices": 15.8,
-  "mouths": 158.0,
-  "video": 25.4
+  "story": 242.1,
+  "images": 89.5,
+  "voices": 20.6,
+  "mouths": 149.1,
+  "video": 29.6
  },
  "usage": {
-  "modelscope": 57,
+  "modelscope": 47,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -178,212 +182,140 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_video": 5,
-  "gemini:gemini-3.5-flash-lite": 3,
-  "gemini:gemini-3.8-flash": 4,
-  "gemini:gemini-3.6-flash": 12,
-  "gemini:gemini-flash-latest": 5,
-  "gemini_text": 19,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "gemini_text": 11,
+  "gemini:gemini-3.8-flash": 5,
+  "gemini:gemini-3.6-flash": 5,
+  "gemini:gemini-flash-latest": 1,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-26T13:31:37+03:00",
+   "t": "2026-12-26T19:39:31+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
-   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
+   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto > deepseek-ai/DeepSeek-V4.1-Flash-1214 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no p"
   },
   {
-   "t": "2026-12-26T13:31:38+03:00",
+   "t": "2026-12-26T19:39:31+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "20 episodes"
+   "note": "21 episodes"
   },
   {
-   "t": "2026-12-26T13:31:44+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini-3.5-flash-lite HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
-  },
-  {
-   "t": "2026-12-26T13:32:16+03:00",
-   "stage": "viral",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini-3.8-flash HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
-  },
-  {
-   "t": "2026-12-26T13:39:16+03:00",
-   "stage": "viral",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini-3.6-flash: The read operation timed out"
-  },
-  {
-   "t": "2026-12-26T13:39:19+03:00",
-   "stage": "viral",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
-  },
-  {
-   "t": "2026-12-26T13:39:25+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "5 of 5 videos in 6s"
-  },
-  {
-   "t": "2026-12-26T13:39:26+03:00",
+   "t": "2026-12-26T19:39:33+03:00",
    "stage": "known",
    "source": "wikipedia",
    "ok": true,
-   "note": "5 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "7 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-26T13:39:26+03:00",
+   "t": "2026-12-26T19:39:33+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Cold wave 6000 chars"
+   "note": "Parrot 6000 chars"
   },
   {
-   "t": "2026-12-26T13:39:30+03:00",
+   "t": "2026-12-26T19:39:36+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-26T13:42:30+03:00",
+   "t": "2026-12-26T19:39:53+03:00",
    "stage": "idea",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-26T13:42:46+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "unsafe: ولع"
-  },
-  {
-   "t": "2026-12-26T13:43:35+03:00",
-   "stage": "idea",
-   "source": "gemini-3.6-flash",
-   "ok": true,
-   "note": "similar 0.51"
-  },
-  {
-   "t": "2026-12-26T13:43:35+03:00",
-   "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-26T13:48:21+03:00",
-   "stage": "factcheck",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-26T13:48:22+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "السطر 0: النص لا يذكر أن موجة البرد تجمد الماء وتكبر النار بنفس الوقت كعملية سحرية، والتعبير غير دقيق علمياً.، السطر 1: النص يذكر أن الهواء البارد يكون أكثر كثافة ويحتوي على أكسجين أكثر مما يجعل الحرائق أشد، ولكن وصف أن 'الهواء الكثيف يشعل النار أكثر' بهذه الص، السطر 6: الخطأ في وصف سبب اشتعال النار"
-  },
-  {
-   "t": "2026-12-26T13:48:22+03:00",
-   "stage": "story",
+   "t": "2026-12-26T19:40:21+03:00",
+   "stage": "idea",
    "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "facts not confirmed: السطر 0: النص لا يذكر أن موجة البرد تجمد الماء وتكبر النار بنفس الوقت كعملية سحرية، والتعبير غير دقيق علمياً.، السطر 1: النص يذكر أن الهواء البارد يكون أكثر كثافة ويحتوي على أكسجين أكثر مما يجعل الحرائق أشد، ولكن وصف أن 'الهواء الكثيف يشعل النار أكثر' بهذه الص، السطر 6: الخطأ في"
+   "ok": true,
+   "note": "similar 0.59"
   },
   {
-   "t": "2026-12-26T13:52:26+03:00",
+   "t": "2026-12-26T19:43:06+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
    "ok": true,
-   "note": "all lines confirmed after 1 rewrites"
+   "note": "all lines confirmed after 0 rewrites"
   },
   {
-   "t": "2026-12-26T13:52:26+03:00",
+   "t": "2026-12-26T19:43:06+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "opening 3 of 6"
+   "note": "opening 2 of 6"
   },
   {
-   "t": "2026-12-26T13:52:26+03:00",
+   "t": "2026-12-26T19:43:06+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-26T13:54:29+03:00",
+   "t": "2026-12-26T19:44:36+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-26T13:54:45+03:00",
+   "t": "2026-12-26T19:44:56+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-26T13:57:24+03:00",
+   "t": "2026-12-26T19:47:27+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "6/6 shots"
+   "note": "7/7 shots"
   },
   {
-   "t": "2026-12-26T13:57:50+03:00",
+   "t": "2026-12-26T19:47:57+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-26T13:57:50+03:00",
+   "t": "2026-12-26T19:47:57+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "25.3s"
+   "note": "33.0s"
   },
   {
-   "t": "2026-12-26T13:57:50+03:00",
+   "t": "2026-12-26T19:47:58+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
    "note": "41 phrases"
   },
   {
-   "t": "2026-12-26T13:59:30+03:00",
+   "t": "2026-12-26T19:51:50+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "meta too short"
+   "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-26T14:01:06+03:00",
+   "t": "2026-12-26T19:52:43+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "10 tags, 7 off-topic dropped"
+   "note": "11 tags, 6 off-topic dropped"
   }
  ]
 }
