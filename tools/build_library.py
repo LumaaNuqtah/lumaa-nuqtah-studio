@@ -4,7 +4,7 @@ amazing-fact episodes) from free, public-domain sources, filter them for a famil
 compressed JSON lines:
 
     library/world.jsonl.gz   library/legend.jsonl.gz   library/arab.jsonl.gz   library/make.jsonl.gz
-    library/fact.jsonl.gz
+    library/fact.jsonl.gz    library/myth.jsonl.gz   library/heritage.jsonl.gz
 
 Each line: {"i": stable id, "t": title, "s": source, "x": text}. The id is the pool's first letter + the first 9 hex
 characters of sha1(title + "|" + first 300 characters of text), so rebuilding or adding entries never changes old ids.
@@ -574,6 +574,130 @@ def facts():
     return out
 
 
+# ------------------------------------------------------------------ 6. true or false (2026-12-24)
+# Wikipedia's list of common misconceptions (science part): each bullet states the truth against a popular belief and is
+# sourced there. Only animals, plants, earth and weather, food, space and physics; never evolution, health or astrology.
+MYTH_SECTIONS = {"Mammals": "حيوان", "Birds": "حيوان", "Other vertebrates": "حيوان", "Invertebrates": "حيوان",
+                 "Plants": "نبات", "Earth and environmental sciences": "أرض وطبيعة", "Nutrition, food, and drink": "أكل",
+                 "Astronomy and spaceflight": "فضاء", "Physics": "علوم"}
+MYTH_BAD = re.compile(r"\b(astrolog\w*|horoscope|detox\w*|cancer|disease|diet|weight|toxin\w*|calorie\w*|cholesterol|"
+                      r"alcohol\w*|drunk|beer|wine|vodka|drug\w*|medic\w*|vaccin\w*|sex\w*|evolution\w*|darwin|religio\w*|"
+                      r"god|bible|church|pig|pork|death|die|dies|died|kill\w*|blood|obes\w*|overweight|underweight|metabolism)\b", re.I)
+
+
+def wiki_plain(t):
+    t = re.sub(r"<ref[^>]*/>", "", t)
+    t = re.sub(r"<ref[^>]*>.*?</ref>", "", t, flags=re.S)
+    for _ in range(3):
+        t = re.sub(r"\{\{[^{}]*\}\}", "", t)
+    t = re.sub(r"\[\[(?:File|Image):(?:[^\[\]]|\[\[[^\]]*\]\])*\]\]", "", t)
+    t = re.sub(r"^thumb\|.*?\]\]", "", t)
+    t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", t)
+    t = re.sub(r"\[https?://\S+ ([^\]]*)\]", r"\1", t)
+    t = re.sub(r"'{2,}|<[^>]+>", "", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def myths():
+    out, why, cur = [], collections.Counter(), None
+    for line in wikipedia("List of common misconceptions about science, technology, and mathematics").splitlines():
+        h = re.match(r"^(=+)\s*(.*?)\s*=+\s*$", line)
+        if h:
+            n, name = len(h.group(1)), h.group(2)
+            if n <= 3:
+                cur = name if name in MYTH_SECTIONS else None
+            elif name == "Alcohol":
+                cur = None
+            continue
+        if not cur or not line.startswith("*") or line.startswith("**"):
+            continue
+        t = wiki_plain(line.lstrip("* "))
+        if len(t) < 60:
+            why["short"] += 1
+            continue
+        if MYTH_BAD.search(t):
+            why["filtered"] += 1
+            continue
+        out.append({"title": t[:90], "src": MYTH_SECTIONS[cur], "text": t[:1500]})
+    log(f"  myth: {len(out)} {dict(why)}")
+    return out
+
+
+# ------------------------------------------------------------------ 7. what the old Arab books said about animals
+# al-Damiri's Hayat al-Hayawan al-Kubra (an alphabetical dictionary of animals that quotes al-Jahiz and others) and the
+# animal part of al-Qazwini's Aja'ib al-Makhluqat (OpenITI, public domain). Per animal only the opening description:
+# rulings, proverbs, dream meanings, medicinal "properties", verses, reports and anything religious or unsafe are left out.
+HERITAGE_BOOKS = {
+    "حياة الحيوان الكبرى للدميري": ("0825AH", "data/0808MuhammadDamiri/0808MuhammadDamiri.HayatHayawanKubra/"
+                                              "0808MuhammadDamiri.HayatHayawanKubra.Shamela0010664-ara1", r"^### \| (.+?):?\s*$",
+                                    "### | باب الهمزة"),
+    "عجائب المخلوقات للقزويني": ("0700AH", "data/0682ZakariyaQazwini/0682ZakariyaQazwini.CajaibMakhluqat/"
+                                           "0682ZakariyaQazwini.CajaibMakhluqat.Masaha004844-ara1.completed",
+                                 r"^### \|\|\| \((.+?)\)\s*$", ""),
+}
+HERITAGE_SKIP = re.compile(r"^(الحكم|الأمثال|التعبير|الخواص|غريبة|عجيبة|فائدة|خاتمة|تتمة|فصل|باب|الجزء|المقدمة|خلافة|ومن|وأما|"
+                           r"الإنسان|إنسان|طبيخ)")
+HERITAGE_BAD = re.compile(r"الله|رسول|النبي|صلى|السلام|رضي|حديث|روى|روي|رواه|الصحيح|أخرج|القرآن|آية|سورة|تعالى|الجن|جان|شيطان|"
+                          r"سليمان|ملك|الرؤيا|رؤيا|المنام|يحرم|يحل|حرام|حلال|أكله|أكلها|لحمه|لحمها|الفقه|الشافعي|مالك|الإمام|"
+                          r"دواء|ينفع|علاج|يبرئ|شرب|سقي|طلي|علق|نجس|طاهر|التيمم|الكعبة|مسجد|صلاة|كفر|اليهود|النصارى|"
+                          r"بفتح|بضم|بكسر|المعجمة|المهملة|المشددة|الساكنة|جمعه|الجمع|"
+                          r"\.\.\.|«|قال الشاعر|وأنشد|شعر|عشق|نكاح|سفاد|يسفد|فرج|بول|زبل|روث|سحر|طلسم|ابن آدم|افترس|تفترس|مات|يموت|"
+                          r"سيبويه|الأصمعي|ولا تقل|من لفظه|للأنثى|للذكر|محركة|مصغر|معروف|زكاة|حكمه|ركبها|ركبه|حملت|تحمل من|أكلته|ويجمع|جمع |"
+                          r"الكسائي|البيت|منصوب|مرفوع|منقوطة|معجمة|مهملة|ساكنة|مفتوحة|مضمومة|المهر")
+
+
+def heritage_entries(path, head_re, start=""):
+    """{name: description}: an entry runs from its heading to the next heading of any kind; nothing before `start`."""
+    out, name, buf, on = {}, None, [], not start
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if not on:
+            on = line.strip() == start
+            continue
+        if line.startswith("### "):
+            if name and buf:
+                out.setdefault(name, " ".join(buf))
+            m = re.match(head_re, line)
+            nm = DIAC.sub("", m.group(1)).strip(" :()") if m else ""
+            name = (nm if nm and not HERITAGE_SKIP.match(nm) and len(nm) <= 25 and not re.search(r"\d| في |^و", nm)
+                    else None)
+            buf = []
+            continue
+        if name and (line.startswith("# ") or line.startswith("~~")) and "PageV" not in line:
+            buf.append(line[2:].strip())
+    if name and buf:
+        out.setdefault(name, " ".join(buf))
+    return out
+
+
+def heritage():
+    out, why = [], collections.Counter()
+    for book, (repo, path, head_re, start) in HERITAGE_BOOKS.items():
+        got = 0
+        for name, text in heritage_entries(openiti(repo, path), head_re, start).items():
+            t = re.sub(r"ms\d+|«\d+»|\(\d+\)|\s+", " ", DIAC.sub("", text)).strip(" ،,.:")
+            keep = []
+            for sent in re.split(r"(?<=[.؛:])\s+", t):
+                if HERITAGE_BAD.search(sent) or RELIG_AR.search(sent) or UNSAFE_AR.search(sent):
+                    if keep:
+                        break               # the description is over once a report, ruling or verse starts
+                    continue
+                keep.append(sent)
+                if sum(len(k) for k in keep) > 600:
+                    break
+            while keep and keep[-1].rstrip().endswith(":"):
+                keep.pop()                  # «وقال الجاحظ:» with the quote cut away
+            desc = " ".join(keep).strip()
+            if len(desc) < 70:
+                why["no clean description"] += 1
+                continue
+            out.append({"title": name, "src": book, "text": desc[:900]})
+            got += 1
+        log(f"  heritage {book}: {got}")
+    log(f"  heritage: {len(out)} {dict(why)}")
+    return out
+
+
 # ------------------------------------------------------------------ write
 def write(pool, rows, out_dir):
     path = os.path.join(out_dir, f"{pool}.jsonl.gz")
@@ -595,9 +719,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default="cache")
     ap.add_argument("--out", default="library")
+    ap.add_argument("--only", default="", help="comma-separated pools to rebuild alone: myth, heritage")
     a = ap.parse_args()
     CACHE = a.cache
     os.makedirs(a.out, exist_ok=True)
+    if a.only:
+        build = {"myth": myths, "heritage": heritage}
+        log("total entries:", sum(write(p, build[p](), a.out) for p in a.only.split(",")))
+        return
     log("world tales and legend books...")
     world, legend_books = world_and_legend_books()
     log("legends...")
