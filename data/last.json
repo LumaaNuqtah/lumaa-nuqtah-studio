@@ -1,74 +1,74 @@
 {
- "title": "كائن عجيب يتسلق بثلاث أطراف... هل تعرفه؟",
- "topic": "في كشتة المربعانية حول النار، كيكي تطرح على زوزو لغز كائن عجيب هو الوحيد بالعالم اللي يتسلق بثلاثة أطراف حقيقية باستخدام منقاره ورقبته، فيخمن زوزو غلط أنه سنجاب، حتى ينكشف سر هذا الطائر الشجري!",
+ "title": "لغز الكائن الغامض بين ثقوب الأشجار!",
+ "topic": "وسط كشتة المربعانية ودلة القهوة، كيكي تطرح على زوزو لغز كائن يتجمد ويتوقف قلبه تماماً في البرد ويرجع ينبض بالربيع، فيخمن غلط إنه تمثال ثلجي، لينصدم بسر الضفدع الخشبي العجيب!",
  "kind": "riddle",
  "audience": "all",
  "occasion": [],
- "calendar": "اليوم السبت 2026-12-26 (17/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، نهاية الأسبوع.",
- "similar": 0.59,
+ "calendar": "اليوم الأحد 2026-12-27 (18/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.56,
  "outfits": {
-  "kiki": "Kiki wears a warm yellow winter jacket over a white turtleneck sweater, a navy scarf around her neck, and blue jeans",
-  "zuzu": "Zuzu wears a traditional dark green mini furwa coat over a grey hoodie, brown trousers, and his signature round glasses"
+  "kiki": "A cozy yellow winter jacket over a white long-sleeve shirt, warm denim trousers, and a cute winter scarf",
+  "zuzu": "A small warm brown hooded farwa over a green sweater, dark trousers, and his signature round eyeglasses"
  },
- "history_count": 21,
+ "history_count": 22,
  "trends_used": 12,
  "search_trends": [
-  "الاختبارات قربت والكل يذاكر",
-  "تأشيرة السياحة صارت أسهل لفئات أكثر",
-  "سعر الصرف يتغير والكل يتابع",
-  "رواتب العمالة المنزلية صار لها تفويض"
+  "الكل يتابع مباراة كريكيت كبيرة اليوم",
+  "لاعب يغيب عن جولة قادمة بعد عملية في العين",
+  "فنانة تكشف سر خسارة وزنها في وقت قصير",
+  "موجة نتائج مثيرة في مباريات الليلة"
  ],
  "fx": {
-  "t": 32.24,
-  "emoji": "light_bulb.png",
-  "sfx": "k_confirm.wav",
-  "reaction": "idea",
+  "t": 27.76,
+  "emoji": "astonished_face.png",
+  "sfx": "k_scratch.wav",
+  "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-26T19:43:06+03:00",
- "seconds": 33.0,
+ "slot": "s1",
+ "created": "2026-12-27T12:53:50+03:00",
+ "seconds": 28.5,
  "shots": 7,
  "hook": "challenge",
- "seed": "لغز|f5b1bcb36b|اللغز يبدأ بأغرب صفة فيه، وبعدها تلميحات عن شكله ومكان عيشه",
- "subject": "Parrot",
- "formula": "مبالغة ساخرة",
+ "seed": "لغز|f34ff16b34|كيكي تعطي زوزو ثلاث تلميحات، كل وحدة أوضح من اللي قبلها",
+ "subject": "Toad",
+ "formula": "موقف اجتماعي لطيف يتحول إلى خطأ غير مقصود",
  "hook_options": [
   {
-   "line": "تتوقع تعرف السر قبل زوزو؟ عندي لغز كائن عجيب!",
-   "score": 6
+   "line": "تتوقع تعرف السر قبل زوزو؟ اتحداك تفكر معنا!",
+   "score": 5
   },
   {
-   "line": "تعرف الحيوان الوحيد اللي يتسلق جبل بثلاث أطراف؟",
-   "score": 8
+   "line": "مخلوق يتسلق الأشجار ويتخبى بين ثقوب الجذوع!",
+   "score": 7.5
   },
   {
-   "line": "مستحيل تتوقع مين المخلوق اللي يتسلق بثلاث أطراف!",
-   "score": 9
-  },
-  {
-   "line": "لغز محير اليوم: من الكائن اللي يتسلق بثلاث أطراف؟",
+   "line": "تتوقع فيه كائن برمائي يتسلق الأشجار العالية؟",
    "score": 7
   },
   {
-   "line": "سمعت قبل كذا عن مخلوق عجيب يتسلق بثلاث أطراف؟",
+   "line": "فيه كائن غريب يغني عشان تعرفه عيلته!",
    "score": 8
   },
   {
-   "line": "تحداك تحزر اسم كائن ذكي يتسلق بثلاث أطراف!",
-   "score": 8
+   "line": "تحدي اليوم: كائن يتسلق الشجر ويميز صوت أهله!",
+   "score": 9.5
+  },
+  {
+   "line": "سر الكائن اللي يتسلق الشجر وينادي قرايبه!",
+   "score": 8.5
   }
  ],
- "hook_pick": 2,
+ "hook_pick": 4,
  "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.021242,
-  "sound_at": 0.1212,
-  "candidate": 32.25
+  "motion": 0.026528,
+  "sound_at": 0.1252,
+  "candidate": 27.75
  },
  "talking_mouths": 7,
  "sources": {
@@ -77,18 +77,18 @@
   "images": "modelscope",
   "voices": "gemini",
   "mouths": "liveportrait 7/7",
-  "meta": "gemini-3.6-flash"
+  "meta": "gemini-3.8-flash"
  },
  "factcheck": {
-  "model": "gemini-flash-latest",
-  "rewrites": 0
+  "model": "gemini-3.8-flash",
+  "rewrites": 1
  },
- "description": "في جو المربعانية وحول النار، كيكي جابت لغز عجيب لزوزو عن مخلوق يتسلق بثلاث أطراف! تتوقعون وش هو هذا الكائن الغريب ولا بتتوهقون مثل زوزو؟ شاركونا إجاباتكم بالتعليقات!",
+ "description": "كيكي جايبة لغز محير في كشتتنا اليوم عن كائن غريب يتسلق الشجر ويختفي داخل الجذوع!\nيا ترى تقدرون تحزرون وش هو هالكائن العجيب قبل لا يكشفه زوزو؟ شاركونا بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
   "#لغز",
-  "#معلومات",
-  "#كشتة"
+  "#تحدي",
+  "#حزورة"
  ],
  "tags": [
   "زوزو وكيكي",
@@ -97,68 +97,66 @@
   "ألغاز",
   "لغز",
   "حزورة",
-  "معلومة",
-  "معلومات",
-  "الببغاء",
-  "كشتة",
-  "المربعانية"
+  "العلجوم",
+  "كائن غريب",
+  "معلومات"
  ],
  "keywords_seen": [
   "الغازات",
+  "الغازات ثاني ثانوي",
   "لغز",
   "لغز للاذكياء",
   "لغز رزدنت ايفل 4",
   "لغز صعب",
-  "لغز رزدنت ايفل 4 ريميك",
   "لغز لغز",
+  "لغز رزدنت ايفل 4 ريميك",
   "لغز المتحف الخاص رقم 9",
   "لغز الشطرنج رزدنت ايفل 2",
   "لغز الساعه رزدنت ايفل 4",
-  "لغز انشارتد 4",
+  "لغز الجريمة",
   "حزورة",
   "حزورة فزورة",
-  "حزورة مع شطورة",
-  "حزورة لطفية"
+  "حزورة مع شطورة"
  ],
  "lines": [
   {
    "speaker": "kiki",
-   "line": "مستحيل تتوقع مين المخلوق اللي يتسلق بثلاث أطراف!"
+   "line": "تحدي اليوم: كائن يتسلق الشجر ويميز صوت أهله!"
   },
   {
    "speaker": "kiki",
-   "line": "هو الكائن الوحيد اللي يتسلق بثلاث أطراف باستخدام منقاره!"
+   "line": "كائن غريب يتسلق الأشجار ويتخبى داخل ثقوب الجذوع!"
   },
   {
    "speaker": "zuzu",
-   "line": "ثلاث أطراف؟ أكيد هذا سنجاب يتسلق الأشجار بسرعة!"
+   "line": "أكيد هذا السنجاب الذكي، يحب ثقوب الأشجار!"
   },
   {
    "speaker": "kiki",
-   "line": "لا! يسكن في تجاويف الأشجار وياكل بذور ومكسرات!"
+   "line": "غلط! جلده جاف مليان بروزات وصوته تعرفه عيلته!"
   },
   {
    "speaker": "zuzu",
-   "line": "طائر شديد الذكاء ويقلد أصوات البشر ببراعة!"
+   "line": "جلد جاف وصوت خاص؟ هذا طير غريب!"
   },
   {
    "speaker": "kiki",
-   "line": "ممتاز يا زوزو! وأنتم يا أبطال.. عرفتوه قبلنا؟"
+   "line": "عرفتوه يا أبطال قبل ما نكشف السر الحين؟"
   },
   {
    "speaker": "zuzu",
-   "line": "الجواب هو الببغاء العجيب! وش رأيكم بهذه المعلومة؟"
+   "line": "هذا العلجوم ببروزاته العجيبة! مين شاف مثله؟"
   }
  ],
  "timing": {
-  "story": 242.1,
-  "images": 89.5,
-  "voices": 20.6,
-  "mouths": 149.1,
-  "video": 29.6
+  "story": 1155.6,
+  "images": 45.8,
+  "voices": 20.7,
+  "mouths": 256.3,
+  "video": 32.7
  },
  "usage": {
-  "modelscope": 47,
+  "modelscope": 38,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -182,140 +180,190 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_text": 11,
-  "gemini:gemini-3.8-flash": 5,
-  "gemini:gemini-3.6-flash": 5,
-  "gemini:gemini-flash-latest": 1,
+  "gemini_video": 3,
+  "gemini:gemini-3.5-flash-lite": 2,
+  "gemini:gemini-3.8-flash": 13,
+  "gemini_text": 21,
+  "gemini:gemini-3.6-flash": 9,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 7,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-26T19:39:31+03:00",
+   "t": "2026-12-27T12:35:01+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto > deepseek-ai/DeepSeek-V4.1-Flash-1214 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no p"
   },
   {
-   "t": "2026-12-26T19:39:31+03:00",
+   "t": "2026-12-27T12:35:02+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "21 episodes"
+   "note": "22 episodes"
   },
   {
-   "t": "2026-12-26T19:39:33+03:00",
+   "t": "2026-12-27T12:35:09+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "5 of 5 videos in 7s"
+  },
+  {
+   "t": "2026-12-27T12:35:29+03:00",
+   "stage": "viral",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "gemini-3.5-flash-lite: Expecting property name enclosed in double quotes: line 81 column 7 (char 3583)"
+  },
+  {
+   "t": "2026-12-27T12:37:14+03:00",
+   "stage": "viral",
+   "source": "gemini-3.8-flash",
+   "ok": true,
+   "note": "5 of 5 videos in 105s"
+  },
+  {
+   "t": "2026-12-27T12:37:16+03:00",
    "stage": "known",
    "source": "wikipedia",
    "ok": true,
-   "note": "7 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "9 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-26T19:39:33+03:00",
+   "t": "2026-12-27T12:37:16+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Parrot 6000 chars"
+   "note": "Toad 2469 chars"
   },
   {
-   "t": "2026-12-26T19:39:36+03:00",
+   "t": "2026-12-27T12:37:19+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-26T19:39:53+03:00",
+   "t": "2026-12-27T12:38:16+03:00",
+   "stage": "idea",
+   "source": "gemini-3.8-flash",
+   "ok": true,
+   "note": "similar 0.62"
+  },
+  {
+   "t": "2026-12-27T12:41:16+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+   "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-26T19:40:21+03:00",
+   "t": "2026-12-27T12:41:30+03:00",
    "stage": "idea",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "similar 0.59"
+   "note": "similar 0.56"
   },
   {
-   "t": "2026-12-26T19:43:06+03:00",
+   "t": "2026-12-27T12:42:27+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-27T12:45:51+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-27T12:48:52+03:00",
    "stage": "factcheck",
-   "source": "gemini-flash-latest",
-   "ok": true,
-   "note": "all lines confirmed after 0 rewrites"
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 0: ذكر أن الكائن يتسلق ويتخبى «بالليل»، وهذه المعلومة غير موجودة في النص الموسوعي المرفق."
   },
   {
-   "t": "2026-12-26T19:43:06+03:00",
+   "t": "2026-12-27T12:48:52+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 0: ذكر أن الكائن يتسلق ويتخبى «بالليل»، وهذه المعلومة غير موجودة في النص الموسوعي المرفق."
+  },
+  {
+   "t": "2026-12-27T12:53:50+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": true,
+   "note": "all lines confirmed after 1 rewrites"
+  },
+  {
+   "t": "2026-12-27T12:53:50+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "opening 2 of 6"
+   "note": "opening 4 of 6"
   },
   {
-   "t": "2026-12-26T19:43:06+03:00",
+   "t": "2026-12-27T12:53:50+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-26T19:44:36+03:00",
+   "t": "2026-12-27T12:54:36+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-26T19:44:56+03:00",
+   "t": "2026-12-27T12:54:56+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-26T19:47:27+03:00",
+   "t": "2026-12-27T12:59:14+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
    "note": "7/7 shots"
   },
   {
-   "t": "2026-12-26T19:47:57+03:00",
+   "t": "2026-12-27T12:59:47+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-26T19:47:57+03:00",
+   "t": "2026-12-27T12:59:47+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "33.0s"
+   "note": "28.5s"
   },
   {
-   "t": "2026-12-26T19:47:58+03:00",
+   "t": "2026-12-27T12:59:48+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "41 phrases"
+   "note": "40 phrases"
   },
   {
-   "t": "2026-12-26T19:51:50+03:00",
+   "t": "2026-12-27T13:01:57+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-26T19:52:43+03:00",
-   "stage": "meta",
-   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "11 tags, 6 off-topic dropped"
+   "note": "9 tags, 9 off-topic dropped"
   }
  ]
 }
