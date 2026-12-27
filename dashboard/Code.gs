@@ -611,6 +611,7 @@ var PLAYLISTS = {
   fact: ['أسرار ومعلومات مدهشة', 'حقائق صحيحة ومدهشة عن الحيوانات والطبيعة والفضاء وجسم الإنسان والأشياء من حولنا، مع زوزو وكيكي'],
   story: ['حكايات زوزو وكيكي', 'حكايات كاملة في حلقة وحدة: حكايات عالمية، وأساطير، وحكايات عربية من جحا وكليلة ودمنة وألف ليلة وليلة، وحكايات خيالية مع زوزو وكيكي'],
   riddle: ['ألغاز زوزو وكيكي', 'ألغاز عن الحيوانات والقطط والطبيعة: كيكي تعطي التلميحات وزوزو يخمن، والجواب الصحيح في الآخر'],
+  truefalse: ['صح ولا غلط', 'معلومات شائعة عن الحيوانات والأكل والطبيعة: تخمّن صح ولا غلط، وكيكي تكشف الحقيقة بالدليل'],
   make: ['كيف يُصنع؟', 'زوزو وكيكي يتبعون رحلة الأشياء اللي نعرفها من أصلها لين توصل جاهزة'],
   occasion: ['مناسبات سعودية', 'العيد ورمضان واليوم الوطني ويوم التأسيس مع زوزو وكيكي'],
   custom: ['حلقات مختارة', 'حلقات مختارة من زوزو وكيكي']
@@ -791,9 +792,10 @@ function firstDayNumbers() {
 // Eight days after an episode is published (YouTube Analytics lags 2-3 days) its first-week numbers are read once and
 // stored in its release (<!--perf {...}-->). Kinds that keep beating the channel average get a bigger share of the next
 // episodes, within limits, through data/weights.json which the engine reads (the youtube-automation-agent learning idea).
-var BASE_WEIGHTS = { fact: 40, riddle: 30, story: 30, make: 20 };  // owner 2026-12-23/24: facts, riddles, legends, how it is made
-// Opening experiment: the engine opens each episode one of four ways; the same stayed share decides which wins.
-var BASE_HOOKS = { result: 25, shock: 25, question: 25, challenge: 25 };
+var BASE_WEIGHTS = { fact: 40, riddle: 30, story: 30, make: 20, truefalse: 20 };  // owner 2026-12-23/24/27: facts, riddles, tales, how it is made, true or false
+// Opening experiment: the engine opens each episode one of five ways; the same stayed share decides which wins.
+// "life" (a moment of the viewer's own day, a true number, then the surprise) added 2026-12-24 with the bigger share.
+var BASE_HOOKS = { life: 40, result: 15, shock: 15, question: 15, challenge: 15 };
 var MIN_VIEWS = 20;  // fewer views than this say nothing about the opening, so the episode is not scored
 
 // Share of viewers who stayed past the opening: engaged views / views (since March 2025 a Shorts view counts every
