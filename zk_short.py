@@ -308,24 +308,27 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
   إذا ما فيه حدث معيّن استخدم لبسهم المعتاد: كيكي جاكيت أصفر وتيشيرت أبيض وشورت جينز، وزوزو تيشيرت أخضر وشورت بني.
   اللبس دايماً محتشم ومناسب لطفل سعودي، بدون كتابة أو شعارات أو ماركات أو سلاح.
 أعد JSON فقط بهذا الشكل بدون أي شرح:
-{{"title": "عنوان قصير يثير الفضول (سؤال أو حقيقة صادمة) بدون حرق الجواب", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "punch": رقم اللقطة اللي فيها القفلة أو الذروة, "reaction": "laugh أو shock أو idea أو spooky حسب نوع القفلة أو الذروة", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
+{{"title": "{title_rule}", "setting": "English setting description", "outfits": {{"kiki": "English outfit description", "zuzu": "English outfit description"}}, "punch": رقم اللقطة اللي فيها القفلة أو الذروة, "reaction": "laugh أو shock أو idea أو spooky حسب نوع القفلة أو الذروة", "shots": [{{"speaker": "kiki" أو "zuzu", "line": "الكلام", "scene": "English scene description"}}]}}"""
 
 REVIEW_PROMPT = """أنت محرر ومدقق لقناة أنيميشن سعودية عائلية «زوزو وكيكي» (معلومات مدهشة وحكايات وأساطير). راجع هذه الحلقة:
 {story}
-{reference}1) الهوك: اكتب 5 بدايات بديلة لسطر اللقطة الأولى (نفس المتكلم، كل وحدة من 5 إلى 11 كلمة)، كل وحدة تخلي اللي يقلّب الشورتس يوقف في أول ثانية: أغرب جزء في المعلومة أو الحكاية، أو سؤال محيّر، أو خبر صادم، بدون حرق الجواب كامل. إذا الحلقة لغز: اسم الجواب ممنوع في العنوان والبدايات وكل سطر قبل الأخير، ووصف المشاهد قبل آخر لقطة ما يبين الجواب. قيّم البداية الأصلية والخمس من 10 بصرامة، واختر الأقوى وحطها سطر اللقطة الأولى، وإذا لزم عدّل وصف مشهدها (scene) بالإنجليزية بحيث يظهر الشي المدهش نفسه كبير وواضح ووسط حركة.
+{reference}1) الهوك: اكتب 5 بدايات بديلة لسطر اللقطة الأولى (نفس المتكلم، كل وحدة من 5 إلى 11 كلمة)، كل وحدة تخلي اللي يقلّب الشورتس يوقف في أول ثانية: أغرب جزء في المعلومة أو الحكاية، أو سؤال محيّر، أو خبر صادم، بدون حرق الجواب كامل. إذا الحلقة لغز: اسم الجواب ممنوع في العنوان والبدايات وكل سطر قبل الأخير، ووصف المشاهد قبل آخر لقطة ما يبين الجواب. {hook_keep}قيّم البداية الأصلية والخمس من 10 بصرامة، واختر الأقوى وحطها سطر اللقطة الأولى، وإذا لزم عدّل وصف مشهدها (scene) بالإنجليزية بحيث يظهر الشي المدهش نفسه كبير وواضح ووسط حركة.
 2) المنطق: إذا فيه شي غير منطقي أو مفتعل أو قفلة ما لها معنى أو سطر حشو، صححه بحيث تصير الحلقة مفهومة ومشدودة وتستاهل المشاهدة لآخرها.
 3) الدقة: أي معلومة غير صحيحة أو مشكوك فيها بدّلها بمعلومة صحيحة 100%{ref_rule}، وممنوع الأرقام الدقيقة إلا المشهورة والمؤكدة.
 4) اللغة: صحح الإملاء والنحو، واستبدل أي كلمة غير سعودية (مثل شو، هيك، منيح، هسه، دلوقتي، عايز، ليه، كده، مش) بمقابلها السعودي، واحذف أي شتيمة أو كلمة جارحة، واحذف أي حرف إنجليزي من الكلام والعنوان.
 5) الأمان: إذا فيها شي ممكن يؤذي أحد لو قلده طفل (طفل يشعل النار أو يلعب فيها أو يلمسها، كهرباء، أدوية، سكاكين، أماكن عالية، ضرب، أكل مضر، إيذاء حيوان، تخريب) بدّله بشي آمن بنفس الفكرة. النار نفسها في الكشتة والسمر والدلة مسموحة ما دام الكبار هم اللي يتعاملون معها.
 6) لا تغيّر عدد اللقطات ولا المتكلم في كل لقطة، وخل طول كل سطر من 5 إلى 12 كلمة، ولا تحوّلها لكلام وعظي.
 7) اسم البنت «كيكي» واسم الولد «زوزو» بهذا الإملاء بالضبط.
-9) الفهم: اقرأ الحلقة كأنك طفل سعودي عمره 8 سنين يسمعها مرة وحدة. إذا فيه سطر مو مفهوم أو مقطوع عن اللي قبله، أو اسم غريب ما انشرح، أو أكثر من اسم غريب، أو حكاية من ثقافة ثانية مخلوطة بالكشتة أو البيت السعودي بدون معنى، أو العنوان ما يوضح الموضوع، أعد كتابة هذي السطور والعنوان بكلام أوضح وأبسط بنفس الطول.
+9) الفهم: اقرأ الحلقة كأنك طفل سعودي عمره 8 سنين يسمعها مرة وحدة. إذا فيه سطر مو مفهوم أو مقطوع عن اللي قبله، أو اسم غريب ما انشرح، أو أكثر من اسم غريب، أو حكاية من ثقافة ثانية مخلوطة بالكشتة أو البيت السعودي بدون معنى، أو العنوان ما يوضح الموضوع، أعد كتابة هذي السطور والعنوان بكلام أوضح وأبسط بنفس الطول، والعنوان يبقى على نفس صيغته.
 8) العقيدة والعادات: إذا فيها أي كلام يخالف عقيدتنا الإسلامية أو عادات المجتمع السعودي وقيمه، مثل: إن البشر أصلهم حيوان أو إن جد البشر غير آدم عليه السلام، السحر أو التنجيم أو الأبراج على إنها حقيقة، الاحتفال بأعياد غير أعيادنا (الكريسماس، الهالوين، عيد الحب)، الخمر أو الخنزير، العلاقات العاطفية، قلة احترام الوالدين والكبار، أو الاستهزاء بشي من الدين، لا تصلحها: اكتب سبب الرفض باختصار بالعربي في حقل "reject"، والحلقة كلها تنكتب من جديد. الحكايات والأساطير مسموحة ما دام واضح إنها حكاية وخيال، بدون تعظيم آلهة أو تصويرها حقيقة. ارفض فقط إذا المخالفة واضحة، وإذا ما فيها شي من هذا خل "reject" فاضي "".
 أعد JSON فقط بنفس شكل الحلقة تماماً، مع ثلاثة حقول زيادة: "hooks": [{{"line": "البداية", "score": رقم من 10}}] (الأصلية أولاً ثم الخمس)، و"hook_pick": رقم البداية المختارة في القائمة يبدأ من 0، و"reject": "" أو سبب الرفض."""
 
+# Keeps the reviewer's five alternative first lines of the same kind as the chosen opening.
+HOOK_KEEP = {"life": "البداية المطلوبة من نوع «مشهد من يوم المشاهد مع رقم صحيح ثم مفاجأة»، فخل البدايات الخمس من نفس النوع. "}
+
 FACT_PROMPT = """أنت مدقق معلومات صارم لقناة أنيميشن عائلية يتابعها أطفال. هذي حلقة معلومات جاهزة للنشر:
 {story}
-{reference}افحص العنوان وكل سطر بصرامة:
+{reference}{heritage}افحص العنوان وكل سطر بصرامة:
 1) أي معلومة عن العالم الحقيقي (صفة، رقم، عمر، حجم، سبب، مقارنة، مكان، مادة) لازم تكون صحيحة 100%{ref_rule}.
 2) ممنوع المبالغة والتعميم: كلمات مثل «الوحيد»، «أبداً»، «مستحيل»، «كل»، «أقدم من»، «أكبر شي في العالم» مرفوضة إذا الحقيقة أو المصدر ما يقولها بنفس القوة.
 3) الوصف لازم يكون دقيق: ممنوع تصوير الشي بشكل غلط (مثل مادة تنقال إنها قطع وهي ذرات، أو حيوان بصفة مو فيه).
@@ -348,7 +351,11 @@ def fact_check(st, plan, writer):
         reference, ref_rule = "", " ومشهورة ومؤكدة في الموسوعات"
     show = {"title": st.get("title", ""), "lines": [{"n": i, "speaker": NAME_AR.get(x["speaker"], x["speaker"]), "line": x["line"]}
                                                     for i, x in enumerate(st["shots"])]}
-    prompt = FACT_PROMPT.format(story=json.dumps(show, ensure_ascii=False), reference=reference, ref_rule=ref_rule)
+    old = (plan.get("heritage") or "").strip()
+    heritage = (f"وهذا وصف من كتاب تراثي قديم. السطر اللي ينسب كلام للقدماء («قالوا زمان»، «في كتاب…») يكفي إنه موجود "
+                f"في هذا الوصف، بشرط إن الحلقة بعده تقول بوضوح وش يقول العلم اليوم من النص الموسوعي:\n{old[:900]}\n") if old else ""
+    prompt = FACT_PROMPT.format(story=json.dumps(show, ensure_ascii=False), reference=reference, ref_rule=ref_rule,
+                                heritage=heritage)
     order = [m for m in TEXT_MODELS if m != writer] + [m for m in TEXT_MODELS if m == writer]
     last = "no Gemini model"
     for model in order:
@@ -371,7 +378,8 @@ def fact_check(st, plan, writer):
     raise RuntimeError(f"fact check unavailable: {last}")
 
 
-from library import FACT_ANGLES, MAKE_ANGLES, RIDDLE_ANGLES, STORY_POOLS, TALE_ANGLES, load_pool  # noqa: E402 - the libraries
+from library import (FACT_ANGLES, MAKE_ANGLES, RIDDLE_ANGLES, STORY_POOLS, TALE_ANGLES, TRUEFALSE_ANGLES,  # noqa: E402
+                     load_pool)
 
 FACT_TONE = ("- الدهشة هي الأساس: السر ينكشف طبقة طبقة، كل سطر يخلي المشاهد يقول «معقولة؟!»، وأقوى جزء في اللقطة قبل الأخيرة، "
              "والكلام بسيط ومفهوم للطفل والكبير.")
@@ -379,17 +387,20 @@ STORY_TONE = ("- التشويق هو الأساس: الحكاية لها مشك�
               "في اللقطة قبل الأخيرة أو الأخيرة. النهاية طبيعية حسب الحكاية: مفرحة أو مدهشة أو فيها حكمة أو مضحكة، وما يلزم تكون مضحكة.")
 MAKE_TONE = ("- الدهشة هي الأساس: كل سطر خطوة حقيقية من صنع الشي تفاجئ المشاهد، بالترتيب الصحيح، "
              "والقفلة في اللقطة الأخيرة: الشي يوصل جاهز مع سؤال للمشاهدين.")
+TRUEFALSE_TONE = ("- التشويق هو الأساس: المشاهد يخمن مع زوزو، والحقيقة تنكشف طبقة طبقة بالدليل، وأقوى جزء فيها آخر سطر، "
+                  "والمعلومة الشائعة تنقال دايماً على إنها «كثير يقولون» مو على إنها حقيقة.")
 RIDDLE_TONE = ("- التشويق هو الأساس: كل تلميحة صحيحة وتقرّب من الجواب وتخلي المشاهد يخمن معهم، والجواب ما ينقال ولا ينرسم قبل "
                "آخر لقطة، ولما ينكشف يكون «آها!» واضحة.")
-TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE, "riddle": RIDDLE_TONE}
+TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE, "riddle": RIDDLE_TONE, "truefalse": TRUEFALSE_TONE}
 # Length per kind: shots, total words and the seconds they make (a tale needs a little more room).
-LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 7, 46, 66, 35), "riddle": (6, 7, 40, 58, 30)}
+LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 7, 46, 66, 35), "riddle": (6, 7, 40, 58, 30),
+           "truefalse": (5, 6, 38, 56, 28)}
 # Episodes about the real world: checked line by line against their Wikipedia article (tales are not).
-INFO_KINDS = ("fact", "riddle", "make")
+INFO_KINDS = ("fact", "riddle", "make", "truefalse")
 
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
 # Shares of the episode kinds (owner 2026-12-23: riddles, legends and facts, facts mostly animals, cats and nature;
-# 2026-12-24: "how it is made" back at its old share of 20). A share of 0 is off. Learned shares from data/weights.json
+# 2026-12-24: "how it is made" back at its old share of 20; 2026-12-27: "true or false" added). A share of 0 is off. Learned shares from data/weights.json
 # replace these only when the dashboard learns every kind that is on.
 KINDS = {
     "fact": ("سر ومعلومة مدهشة", 40, "حلقة عن حقيقة مدهشة وصحيحة 100% عن الموضوع المحدد تحت: زوزو يسأل أو يندهش، وكيكي تكشف السر "
@@ -408,6 +419,10 @@ KINDS = {
               "أول سطر هو أقوى لحظة مشوّقة من داخل الحكاية نفسها (مفاجأة أو سر أو خطر خيالي)، ثم تتصاعد، "
               "والذروة والنهاية في نفس الحلقة (اكتشاف أو حل أو مفاجأة أو حكمة)، وما يلزم تكون مضحكة. "
               "كل حكاية جديدة بعالمها ومخلوقاتها، بدون عنف ولا دم ولا رعب، وشخصياتها من الحكاية نفسها أو خيالية، بدون أشخاص حقيقيين."),
+    "truefalse": ("صح ولا غلط", 20, "حلقة صح ولا غلط: كيكي تقول لزوزو معلومة يصدقها كثير من الناس (من النص تحت) وتسأله «صح ولا "
+                  "غلط؟». زوزو يجاوب بثقة، والسطر الثاني أو الثالث يسأل المشاهدين: صح ولا غلط؟ اكتبوها بالتعليقات. بعدها كيكي "
+                  "تكشف الحقيقة الصحيحة من النص بكلام بسيط، والسطر الأخير أدهش جزء فيها. المعلومة الشائعة الغلط تنقال على "
+                  "إنها «كثير يقولون» وما تنرسم كأنها صحيحة، وممنوع أي معلومة مو موجودة في النص."),
     "make": ("كيف يُصنع", 20, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
              "خطوة خطوة لين يوصل جاهز. كل خطوة معلومة صحيحة ومعروفة ومبسطة، بالترتيب الحقيقي، بدون أرقام دقيقة إلا المشهورة. "
              "هم يتفرجون ويسألون فقط: ما يشغّلون الآلات ولا يجربون الصنع بالبيت. الحرارة اسمها «الفرن الكبير في المصنع» "
@@ -669,7 +684,9 @@ def log_history(folder):
     log("history file:", len(rows), "episodes")
 
 
-def pick_kind(cal, rnd):
+def pick_kind(cal, rnd, recent=()):
+    """recent: the kinds of the last episodes, newest first. No kind comes three times in a row (owner 2026-12-27, after
+    five riddles in a row)."""
     if os.environ.get("TOPIC"):
         return "custom"
     if cal["major_today"] and rnd.random() < 0.67:
@@ -677,8 +694,11 @@ def pick_kind(cal, rnd):
     if any(k <= 3 for _, k in cal["soon"]) and rnd.random() < 0.3:
         return "occasion"
     names = [n for n in KINDS if KINDS[n][1] > 0]
+    recent = [k for k in recent if k]
+    if len(recent) >= 2 and recent[0] == recent[1] and len([n for n in names if n != recent[0]]) >= 1:
+        names = [n for n in names if n != recent[0]]
     learned = load_weights()
-    if not all(n in learned for n in names):
+    if not all(n in learned for n in (n for n in KINDS if KINDS[n][1] > 0)):
         learned = {}                       # the dashboard does not know every kind yet: the shares above
     return rnd.choices(names, weights=[learned.get(n, KINDS[n][1]) for n in names])[0]
 
@@ -699,15 +719,20 @@ def kind_info(kind):
     return {"occasion": OCCASION_KIND, "custom": CUSTOM_KIND}.get(kind) or KINDS[kind]
 
 
-# Opening experiment: every episode gets one of four openings; the dashboard measures, per opening, the share of viewers
+# Opening experiment: every episode gets one of five openings; the dashboard measures, per opening, the share of viewers
 # who stayed past it (engaged views / views) and writes learned shares to data/weights.json ("hooks").
 # "result" opens on the episode's own strongest moment (cut from the finished episode); the others open on their first line.
 # Whatever the type, the reviewer then writes five more first lines, scores all six and keeps the strongest.
+# "life" (owner 2026-12-24, from the Murph study): the first line puts the viewer in a moment of his own day with a true
+# number, the next line flips it. It gets the biggest share until the dashboard has learned all five.
 HOOKS = {
-    "result": ("النتيجة أول", 25, "أول سطر هو أدهش لحظة في الحلقة نفسها، يُقال كأنه خبر عاجل، بدون نداء بالاسم في أوله."),
-    "shock": ("حقيقة صادمة", 25, "أول سطر أغرب جزء في المعلومة أو الحكاية بجملة قصيرة تصدم (مثل: «هذا الطير يطلع وعنده مخالب في جناحه!»)."),
-    "question": ("سؤال", 25, "أول سطر سؤال محيّر ما يعرف جوابه أغلب الناس (مثل: «ليش الجمل ما يموت من العطش؟»)."),
-    "challenge": ("تحدي", 25, "أول سطر يتحدى المشاهد يعرف الجواب قبل زوزو (مثل: «تتوقع تعرف السر قبل زوزو؟ عندك ثلاث ثواني!»)."),
+    "life": ("مشهد من يومك", 40, "أول سطر يحط المشاهد في موقف يعيشه كل يوم (مثل: «كل صباح تاكل بيضة على الفطور، صح؟»)، "
+             "وفيه رقم صحيح إذا موجود في النص الموسوعي أو مشهور ومؤكد، والسطر الثاني يقلب الموقف بمفاجأة "
+             "(مثل: «بس فيه طير يبيض أكثر من الدجاجة بكثير!»)."),
+    "result": ("النتيجة أول", 15, "أول سطر هو أدهش لحظة في الحلقة نفسها، يُقال كأنه خبر عاجل، بدون نداء بالاسم في أوله."),
+    "shock": ("حقيقة صادمة", 15, "أول سطر أغرب جزء في المعلومة أو الحكاية بجملة قصيرة تصدم (مثل: «هذا الطير يطلع وعنده مخالب في جناحه!»)."),
+    "question": ("سؤال", 15, "أول سطر سؤال محيّر ما يعرف جوابه أغلب الناس (مثل: «ليش الجمل ما يموت من العطش؟»)."),
+    "challenge": ("تحدي", 15, "أول سطر يتحدى المشاهد يعرف الجواب قبل زوزو (مثل: «تتوقع تعرف السر قبل زوزو؟ عندك ثلاث ثواني!»)."),
 }
 
 
@@ -860,6 +885,11 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120, only=None):
                 if label == "لغز" else f"موضوع الحلقة: {name} ({called}، والمجموعة: {src}).\nالزاوية: {a}.{again}")
         return {"place": label, "thing": it["i"], "twist": a, "key": f"{label}|{it['i']}|{a}", "title": name,
                 "wiki": title, "ar": ar_name, "note": note}
+    if pool == "myth":
+        note = (f"المعلومة الشائعة والحقيقة عنها (من قائمة ويكيبيديا للمفاهيم الخاطئة الشائعة، بالإنجليزي، والمجموعة: {src}):\n"
+                f"{text}\nطريقة الطرح: {a}.\nالحلقة تقول بس اللي في هذا النص، وأسماء الأشياء بالعربي المعروف.{again}")
+        return {"place": label, "thing": it["i"], "twist": a, "key": f"{label}|{it['i']}|{a}", "note": note,
+                "title": title, "reference": text}
     if pool == "make":
         note = (f"الحلقة عن كيف يُصنع: {title} (اكتب اسمه بالعربي).\nالزاوية: {a}.\n"
                 f"اذكر بس الخطوات المعروفة والمؤكدة لصنعه وبالترتيب الحقيقي، ولا تخترع خطوات، وبدون أرقام دقيقة إلا المشهورة.{again}")
@@ -892,26 +922,97 @@ def is_cat(it):
     return it.get("s") == "حيوان" and bool(CAT_RE.search(t)) and not NOT_CAT.search(t)
 
 
-# Which subjects facts and riddles come from (owner 2026-12-23: children love animals, cats and nature).
+# Which subjects facts and riddles come from (owner 2026-12-23: children love animals, cats and nature; 2026-12-24:
+# more animals and food, the subjects of the long-form channel studied that day).
 FACT_MIX = [
     ("قطط", 20, is_cat),
     ("حيوانات", 40, lambda it: it.get("s") == "حيوان" and not is_cat(it)),
-    ("طبيعة", 20, lambda it: it.get("s") == "أرض وطبيعة"),
+    ("أكل", 15, lambda it: it.get("s") == "أكل وأشياء البيت"),
+    ("طبيعة", 10, lambda it: it.get("s") == "أرض وطبيعة"),
     ("نبات", 10, lambda it: it.get("s") == "نبات"),
-    ("علوم وأشياء", 10, lambda it: it.get("s") not in ("حيوان", "أرض وطبيعة", "نبات")),
+    ("علوم وأشياء", 5, lambda it: it.get("s") not in ("حيوان", "أرض وطبيعة", "نبات", "أكل وأشياء البيت")),
 ]
 
 
-def pick_seed(kind, hist, rnd):
+# Saudi seasons (owner 2026-12-27): about a quarter of the facts and riddles of a month take a subject of its season,
+# from library/fact (English Wikipedia titles, without the bracketed part).
+SEASON_SHARE = 0.25
+_WINTER = ["Truffle", "Rain", "Frost", "Fog", "Hail", "Thunderstorm", "Lightning", "Cloud", "Rainbow", "Winter", "Snow",
+           "Bustard", "Falcon", "Peregrine falcon", "Camel", "Dromedary", "Coffee", "Ginger", "Cardamom", "Milk", "Wadi",
+           "Flood", "Hedgehog", "Jerboa", "Fennec fox", "Sheep"]
+_SPRING = ["Truffle", "Rain", "Rainbow", "Desert", "Cloud", "Locust", "Honey bee", "Honey", "Dust storm", "Gazelle",
+           "Arabian oryx", "Monitor lizard", "Jerboa", "Falcon"]
+_SUMMER = ["Date palm", "Watermelon", "Mango", "Summer", "Sun", "Dust storm", "Dune", "Oasis", "Fennec fox", "Camel", "Fig",
+           "Pomegranate", "Canopus"]
+_AUTUMN = ["Canopus", "Pleiades", "Rain", "Cloud", "Wind", "Falcon", "Peregrine falcon", "Bustard", "Olive", "Pomegranate",
+           "Date palm", "Thunderstorm"]
+SEASON_TOPICS = {12: _WINTER, 1: _WINTER, 2: _SPRING, 3: _SPRING, 4: _SPRING, 5: _SUMMER, 6: _SUMMER, 7: _SUMMER,
+                 8: _SUMMER, 9: _AUTUMN, 10: _AUTUMN, 11: _AUTUMN}
+
+
+def base_title(it):
+    return re.sub(r"\s*\(.*?\)", "", str(it.get("t") or "")).strip()
+
+
+# Tales (owner 2026-12-27): children's channels show animal fables with a lesson draw the most; world and Arabic tales
+# are taken only among the ones with animals in them (Aesop, Phaedrus, Kalila wa Dimna, Juha, proverbs...).
+ANIMAL_TALE = re.compile(
+    r"\b(fox|foxes|lion|lions|wolf|wolves|mouse|mice|rat|ant|ants|grasshopper|crow|raven|eagle|hawk|dove|pigeon|tortoise|"
+    r"turtle|hare|rabbit|frog|frogs|donkey|ass|mule|horse|camel|elephant|monkey|ape|bear|deer|stag|goat|sheep|lamb|ox|bull|"
+    r"cow|dog|hound|cat|cock|hen|rooster|goose|duck|swan|stork|crane|peacock|owl|sparrow|lark|nightingale|parrot|bee|wasp|"
+    r"fly|spider|snake|serpent|crab|fish|whale|jackal|hyena|leopard|tiger|squirrel|hedgehog|weasel|beaver|boar|partridge|"
+    r"heron|jay|kite|bat|Fuchs|Löwe|Wolf|Maus|Esel|Hund|Katze|Hahn|Henne|Gans|Pferd|Bär|Rabe|Ziege|Schaf|Frosch|Hase|Igel|"
+    r"Vogel|Fisch|Kamel)\b|أسد|ثعلب|ذئب|فأر|غراب|حمار|حمامة|سلحفاة|قرد|فيل|أرنب|جمل|كلب|سنور|ديك|دجاجة|بطة|طائر|حية|ضفدع|"
+    r"نملة|النمل|جرذ|ابن آوى|ثور|بقرة|غزال|ظبي|نسر|عقاب|بوم|سمكة|السمك|سرطان|قنفذ|حمام|سنجاب|ببغاء|طاووس|قطاة|عصفور", re.I)
+
+
+def is_animal_tale(it):
+    return len(ANIMAL_TALE.findall(str(it.get("t") or "") + " " + str(it.get("x") or "")[:1500])) >= 3
+
+
+# What the old Arab books said about an animal (library/heritage: al-Damiri, who quotes al-Jahiz, and al-Qazwini), keyed
+# by its Arabic name without the article. A third of the animal facts that have such an entry compare it with science.
+HERITAGE_SHARE = 0.35
+
+
+def _heritage_key(name):
+    k = norm_ar(re.sub(r"\s*\(.*?\)", "", str(name or "")))
+    return re.sub(r"^ال", "", k.split(" و")[0].strip())
+
+
+def heritage_note(seed, rnd):
+    """Adds an old book's description of the seed's animal; the writer quotes it as «قالوا زمان» and the encyclopedia
+    text decides whether it was right."""
+    if not seed or not seed.get("ar") or "حيوان" not in seed.get("note", "") or rnd.random() >= HERITAGE_SHARE:
+        return seed
+    want = _heritage_key(seed["ar"])
+    hit = next((it for it in load_pool("heritage") if _heritage_key(it.get("t")) == want), None)
+    if not hit:
+        return seed
+    seed["heritage"] = f"{hit['s']}: {hit['x'][:700]}"
+    seed["note"] += (f"\nقالوا زمان: هذا وصف {hit.get('t')} في كتاب «{hit['s']}» قبل مئات السنين:\n{hit['x'][:700]}\n"
+                     "اختر منه شي واحد قالوه القدماء عنه، وقله في الحلقة على إنه «قالوا زمان في كتاب …»، وبعدها كيكي تقول "
+                     "وش يقول العلم اليوم من النص الموسوعي: صح ولا غلط، وليش. ممنوع تقول إن كلام القدماء صحيح إلا إذا النص "
+                     "الموسوعي يقوله.")
+    return seed
+
+
+def pick_seed(kind, hist, rnd, month=None):
     """Facts take a subject and an angle from library/fact; tales an entry from one of the libraries (world, legend,
     Arabic) or a fresh fantasy mix (the thing kept away from the last 20 episodes and the place from the last 6);
     "how is it made" an item and an angle. Occasions and the owner's own topics get no seed."""
     seeds = [h.get("seed") or "" for h in hist]
+    if kind == "truefalse":
+        return _library_seed("صح ولا غلط", "myth", TRUEFALSE_ANGLES, seeds, rnd)
     if kind in ("fact", "riddle"):
         group = rnd.choices(FACT_MIX, weights=[g[1] for g in FACT_MIX])[0]
+        only = group[2]
+        season = set(SEASON_TOPICS.get(month) or [])
+        if season and rnd.random() < SEASON_SHARE:
+            only = lambda it: base_title(it) in season  # noqa: E731
         if kind == "riddle":
-            return _library_seed("لغز", "fact", RIDDLE_ANGLES, seeds, rnd, only=group[2])
-        return _library_seed("سر", "fact", FACT_ANGLES, seeds, rnd, only=group[2])
+            return _library_seed("لغز", "fact", RIDDLE_ANGLES, seeds, rnd, only=only)
+        return heritage_note(_library_seed("سر", "fact", FACT_ANGLES, seeds, rnd, only=only), rnd)
     if kind not in ("story", "make"):
         return None
     if kind == "make":
@@ -920,8 +1021,12 @@ def pick_seed(kind, hist, rnd):
             return got
     if kind == "story":
         pool = rnd.choices(list(STORY_POOLS), weights=[v[1] for v in STORY_POOLS.values()])[0]
-        got = _library_seed(STORY_POOLS[pool][0], pool, TALE_ANGLES, seeds, rnd) if pool != "fantasy" else None
+        fable = pool in ("world", "arab")
+        got = (_library_seed(STORY_POOLS[pool][0], pool, TALE_ANGLES, seeds, rnd, only=is_animal_tale if fable else None)
+               if pool != "fantasy" else None)
         if got:
+            if fable:
+                got["note"] += "\nإذا الحكاية فيها عبرة، آخر سطر يقولها بجملة قصيرة سهلة يفهمها الطفل."
             return got
     places, things, twists = FANTASY_PLACES, FANTASY_THINGS, STORY_TWISTS
     used = set(seeds)
@@ -1017,6 +1122,8 @@ def ms_probe(model):
 def pick_hook(rnd):
     learned = load_weights("hooks", HOOKS)
     names = list(HOOKS)
+    if set(learned) != set(names):          # learned shares count only when they cover every opening
+        learned = {}
     return rnd.choices(names, weights=[learned.get(n, HOOKS[n][1]) for n in names])[0]
 
 
@@ -1032,7 +1139,7 @@ IDEA_PROMPT = """أنت كاتب لقناة أنيميشن سعودية اسمه
 {history}
 {rejected}
 {seed}
-الشروط: الفكرة جديدة ومنطقية وصحيحة 100% (مدهشة في المعلومات وكيف يُصنع، ومشوّقة في الحكايات والأساطير)، بدون مقالب ولا نكت مفتعلة، تناسب العائلة السعودية، وتصلح لشخصيتين، وتنكتب بسطر واحد واضح بدون حشو.
+{reference}الشروط: الفكرة جديدة ومنطقية وصحيحة 100% (مدهشة في المعلومات وكيف يُصنع، ومشوّقة في الحكايات والأساطير)، بدون مقالب ولا نكت مفتعلة، تناسب العائلة السعودية، وتصلح لشخصيتين، وتنكتب بسطر واحد واضح بدون حشو.
 الأمان: الفكرة لازم تكون آمنة تماماً لو قلدها طفل. ممنوع نهائياً: طفل يشعل النار أو يلعب فيها، والولاعات والكبريت والغاز والكهرباء والأفياش والسكاكين والأدوات الحادة والأدوية والمنظفات والأماكن العالية والخنق والضرب والأكل المضر وإيذاء الحيوانات وتخريب الأغراض والتخويف القاسي. أما النار نفسها في الكشتة والسمر والدلة فهي من حياتنا ومسموحة، والكبار هم اللي يتعاملون معها.
 اختر الجمهور الأنسب للفكرة: kids أو teens أو all.
 أعد JSON فقط: {{"idea": "سطر واحد باللهجة السعودية يوصف الفكرة وأدهش لحظة فيها بحد أقصى 35 كلمة", "audience": "kids أو teens أو all"}}"""
@@ -1060,7 +1167,10 @@ VIRAL_MODELS = [m.strip() for m in os.environ.get(
     "GEM_VIRAL_MODELS", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-flash-latest").split(",") if m.strip()]
 # Outliers that the searches catch but that are no model for this channel: worship, health claims, sport, politics.
 OFF_TOPIC = re.compile(r"(?:الله|دعاء|اسلام|إسلام|قرآن|قران|حديث|صلاة|أذان|اذان|رمضان|فوائد|علاج|مرض|دواء|كرة|مباراة|نادي|"
-                       r"لاعب|عسكر|جيش|خيانة|football|soccer|legends?\b)|(?<!\w)حب(?!\w)", re.I)
+                       r"لاعب|عسكر|جيش|خيانة|[أا]نبياء|سجود|ﷺ|موسى|يوسف|football|soccer|legends?\b)|"
+                       r"(?<!\w)(?:ال)?(?:حب|نبي|رسل)(?!\w)", re.I)
+# A new reference is chosen once a week (owner 2026-12-24), not with every new outlier list.
+VIRAL_DAYS = 7
 
 
 def usable_outlier(x):
@@ -1071,7 +1181,8 @@ VIRAL_PROMPT = """هذي {n} شورتس عربية نجحت هالأسبوع أ�
 شاهد كل مقطع بنفسك (الصورة والصوت) وحلّل ليش نجح، عشان قناة أنيميشن سعودية عائلية بطلاها زوزو (ولد فضولي) وكيكي (بنت ذكية) تتعلم منه طريقة البداية والبناء بدون ما تنسخ الموضوع. لكل مقطع اكتب بالعربي البسيط:
 kind (fact للمعلومة، story للحكاية أو الأسطورة، make لكيف يُصنع)، hook (طريقة البداية بجملة عامة مثل: سؤال محيّر، حقيقة صادمة، النهاية أولاً)، opening_line (أول جملة تنقال أو تنكتب تقريباً)، first_second (وش يشوف المشاهد في أول ثانية بالضبط)، beats (من 3 إلى 6 مراحل مختصرة بالترتيب)، pacing (سرعة القطعات وطول المقطع)، ending (كيف ينتهي: سؤال، قلبة، رجعة للبداية)، why (ليش الناس يكملون ويعيدون)، lesson (درس واحد عملي لزوزو وكيكي).
 بدون أسماء أشخاص أو قنوات أو دول، وبدون سياسة أو دين أو أي شيء خطير. إذا ما قدرت تشاهد مقطع تجاهله.
-أعد JSON فقط: {{"formulas": [{{"n": رقم المقطع, "kind": "", "hook": "", "opening_line": "", "first_second": "", "beats": [""], "pacing": "", "ending": "", "why": "", "lesson": ""}}]}}"""
+fits: true فقط إذا موضوع المقطع حيوانات أو طبيعة أو أكل أو كيف يُصنع شي أو حكاية أو أسطورة أو لغز أو كرتون أطفال، و false لأي موضوع ديني أو عن أشخاص حقيقيين أو غيره.
+أعد JSON فقط: {{"formulas": [{{"n": رقم المقطع, "fits": true, "kind": "", "hook": "", "opening_line": "", "first_second": "", "beats": [""], "pacing": "", "ending": "", "why": "", "lesson": ""}}]}}"""
 
 
 def viral_batch(batch):
@@ -1119,12 +1230,12 @@ def viral_batch(batch):
                 src = batch[int(x.get("n") or 0) - 1]
             except (ValueError, IndexError):
                 src = {}
-            out.append({"kind": x.get("kind") if x.get("kind") in ("fact", "story", "make", "riddle") else "fact",
+            out.append({"kind": x.get("kind") if x.get("kind") in ("fact", "story", "make", "riddle", "truefalse") else "fact",
                         "hook": c(x.get("hook"), 160), "opening_line": c(x.get("opening_line"), 160),
                         "first_second": c(x.get("first_second"), 240), "beats": [c(b, 140) for b in x["beats"][:6]],
                         "pacing": c(x.get("pacing"), 160), "ending": c(x.get("ending"), 160), "why": c(x.get("why"), 240),
                         "lesson": c(x.get("lesson"), 200), "score": src.get("score"), "video": src.get("id", ""),
-                        "model": model})
+                        "title": c(src.get("title"), 120), "fits": x.get("fits") is True, "model": model})
         if out:
             event("viral", model, True, f"{len(out)} of {len(batch)} videos in {time.time() - t0:.0f}s")
             return out
@@ -1134,10 +1245,17 @@ def viral_batch(batch):
 
 
 def refresh_formulas():
-    """Runs once per new outlier list (formulas_from != updated); never blocks the episode."""
+    """Runs once a week (or when the stored formulas predate the "fits" field), on the latest outlier list; never blocks
+    the episode."""
     d = _trends_file()
     items = [x for x in d.get("items", []) if x.get("id") and usable_outlier(x)]
-    if not items or d.get("formulas_from") == d.get("updated"):
+    old = d.get("formulas") or []
+    try:
+        age = time.time() - datetime.datetime.fromisoformat(str(d.get("formulas_updated"))).timestamp()
+    except (TypeError, ValueError):
+        age = 1e9
+    fresh = age < VIRAL_DAYS * 86400
+    if not items or (old and all("fits" in f for f in old if isinstance(f, dict)) and fresh):
         return
     top = sorted(items, key=lambda x: -(x.get("score") or 0))[:VIRAL_MAX]
     out, errs = [], []
@@ -1156,16 +1274,18 @@ def refresh_formulas():
 
 
 def load_formulas():
-    """Formulas the dashboard extracted by having Gemini watch the week's most outperforming Arabic Shorts."""
+    """Formulas extracted by having Gemini watch the week's most outperforming Arabic Shorts, only those in the channel's
+    own field (fits) and with a usable title, best first."""
     out = []
-    for f in _trends_file().get("formulas", []) or []:
-        if not isinstance(f, dict):
-            continue
+    fs = [f for f in _trends_file().get("formulas", []) or [] if isinstance(f, dict) and f.get("fits") is True
+          and usable_outlier({"title": f.get("title") or "-"})]
+    for f in sorted(fs, key=lambda f: -(f.get("score") or 0)):
         beats = " ← ".join(str(b) for b in (f.get("beats") or [])[:6])
         text = (f"البداية: {f.get('hook', '')} | أول ثانية في الصورة: {f.get('first_second', '')} | البناء: {beats} | "
                 f"النهاية: {f.get('ending', '')} | ليش نجح: {f.get('why', '')}")
         if len(text) > 60 and not unsafe(text):
-            out.append({"kind": str(f.get("kind") or ""), "text": text[:700], "label": str(f.get("hook", ""))[:80]})
+            out.append({"kind": str(f.get("kind") or ""), "text": text[:700], "label": str(f.get("hook", ""))[:80],
+                        "opening": str(f.get("opening_line") or "")[:160], "title": str(f.get("title") or "")[:120]})
     return out
 
 
@@ -1186,9 +1306,11 @@ def load_trends(limit=12):
 
 
 def pick_formula(kind, rnd):
+    """The week's reference for this kind: the best scoring outlier of the same kind in the channel's field (the
+    reference-video method of the channel studied on 2026-12-24), else the best of any kind."""
     fs = load_formulas()
     same = [f for f in fs if f["kind"] == kind]
-    return rnd.choice(same or fs) if fs else None
+    return (same or fs)[0] if fs else None
 
 
 BLOCK_WORDS = re.compile(
@@ -1243,7 +1365,7 @@ def load_search_trends(limit=20):
     return [], len(rows)
 
 
-def make_idea(cal, kind, hist, seed=None):
+def make_idea(cal, kind, hist, seed=None, formula=None):
     """One new idea that is not a repeat of any past episode (checked against the whole history, not just the prompt)."""
     if kind == "custom":
         return {"idea": os.environ["TOPIC"].strip(), "audience": "all", "similar": 0.0, "source": "manual"}
@@ -1267,7 +1389,10 @@ def make_idea(cal, kind, hist, seed=None):
                 seed=(seed.get("note") or f"عناصر هذي الحلقة (لازم تدخل في الفكرة بشكل طبيعي): المكان: {seed['place']}، "
                       f"الشي أو الكائن: {seed['thing']}، نوع القلبة: {seed['twist']}.") if seed else "",
                 rejected=("وهذي أفكار رفضناها لأنها مكررة، لا تقترب منها:\n" + "\n".join(f"- {r}" for r in rejected))
-                if rejected else ""), temperature=1.0, max_tokens=600)
+                if rejected else "",
+                reference=(f"مرجع هالأسبوع: مقطع ناجح جداً بدأ بـ «{formula['opening']}». سو نسخة أصلية من نفس نوع الدهشة "
+                           f"وطريقة الطرح على موضوعنا فوق، بدون نسخ كلامه أو موضوعه.\n") if formula and formula.get("opening")
+                else ""), temperature=1.0, max_tokens=600)
             m = re.search(r"\{.*\}", txt, flags=re.S)
             d = json.loads(m.group(0)) if m else {}
             idea = str(d.get("idea", "")).strip()
@@ -1356,9 +1481,22 @@ def clean_outfits(o):
     return out
 
 
+# Titles follow one fixed formula per kind, like the long-form channel studied on 2026-12-24 (Murph: "X tastes like Y.
+# So why don't we eat it?" — a known fact, then the contradiction as a question). Owner approved 2026-12-24.
+TITLE_RULES = {
+    "fact": "عنوان قصير بصيغة تناقض ثم سؤال: ميزة أو حقيقة صحيحة عنه ثم «طيب ليش …؟» أو «ليش ما … مع إنّ …؟» "
+            "(مثل: البطة تبيض أكثر من الدجاجة… طيب ليش ما نشوف بيضها؟)، بدون حرق الجواب",
+    "make": "عنوان قصير بصيغة: شي نشوفه أو نستخدمه كل يوم ثم سؤال عن صنعه (مثل: نشربه كل يوم… طيب كيف يتصنع؟)، بدون حرق الجواب",
+    "riddle": "عنوان لغز قصير يتحدى المشاهد بدون اسم الجواب (مثل: حيوان ينام وعين مفتوحة… عرفته؟)",
+    "truefalse": "عنوان قصير بصيغة: المعلومة الشائعة ثم «صح ولا غلط؟» (مثل: السمكة الذهبية تنسى بعد 3 ثواني… صح ولا غلط؟)، "
+                 "بدون حرق الجواب",
+}
+TITLE_DEFAULT = "عنوان قصير يثير الفضول (سؤال أو حقيقة صادمة) بدون حرق الجواب"
+
 FIRST_SHOT = {
     "fact": "مشهد اللقطة الأولى يُظهر الشي المدهش نفسه (الحيوان أو الكائن أو الشي أو لحظة الحكاية) كبير وقريب وواضح ووسط حركة، وزوزو وكيكي مندهشين بتعابير قوية.",
     "riddle": "مشهد اللقطة الأولى يُظهر كيكي تطرح اللغز بحماس وزوزو يفكر بتعبير قوي، مع تلميحة غامضة (ظل أو أثر أو بيته)، بدون ما يظهر الجواب نفسه.",
+    "truefalse": "مشهد اللقطة الأولى يُظهر الشي اللي تدور عليه المعلومة كبير وواضح، وكيكي ترفع إصبعها بسؤال وزوزو يفكر بحماس.",
 }
 
 
@@ -1372,7 +1510,7 @@ def make_story(plan):
     prompt = STORY_PROMPT.format(
         kind_name=kname, kind_rules=krules, idea=plan["idea"], audience_rules=AUDIENCE[plan["audience"]],
         calendar=plan["calendar"], tone_rules=TONES.get(kind, FACT_TONE), hook_rule=HOOKS[plan.get("hook", "result")][2],
-        first_shot_rule=FIRST_SHOT.get(kind, FIRST_SHOT["fact"]),
+        first_shot_rule=FIRST_SHOT.get(kind, FIRST_SHOT["fact"]), title_rule=TITLE_RULES.get(kind, TITLE_DEFAULT),
         length_rule=(f"من {a} إلى {b} لقطات، كل لقطة يتكلم فيها شخص واحد فقط سطر واحد من 5 إلى 11 كلمة، "
                      f"والمجموع الكلي للكلام بين {lo} و{hi} كلمة حتى تكون الحلقة قرابة {sec} ثانية."),
         formula_rule=(f"استلهم بناء الحلقة وإيقاعها (مو موضوعها) من هذي الوصفة اللي استخرجناها من مشاهدة شورتس ضاربة هالأسبوع:\n"
@@ -1391,6 +1529,7 @@ def make_story(plan):
                 st = parse_story(write_text(src, model, prompt + again, temperature=0.8), kind)
                 st.setdefault("setting", "a bright cozy Saudi family home, rich detailed background")
                 rv = write_text(src, model, REVIEW_PROMPT.format(story=json.dumps(st, ensure_ascii=False), reference=reference,
+                                                                 hook_keep=HOOK_KEEP.get(plan.get("hook"), ""),
                                                                  ref_rule=" وموجودة في النص الموسوعي فوق" if ref else ""),
                                 temperature=0.3)
                 fixed = parse_story(rv, kind)
@@ -2473,19 +2612,21 @@ BASE_TAGS = ["#زوزو_وكيكي", "#هل_تعلم", "#معلومات", "#كر
 STORY_TAGS = ["#زوزو_وكيكي", "#حكايات", "#كرتون_سعودي"]
 MAKE_TAGS = ["#زوزو_وكيكي", "#كيف_يصنع", "#كرتون_سعودي"]
 RIDDLE_TAGS = ["#زوزو_وكيكي", "#ألغاز", "#كرتون_سعودي"]
+TRUEFALSE_TAGS = ["#زوزو_وكيكي", "#صح_ولا_غلط", "#كرتون_سعودي"]
 BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "هل تعلم", "معلومات غريبة"]
 STORY_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "حكايات"]
 MAKE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "كيف يصنع", "طريقة صنع"]
 RIDDLE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "ألغاز", "لغز"]
+TRUEFALSE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "صح ولا غلط", "صح ام خطأ"]
 
 # What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
 SUGGEST_SEEDS = {"story": ["قصص", "حكاية", "اساطير"], "make": ["كيف يصنع", "كيف تصنع"], "fact": ["هل تعلم", "معلومات غريبة"],
-                 "riddle": ["الغاز", "لغز", "حزورة"],
+                 "riddle": ["الغاز", "لغز", "حزورة"], "truefalse": ["صح ام خطأ", "صح ولا غلط"],
                  "occasion": ["معلومات", "قصص"], "custom": ["هل تعلم", "معلومات"]}
 # Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
 GENERIC_TAG_WORDS = set("""كرتون انيميشن أنيميشن سعودي سعوديه سعودية زوزو كيكي وكيكي شورتس معلومات معلومه معلومة غريبه غريبة
 تعلم هل قصص قصه قصة عائلي عائلية عائليه حكايه حكاية حكايات مغامره مغامرة مغامرات حقائق حقيقه حقيقة سر اسرار أسرار عجائب
-مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع لغز ألغاز الغاز حزوره حزورة""".split())
+مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع لغز ألغاز الغاز حزوره حزورة صح ولا غلط خطأ ام""".split())
 
 
 def yt_suggest(q):
@@ -2542,8 +2683,9 @@ def make_meta(story, topic, kind=""):
     lines = "\n".join(f"{NAME_AR[s['speaker']]}: {s['line']}" for s in story["shots"])
     kw = keyword_ideas(kind, story["title"])
     episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
-    base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS, "riddle": RIDDLE_KEYWORDS}.get(kind, BASE_KEYWORDS)
-    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS, "riddle": RIDDLE_TAGS}.get(kind, BASE_TAGS)
+    base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS, "riddle": RIDDLE_KEYWORDS,
+               "truefalse": TRUEFALSE_KEYWORDS}.get(kind, BASE_KEYWORDS)
+    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS, "riddle": RIDDLE_TAGS, "truefalse": TRUEFALSE_TAGS}.get(kind, BASE_TAGS)
     for src, model in writers():
         if dead_writer(src, model):
             continue
@@ -2615,15 +2757,17 @@ def run_stage(stage, folder):
             except Exception as e:  # noqa: BLE001 - the episode is made with whatever formulas exist
                 event("viral", "engine", False, e)
             hook = pick_hook(rnd)
-            kind = pick_kind(cal, rnd)
-            if kind == "riddle":
-                hook = "challenge"              # a riddle opens on its question, never on its answer
-            seed = ground_fact(None if kind == "custom" else pick_seed(kind, hist, rnd))
+            kind = pick_kind(cal, rnd, [h.get("kind", "") for h in hist[:2]])
+            if kind in ("riddle", "truefalse"):
+                hook = "challenge"              # a riddle or a true-or-false opens on its question, never on its answer
+            elif kind == "story" and hook == "life":
+                hook = "shock"                  # a tale opens inside its own world, not in the viewer's day
+            seed = ground_fact(None if kind == "custom" else pick_seed(kind, hist, rnd, month=int(cal["date"][5:7])))
             formula = pick_formula(kind, rnd)
-            idea = make_idea(cal, kind, hist, seed)
+            idea = make_idea(cal, kind, hist, seed, formula)
             plan = {"kind": kind, "idea": idea["idea"], "audience": idea["audience"], "calendar": calendar_line(cal),
                     "hook": hook, "seed_note": (seed or {}).get("note", ""), "reference": (seed or {}).get("reference", ""),
-                    "formula": (formula or {}).get("text", "")}
+                    "formula": (formula or {}).get("text", ""), "heritage": (seed or {}).get("heritage", "")}
             log("plan:", json.dumps({k: (v[:300] if isinstance(v, str) else v) for k, v in plan.items()}, ensure_ascii=False))
             story = make_story(plan)
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

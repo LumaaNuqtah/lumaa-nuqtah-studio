@@ -11,6 +11,12 @@ x text):
                   (tahaalselwii/arabic-proverbs-collection)
 - make.jsonl.gz   things whose making makes an episode: the How It's Made product list, breads, sweets, pastries, snacks,
                   toys, materials and glassware (Wikipedia lists) and Saudi everyday and heritage things
+- myth.jsonl.gz   "true or false" episodes: the science part of Wikipedia's list of common misconceptions (animals,
+                  plants, earth and weather, food, space, physics; no health, evolution or astrology), each a popular
+                  belief with its sourced truth
+- heritage.jsonl.gz what the old Arab books said about each animal: the descriptive opening of each entry of al-Damiri's
+                  Hayat al-Hayawan al-Kubra (which quotes al-Jahiz) and al-Qazwini's Aja'ib al-Makhluqat (OpenITI),
+                  without rulings, proverbs, dream meanings, remedies, verses or anything religious
 - fact.jsonl.gz   subjects for amazing-fact episodes from Wikipedia's vital-article lists: animals, plants, earth and
                   weather, space and the elements, the human body, inventions and machines, food and things at home.
                   Subjects only (t = the English Wikipedia article title, s = the Arabic subject group); the engine reads
@@ -56,6 +62,7 @@ FACT_ANGLES = [
     "مقارنة مدهشة بينه وبين شي نعرفه في البيت",
     "كيف يعيش أو يشتغل من الداخل، خطوة خطوة",
     "فايدة له ما نتوقعها للإنسان أو الطبيعة",
+    "تناقض يحيّر: ميزة كبيرة فيه، طيب ليش ما نشوفه أو نستخدمه في كل مكان؟ والجواب ينكشف طبقة طبقة",
 ]
 
 # Riddles take their answer from library/fact (a well-known animal or thing of nature) and their clues from its article.
@@ -68,13 +75,22 @@ RIDDLE_ANGLES = [
     "تلميحات عن أكله وبيته وحركته، والجواب في الآخر",
 ]
 
-# Which library a tale episode comes from (owner 2026-12-23: legends first); "fantasy" (open-ended place + thing +
+# "True or false" episodes take a misconception and its truth from library/myth (Wikipedia's list, 2026-12-27).
+TRUEFALSE_ANGLES = [
+    "كيكي تقول المعلومة الشائعة وزوزو يصدقها، والحقيقة تفاجئه",
+    "زوزو متأكد من المعلومة الشائعة ومتحمس لها، وكيكي تبين له الحقيقة بالدليل",
+    "تحدي للمشاهدين: صح ولا غلط؟ عندكم ثلاث ثواني، والجواب بالدليل",
+    "من وين جت هالمعلومة الشائعة؟ وليش هي غلط؟ والحقيقة أغرب منها",
+]
+
+# Which library a tale episode comes from (owner 2026-12-23: legends first; 2026-12-27: animal fables with a lesson
+# 60, the world and Arabic tales taken only among the ones with animals in them); "fantasy" (open-ended place + thing +
 # twist mixes) is off.
 STORY_POOLS = {
     "fantasy": ("خيالية", 0),
-    "world": ("عالمية", 20),
-    "legend": ("أسطورة", 60),
-    "arab": ("عربية", 20),
+    "world": ("عالمية", 30),
+    "legend": ("أسطورة", 40),
+    "arab": ("عربية", 30),
 }
 
 _CACHE = {}
