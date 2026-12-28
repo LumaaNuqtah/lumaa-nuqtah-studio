@@ -1,78 +1,77 @@
 {
- "title": "محرك كبر الغرفة… طيب كيف يتجدد؟",
- "topic": "زوزو يندهش في كشتة المربعانية الباردة من محرك شاحنة عملاقة بحجم غرفة ينفك كله ثم يتنظف بضغط الهواء وتركب قطعه الجديدة بدقة داخل المصنع الدافئ لينطلق بقوة!",
- "kind": "make",
- "audience": "kids",
+ "title": "التانج والتيفال اختراعات الفضاء… صح ولا غلط؟",
+ "topic": "في كشتة المربعانية حول شبة النار، كيكي تسأل زوزو: كثير يقولون ناسا اخترعت التانج والفيلكرو والتيفال للفضاء.. صح ولا غلط؟ زوزو يثق بالإجابة، لتصدمه بأنها غلط، وأصل اختراعاتهم للرواد كانت رغوة الذاكرة وبطانيات الفضاء!",
+ "kind": "truefalse",
+ "audience": "all",
  "occasion": [],
- "calendar": "اليوم الأحد 2026-12-27 (18/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.41,
+ "calendar": "اليوم الاثنين 2026-12-28 (19/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
+ "similar": 0.43,
  "outfits": {
-  "kiki": "Warm red padded winter jacket over a cream sweater, a dark cozy beanie hat, and comfortable dark winter trousers",
-  "zuzu": "Traditional warm mini Saudi farwa coat over a dark grey sweater, warm trousers, and round glasses"
+  "kiki": "A warm navy blue winter hooded jacket over a beige sweater, dark trousers, and a yellow winter knitted beanie",
+  "zuzu": "A warm brown traditional winter farwa over a gray hoodie, dark pants, and his round spectacles"
  },
- "history_count": 23,
+ "history_count": 24,
  "trends_used": 12,
  "search_trends": [
-  "الكل يتابع مباراة كبيرة الليلة",
-  "نتائج مباريات الدوري طلعت",
-  "لاعب يتألق في بطولة قارية",
-  "موجة نتائج مثيرة في الجولات الأخيرة"
+  "تسجيل العقارات بدأ في أكثر من منطقة",
+  "موجة ضباب وأمطار على المنطقة الشرقية",
+  "افتتاح جديد ينتظره الكثير هالأيام"
  ],
  "fx": {
-  "t": 20.551,
-  "emoji": "face_with_open_mouth.png",
+  "t": 26.25,
+  "emoji": "face_screaming_in_fear.png",
   "sfx": "k_scratch.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-27T20:20:31+03:00",
- "seconds": 25.0,
+ "slot": "s1",
+ "created": "2026-12-28T14:14:48+03:00",
+ "seconds": 27.0,
  "shots": 6,
- "hook": "question",
- "seed": "كيف يصنع|m59286710d|كيكي تتحدى زوزو يرتب خطوات الصنع، وكل خطوة فيها مفاجأة",
- "subject": "Mine truck engine rebuild",
- "formula": "ابتكار طريقة ذكية لحل مشكلة في الطبيعة",
+ "hook": "challenge",
+ "seed": "صح ولا غلط|m5105973c8|تحدي للمشاهدين: صح ولا غلط؟ عندكم ثلاث ثواني، والجواب بالدليل",
+ "subject": "Tang, Velcro, and Teflon were not spun off from technology originally developed by NASA fo",
+ "formula": "حماس أطفال مألوف ومشاعر ترقب لزيارة عائلية دافئة",
  "hook_options": [
   {
-   "line": "كيف يرجع محرك شاحنة المناجم العملاقة جديد بعد ما يخرب؟",
+   "line": "تتوقع تعرف الجواب قبل زوزو؟ كثير يقولون ناسا اخترعت التانج للفضاء!",
+   "score": 6
+  },
+  {
+   "line": "تحسب التانج والتيفال اخترعوها رواد الفضاء عشان رحلاتهم؟",
    "score": 7
   },
   {
-   "line": "تتوقعون محرك بحجم غرفة كاملة يقدر يرجع جديد؟",
-   "score": 8
-  },
-  {
-   "line": "كيف يرجع محرك أضخم شاحنة بالعالم كأنه جديد؟",
-   "score": 8.5
-  },
-  {
-   "line": "تخيل محرك كبر الغرفة يتفكك ويرجع جديد بالكامل؟",
-   "score": 9.5
-  },
-  {
-   "line": "تخيل محرك وزنه أطنان يتفكك ويرجع كأنه جديد!",
+   "line": "أشهر مشروب في بيوتنا كذبة فضائية صدقوها الناس سنين!",
    "score": 9
   },
   {
-   "line": "وش يصير لو تفكك أضخم محرك بالدنيا ويرجع جديد؟",
-   "score": 8.5
+   "line": "معلومة عن اختراعات الفضاء المنتشرة عندنا طلعت كلها غلط!",
+   "score": 7
+  },
+  {
+   "line": "تصدق إن مشروبك المفضل مو من اختراع وكالة ناسا؟",
+   "score": 8
+  },
+  {
+   "line": "كثير يحسبون ناسا سووا التانج والتيفال… تهقى صح؟",
+   "score": 8
   }
  ],
- "hook_pick": 3,
+ "hook_pick": 2,
  "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.023153,
-  "sound_at": 0.1219,
-  "candidate": 21.0
+  "motion": 0.022259,
+  "sound_at": 0.1235,
+  "candidate": 26.25
  },
  "talking_mouths": 5,
  "sources": {
-  "idea": "gemini-3.5-flash-lite",
+  "idea": "gemini-3.6-flash",
   "story": "gemini-3.6-flash",
   "images": "modelscope",
   "voices": "gemini",
@@ -80,75 +79,81 @@
   "meta": "gemini-3.6-flash"
  },
  "factcheck": {
-  "model": "gemini-flash-latest",
+  "model": "gemini-3.5-flash-lite",
   "rewrites": 0
  },
- "description": "في براد المربعانية والكشتة، تخيلوا محرك شاحنة عملاق كبر الغرفة ينفك لآلاف القطع ويرجع جديد بالكامل!\nالتفاصيل والدقة والتنظيف يخلونك تندهش من النتيجة.. تتوقعون كم يوم ياخذ تجديد هذا المحرك الجبار؟",
+ "description": "في جو الكشتات وشبة النار، تدرون إن أشهر معلومة كنا متأكدين منها طلعت فكرة غلط عن الفضاء؟\nتحسبون التانج والتيفال صدق من اختراعات ناسا، ولا فيه سر ثاني ما نعرفه؟ شاركونا إجابتكم بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#محرك_شاحنة",
-  "#تجديد_محرك"
+  "#صح_ولا_غلط",
+  "#معلومات_الفضاء",
+  "#أنيميشن_سعودي"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
-  "كيف يصنع",
-  "طريقة صنع",
-  "محرك",
-  "تجديد محرك",
-  "محرك شاحنة",
-  "كشتة المربعانية"
+  "صح ولا غلط",
+  "صح ام خطأ",
+  "صح ام خطا",
+  "صح ولا خطا",
+  "اختراعات الفضاء",
+  "ناسا",
+  "التانج",
+  "التيفال",
+  "معلومة",
+  "معلومات",
+  "اسطورة"
  ],
  "keywords_seen": [
-  "كيف يصنع",
-  "كيف يصنع الزجاج",
-  "كيف يصنعون",
-  "كيف يصنع السكر",
-  "كيف يصنع الحديد",
-  "كيف يصنع الورق",
-  "كيف يصنعون السلايم",
-  "كيف يصنع الخمر",
-  "كيف يصنعون سكوشي",
-  "كيف يصنعون سلايم",
-  "كيف تصنع",
-  "كيف تصنع سكوشي",
-  "كيف تصنع ماب في روبلوكس",
-  "كيف تصنع سلايم",
-  "كيف تصنع اشياء من الورق"
+  "صح ام خطأ",
+  "صح ام خطا تعلم مع نور",
+  "صح ام خطا تعليم الاطفال",
+  "لعبة صح أم خطأ",
+  "نظام الطيبات صح ام خطأ",
+  "قطرا المستطيل متعامدان صح ام خطأ",
+  "صح ام خطا",
+  "صح ام خطا صح ام خطا",
+  "صح ولا خطا",
+  "صح ولا غلط",
+  "صح ولا غلط هيفاء",
+  "تحدي صح ولا غلط",
+  "اسئله صح ولا غلط",
+  "اغاني صح ولا غلط",
+  "احنا صح ولا غلط"
  ],
  "lines": [
   {
    "speaker": "kiki",
-   "line": "تخيل محرك كبر الغرفة يتفكك ويرجع جديد بالكامل؟"
+   "line": "أشهر مشروب في بيوتنا كذبة فضائية صدقوها الناس سنين!"
   },
   {
    "speaker": "zuzu",
-   "line": "أول شيء ينفك المحرك بالكامل لآلاف القطع الصغيرة!"
+   "line": "أكيد صح! رواد الفضاء يحتاجونها بكل رحلة في الفضاء!"
   },
   {
    "speaker": "kiki",
-   "line": "ثم تنظف القطع بالكامل وتلمع بالسوائل الخاصة!"
-  },
-  {
-   "speaker": "zuzu",
-   "line": "وتتبدل القطع الخربانة بجديدة وتختبر بالأجهزة القوية!"
+   "line": "صح ولا غلط؟ عندكم ثلاث ثواني تجاوبون بالتعليقات!"
   },
   {
    "speaker": "kiki",
-   "line": "ويشتغل المحرك الجبار وينطلق بقوة للشاحنة الضخمة!"
+   "line": "إجابتك غلط! ناسا ما اخترعت التانج ولا التيفال لرواد الفضاء!"
   },
   {
    "speaker": "zuzu",
-   "line": "تتوقعون كم يوم ياخذ تجديد هذا المحرك الجبار؟"
+   "line": "معقولة؟ طيب وش الاختراعات الحقيقية اللي سواها الرواد؟"
+  },
+  {
+   "speaker": "kiki",
+   "line": "اخترعوا رغوة الذاكرة وبطانيات الفضاء! وش أكثر شيء أدهشكم؟"
   }
  ],
  "timing": {
-  "story": 933.1,
-  "images": 44.0,
-  "voices": 16.1,
-  "mouths": 132.6,
-  "video": 25.6
+  "story": 608.3,
+  "images": 45.0,
+  "voices": 19.2,
+  "mouths": 182.4,
+  "video": 29.3
  },
  "usage": {
   "modelscope": 42,
@@ -175,184 +180,148 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_video": 3,
-  "gemini:gemini-3.5-flash-lite": 3,
-  "gemini:gemini-3.8-flash": 8,
-  "gemini_text": 16,
-  "gemini:gemini-3.6-flash": 6,
+  "gemini_text": 13,
+  "gemini:gemini-3.8-flash": 4,
+  "gemini:gemini-3.6-flash": 5,
   "gemini:gemini-flash-latest": 2,
+  "gemini:gemini-3.5-flash-lite": 2,
   "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-27T20:05:23+03:00",
+   "t": "2026-12-28T14:05:02+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
-   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto > deepseek-ai/DeepSeek-V4.1-Flash-1214 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no p"
+   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2026-12-27T20:05:23+03:00",
+   "t": "2026-12-28T14:05:03+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "23 episodes"
+   "note": "24 episodes"
   },
   {
-   "t": "2026-12-27T20:05:38+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "gemini-3.5-flash-lite: Expecting property name enclosed in double quotes: line 16 column 7 (char 448)"
-  },
-  {
-   "t": "2026-12-27T20:06:34+03:00",
-   "stage": "viral",
-   "source": "gemini-3.8-flash",
-   "ok": true,
-   "note": "5 of 5 videos in 56s"
-  },
-  {
-   "t": "2026-12-27T20:06:43+03:00",
-   "stage": "viral",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "5 of 5 videos in 9s"
-  },
-  {
-   "t": "2026-12-27T20:06:46+03:00",
+   "t": "2026-12-28T14:05:05+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
-   "note": "10 trends, 4 hooks"
+   "note": "10 trends, 3 hooks"
   },
   {
-   "t": "2026-12-27T20:09:46+03:00",
+   "t": "2026-12-28T14:08:05+03:00",
    "stage": "idea",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-27T20:10:42+03:00",
+   "t": "2026-12-28T14:08:58+03:00",
    "stage": "idea",
    "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-27T20:13:42+03:00",
-   "stage": "idea",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-27T20:13:45+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "similar 0.41"
+   "note": "similar 0.43"
   },
   {
-   "t": "2026-12-27T20:14:52+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-27T20:17:52+03:00",
+   "t": "2026-12-28T14:11:58+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-27T20:18:26+03:00",
-   "stage": "factcheck",
+   "t": "2026-12-28T14:11:58+03:00",
+   "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-27T20:20:31+03:00",
+   "t": "2026-12-28T14:14:31+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2026-12-28T14:14:48+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
    "note": "all lines confirmed after 0 rewrites"
   },
   {
-   "t": "2026-12-27T20:20:31+03:00",
+   "t": "2026-12-28T14:14:48+03:00",
    "stage": "story",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "opening 3 of 6"
+   "note": "opening 2 of 6"
   },
   {
-   "t": "2026-12-27T20:20:32+03:00",
+   "t": "2026-12-28T14:14:48+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-27T20:21:15+03:00",
+   "t": "2026-12-28T14:15:33+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-27T20:21:31+03:00",
+   "t": "2026-12-28T14:15:52+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-27T20:23:45+03:00",
+   "t": "2026-12-28T14:18:55+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "5/6 shots, still shots: [6]"
+   "note": "5/6 shots, still shots: [5]"
   },
   {
-   "t": "2026-12-27T20:24:11+03:00",
+   "t": "2026-12-28T14:19:25+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-27T20:24:11+03:00",
+   "t": "2026-12-28T14:19:25+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "25.0s"
+   "note": "27.0s"
   },
   {
-   "t": "2026-12-27T20:24:11+03:00",
+   "t": "2026-12-28T14:19:26+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "32 phrases"
   },
   {
-   "t": "2026-12-27T20:24:12+03:00",
+   "t": "2026-12-28T14:19:26+03:00",
    "stage": "meta",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-27T20:24:20+03:00",
+   "t": "2026-12-28T14:19:48+03:00",
    "stage": "meta",
    "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "9 tags, 8 off-topic dropped"
+   "note": "14 tags, 6 off-topic dropped"
   }
  ]
 }
