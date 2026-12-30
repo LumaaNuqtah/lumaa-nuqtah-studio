@@ -136,8 +136,17 @@ def gem_text(model, prompt, temperature=0.8):
     return txt
 
 
-def writers():
-    return [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP]
+# The daily Flash quota (20 calls a model) ran out before the evening episode, so its story was written by Flash-Lite
+# (owner left the fix to Claude, 2026-12-30): the idea, the review and the meta now go to Flash-Lite first, and Flash is
+# kept for the story itself and the fact check.
+LIGHT_MODEL = os.environ.get("GEM_LIGHT_MODEL", "gemini-3.5-flash-lite")
+
+
+def writers(light=False):
+    chain = [("gemini", m) for m in TEXT_MODELS if m not in _GEM_SKIP]
+    if light:
+        chain = sorted(chain, key=lambda c: c[1] != LIGHT_MODEL)
+    return chain
 
 
 def dead_writer(src, model):
@@ -289,12 +298,13 @@ STORY_PROMPT = """اكتب حلقة شورتس قصيرة جداً لقناة ي
 - أي شخص ثالث (الأم، الأب، الجدة، الأخ الصغير، المعلم، الملك، السارق) يُذكر بالكلام فقط ولا يظهر في الصور، أو يمثّل دوره زوزو أو كيكي. أما الحيوانات والكائنات والأشياء السحرية في الحكايات فتظهر في الصور عادي.
 - لازم طفل سعودي عمره 8 سنين يفهم الحلقة من أول مرة يسمعها: أول سطر يقول بوضوح وش الموضوع، كل سطر جملة قصيرة كاملة المعنى بكلمات يومية، وكل سطر مربوط باللي قبله (سؤال ثم جواب ثم اكتشاف)، والنهاية واضحة.
 - أي اسم غريب (كائن أو مكان أو شي) ينقال باسمه العربي المعروف، ويتعرّف أول ما ينذكر بكلمتين أو ثلاث (مثل: «الفينيق، الطائر الأسطوري»)، وما يكون في الحلقة أكثر من اسم غريب واحد.
-- الحياة السعودية تظهر في الحلقة بشكل طبيعي حسب الوقت (الكشتة وشبّة النار والسمر، الدلة والقهوة والتمر، الفروة، المطر، البحر، المصايف...) إذا كانت تناسب الموضوع. الحكاية أو الأسطورة من ثقافة ثانية تنحكى في عالمها وزمانها، وما تنحط داخل الكشتة أو البيت السعودي بدون معنى.
+- مكان الحلقة (setting) هو عالم الموضوع نفسه، اللي يعيش فيه أو ينصنع فيه أو يصير فيه (البحر للسمكة، الغابة للبومة، الجبل للصقر، المصنع لكيف يُصنع، الفضاء للنجوم، عالم الحكاية للحكاية)، وزوزو وكيكي يزورونه، عشان كل حلقة تبان مختلفة من أول نظرة. الكشتة أو البيت يكونون المكان بس إذا الموضوع نفسه عن الشتاء أو الكشتة أو البيت.
+- الحياة السعودية تظهر في الكلام بشكل طبيعي حسب الوقت (الكشتة، القهوة والتمر، المطر، البحر...) إذا كانت تناسب الموضوع. الحكاية أو الأسطورة من ثقافة ثانية تنحكى في عالمها وزمانها.
 - النار جزء من حياتنا في الشتاء (شبّة الكشتة، الدلة على الجمر، المدفأة)، تُذكر في الكلام عادي، والكبار هم اللي يشعلونها ويتعاملون معها، وزوزو وكيكي بعيد عنها: ما يشعلونها ولا يلعبون فيها ولا يلمسونها. في وصف المكان والمشاهد بالإنجليزية لا تحط النار جنب الطفلين؛ النار صغيرة وبعيدة جنب الخيمة.
 - المحتوى آمن تماماً ولا يتأذى منه أحد إذا قلده طفل: ممنوع الكهرباء والأدوية والكريمات والبهارات على الجسم والسكاكين والسلاح والأماكن العالية والخنق والضرب وأكل شيء مضر، وممنوع إيذاء الحيوانات أو تخريب الأغراض أو التخويف القاسي.
 - ممنوع السخرية من الدين أو الوطن أو العلم السعودي أو الأشكال أو الأصول أو الإعاقة، وممنوع أي كلام غير لائق للعائلة.
 - أي معلومة تُذكر لازم تكون صحيحة 100% ومذكورة في المصادر، وممنوع الأرقام الدقيقة إلا المشهورة والمؤكدة.
-- بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس»، وبدون أسماء ماركات أو ألعاب تجارية.
+- بدون أي ذكر لعدد الحلقات أو جدول النشر أو كلمة «شورتس»، وبدون أسماء ماركات أو ألعاب تجارية (إلا في حلقة لعبة الترند: اسم لعبتها بس، بالكلام مو في الصور).
 - حدد مكان واحد مناسب للحلقة كلها (setting) بالإنجليزية بتفاصيل خلفية غنية.
 - لكل لقطة وصف مشهد بالإنجليزية (scene) يذكر حركة الشخصيتين وتعابير وجوههم والأغراض المستخدمة، بدون أي نص مكتوب في الصورة، وبدون وصف ملابسهم (الملابس تنكتب مرة وحدة في outfits).
 - اختر لبس كل شخصية بالإنجليزية (outfits) يناسب الحدث والمكان والوقت، ويبقى نفس اللبس في كل اللقطات:
@@ -378,8 +388,8 @@ def fact_check(st, plan, writer):
     raise RuntimeError(f"fact check unavailable: {last}")
 
 
-from library import (FACT_ANGLES, MAKE_ANGLES, RIDDLE_ANGLES, STORY_POOLS, TALE_ANGLES, TRUEFALSE_ANGLES,  # noqa: E402
-                     load_pool)
+from library import (FACT_ANGLES, GAME_ANGLES, MAKE_ANGLES, RIDDLE_ANGLES, STORY_POOLS, TALE_ANGLES,  # noqa: E402
+                     TRUEFALSE_ANGLES, load_pool)
 
 FACT_TONE = ("- الدهشة هي الأساس: السر ينكشف طبقة طبقة، كل سطر يخلي المشاهد يقول «معقولة؟!»، وأقوى جزء في اللقطة قبل الأخيرة، "
              "والكلام بسيط ومفهوم للطفل والكبير.")
@@ -391,28 +401,32 @@ TRUEFALSE_TONE = ("- التشويق هو الأساس: المشاهد يخمن �
                   "والمعلومة الشائعة تنقال دايماً على إنها «كثير يقولون» مو على إنها حقيقة.")
 RIDDLE_TONE = ("- التشويق هو الأساس: كل تلميحة صحيحة وتقرّب من الجواب وتخلي المشاهد يخمن معهم، والجواب ما ينقال ولا ينرسم قبل "
                "آخر لقطة، ولما ينكشف يكون «آها!» واضحة.")
-TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE, "riddle": RIDDLE_TONE, "truefalse": TRUEFALSE_TONE}
+TONES = {"fact": FACT_TONE, "story": STORY_TONE, "make": MAKE_TONE, "riddle": RIDDLE_TONE, "truefalse": TRUEFALSE_TONE,
+         "game": FACT_TONE}
 # Length per kind: shots, total words and the seconds they make (a tale needs a little more room).
 LENGTHS = {"fact": (5, 6, 36, 52, 25), "make": (5, 6, 38, 56, 28), "story": (6, 7, 46, 66, 35), "riddle": (6, 7, 40, 58, 30),
-           "truefalse": (5, 6, 38, 56, 28)}
+           "truefalse": (5, 6, 38, 56, 28), "game": (5, 6, 38, 56, 28)}
 # Episodes about the real world: checked line by line against their Wikipedia article (tales are not).
-INFO_KINDS = ("fact", "riddle", "make", "truefalse")
+INFO_KINDS = ("fact", "riddle", "make", "truefalse", "game")
 
 # ---------------------------------------------------------------- ideas: kind mix, Saudi calendar, no-repeat history
 # Shares of the episode kinds (owner 2026-12-23: riddles, legends and facts, facts mostly animals, cats and nature;
-# 2026-12-24: "how it is made" back at its old share of 20; 2026-12-27: "true or false" added). A share of 0 is off. Learned shares from data/weights.json
+# 2026-12-24: "how it is made" back at its old share of 20; 2026-12-27: "true or false" added). A share of 0 is off.
+# 2026-12-30 (owner: no more riddles, only episodes that hit): the channel becomes an animal channel. In the studio numbers
+# the animal episodes reached 800-1,230 views and the others (an engine, space food, fire, a lentil) 4-13, so: amazing
+# animal facts 70, animal true-or-false 20, animal fables 10; riddles and "how it is made" off; game trends on their own. Learned shares from data/weights.json
 # replace these only when the dashboard learns every kind that is on.
 KINDS = {
-    "fact": ("سر ومعلومة مدهشة", 40, "حلقة عن حقيقة مدهشة وصحيحة 100% عن الموضوع المحدد تحت: زوزو يسأل أو يندهش، وكيكي تكشف السر "
+    "fact": ("سر ومعلومة مدهشة", 70, "حلقة عن حقيقة مدهشة وصحيحة 100% عن الموضوع المحدد تحت: زوزو يسأل أو يندهش، وكيكي تكشف السر "
              "طبقة طبقة بكلام بسيط، وكل سطر يزيد الدهشة. الحقيقة المختارة تدهش طفل عمره 10 سنين وتنرسم في الصورة (شكل أو قدرة "
              "أو حركة أو رقم قياسي)، والشي يُذكر باسمه العربي المشهور اللي يعرفه الناس. ممنوع مواضيع التزاوج والتكاثر والولادة والموت "
              "والافتراس الدموي والأمراض، وممنوع المقالب والرهانات والنكت المفتعلة؛ الدهشة من الحقيقة نفسها."),
-    "riddle": ("لغز", 30, "حلقة لغز: كيكي تطرح على زوزو لغز جوابه الموضوع المحدد تحت (حيوان أو شي من الطبيعة) بدون ما تقول اسمه. "
+    "riddle": ("لغز", 0, "حلقة لغز: كيكي تطرح على زوزو لغز جوابه الموضوع المحدد تحت (حيوان أو شي من الطبيعة) بدون ما تقول اسمه. "
                "كل سطر تلميحة صحيحة 100% من النص الموسوعي عنه (شكله، أكله، بيته، حركته، صوته، أغرب صفة فيه)، من الأصعب للأسهل، "
                "وزوزو يخمن مرة أو مرتين غلط بشكل لطيف ومنطقي. السطر قبل الأخير يسأل المشاهدين: عرفتوه؟ والسطر الأخير يكشف الجواب "
                "باسمه العربي المشهور مع أدهش معلومة فيه. اسم الجواب ممنوع في العنوان وفي كل سطر قبل الأخير، وممنوع يظهر في الصور قبل "
                "آخر لقطة: الصور قبلها تبين زوزو وكيكي يفكرون مع تلميحة غامضة (ظل، أثر، بيته، أكله)، وآخر صورة تبينه كبير وواضح."),
-    "story": ("حكاية", 30, "حكاية كاملة في نفس الحلقة: حكاية خيالية، أو حكاية عالمية معروفة، أو أسطورة، أو حكاية عربية "
+    "story": ("حكاية", 10, "حكاية كاملة في نفس الحلقة: حكاية خيالية، أو حكاية عالمية معروفة، أو أسطورة، أو حكاية عربية "
               "(جحا، كليلة ودمنة، ألف ليلة وليلة، قصص الأمثال): أساطير وحكايات شعبية، عجائب البحار والجزر والسفن، "
               "أشياء جامدة تتكلم أو تتحرك، حيوانات وكائنات سحرية (مثل الدجاجة اللي تبيض ذهب، السمكة اللي تحقق الأمنيات، المصباح، "
               "البساط الطاير)، كنوز ومغارات وممالك خيالية. زوزو وكيكي أبطالها ويمثّلون أدوارها بلبس الحكاية. "
@@ -423,7 +437,11 @@ KINDS = {
                   "غلط؟». زوزو يجاوب بثقة، والسطر الثاني أو الثالث يسأل المشاهدين: صح ولا غلط؟ اكتبوها بالتعليقات. بعدها كيكي "
                   "تكشف الحقيقة الصحيحة من النص بكلام بسيط، والسطر الأخير أدهش جزء فيها. المعلومة الشائعة الغلط تنقال على "
                   "إنها «كثير يقولون» وما تنرسم كأنها صحيحة، وممنوع أي معلومة مو موجودة في النص."),
-    "make": ("كيف يُصنع", 20, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
+    "game": ("لعبة الترند", 0, "حلقة لعبة الترند: زوزو وكيكي يتكلمون عن لعبة عليها ترند الحين (اسمها في النص تحت): وش هي، "
+             "وليش الناس يحبونها، ومعلومة مدهشة عنها من النص الموسوعي. اسم اللعبة ينقال عادي. ممنوع أي معلومة مو موجودة في "
+             "النص، وممنوع مدح الشراء داخل اللعبة. في وصف المشاهد بالإنجليزي: زوزو وكيكي يلعبون بيد تحكم أو جهاز لوحي "
+             "وشاشة ملونة تضوي، أو داخل عالم ألعاب ملون من خيالنا، بدون أي اسم لعبة أو شخصية أو شعار حقيقي."),
+    "make": ("كيف يُصنع", 0, "حلقة عن كيف يُصنع شي نعرفه، بقصة ممتعة: زوزو وكيكي يزورون المزرعة أو المصنع أو الورشة ويتبعون رحلة الشي "
              "خطوة خطوة لين يوصل جاهز. كل خطوة معلومة صحيحة ومعروفة ومبسطة، بالترتيب الحقيقي، بدون أرقام دقيقة إلا المشهورة. "
              "هم يتفرجون ويسألون فقط: ما يشغّلون الآلات ولا يجربون الصنع بالبيت. الحرارة اسمها «الفرن الكبير في المصنع» "
              "بدون ذكر النار. العمال يُذكرون بالكلام فقط. أول سطر أغرب أو أدهش خطوة في الرحلة."),
@@ -827,7 +845,7 @@ def _known(pool, candidates):
     ones Arabic Wikipedia has an article on (obscure ones like a Basque wolf spirit are left out). Returns
     [(item, angle, arabic_name)] in the same order; everything passes when Wikipedia cannot be asked."""
     need = [it["t"] for it, _ in candidates if re.search(r"[A-Za-z]", it.get("t", ""))
-            and (pool == "fact" or str(it.get("s", "")).startswith(("Legendary creature", "Mythical object")))]
+            and (pool in ("fact", "make") or str(it.get("s", "")).startswith(("Legendary creature", "Mythical object")))]
     ar = ar_titles(list(dict.fromkeys(need))) if need else {}
     if ar is None:
         return [(it, a, "") for it, a in candidates]
@@ -856,7 +874,7 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120, only=None):
     told = {m[1] for m in mine}
     recent = {x.split("|")[1] for x in seeds[:gap] if x.count("|") == 2}
     known, seen, first = [], set(), None
-    for _round in range(3 if pool in ("fact", "legend") else 1):   # up to 3 batches of 40 until a well-known one
+    for _round in range(3 if pool in ("fact", "legend", "make") else 1):   # up to 3 batches of 40 until a well-known one
         fresh = []
         for _ in range(4000):  # random tries first: the libraries hold thousands of entries
             it, a = rnd.choice(items), rnd.choice(angles)
@@ -868,7 +886,7 @@ def _library_seed(label, pool, angles, seeds, rnd, gap=120, only=None):
         if not fresh:
             break
         first = first or fresh[0]
-        known = _known(pool, fresh) if pool in ("fact", "legend") else [(it, a, "") for it, a in fresh]
+        known = _known(pool, fresh) if pool in ("fact", "legend", "make") else [(it, a, "") for it, a in fresh]
         if known:
             break
     if not first:
@@ -924,13 +942,10 @@ def is_cat(it):
 
 # Which subjects facts and riddles come from (owner 2026-12-23: children love animals, cats and nature; 2026-12-24:
 # more animals and food, the subjects of the long-form channel studied that day).
+# 2026-12-30: animals only (the only subjects that reached viewers).
 FACT_MIX = [
-    ("قطط", 20, is_cat),
-    ("حيوانات", 40, lambda it: it.get("s") == "حيوان" and not is_cat(it)),
-    ("أكل", 15, lambda it: it.get("s") == "أكل وأشياء البيت"),
-    ("طبيعة", 10, lambda it: it.get("s") == "أرض وطبيعة"),
-    ("نبات", 10, lambda it: it.get("s") == "نبات"),
-    ("علوم وأشياء", 5, lambda it: it.get("s") not in ("حيوان", "أرض وطبيعة", "نبات", "أكل وأشياء البيت")),
+    ("قطط", 25, is_cat),
+    ("حيوانات", 75, lambda it: it.get("s") == "حيوان" and not is_cat(it)),
 ]
 
 
@@ -1002,14 +1017,16 @@ def pick_seed(kind, hist, rnd, month=None):
     Arabic) or a fresh fantasy mix (the thing kept away from the last 20 episodes and the place from the last 6);
     "how is it made" an item and an angle. Occasions and the owner's own topics get no seed."""
     seeds = [h.get("seed") or "" for h in hist]
+    if kind == "game":
+        return game_seed(hist, rnd)
     if kind == "truefalse":
-        return _library_seed("صح ولا غلط", "myth", TRUEFALSE_ANGLES, seeds, rnd)
+        return _library_seed("صح ولا غلط", "myth", TRUEFALSE_ANGLES, seeds, rnd, only=lambda it: it.get("s") == "حيوان")
     if kind in ("fact", "riddle"):
         group = rnd.choices(FACT_MIX, weights=[g[1] for g in FACT_MIX])[0]
         only = group[2]
         season = set(SEASON_TOPICS.get(month) or [])
         if season and rnd.random() < SEASON_SHARE:
-            only = lambda it: base_title(it) in season  # noqa: E731
+            only = lambda it: base_title(it) in season and it.get("s") == "حيوان"  # noqa: E731
         if kind == "riddle":
             return _library_seed("لغز", "fact", RIDDLE_ANGLES, seeds, rnd, only=only)
         return heritage_note(_library_seed("سر", "fact", FACT_ANGLES, seeds, rnd, only=only), rnd)
@@ -1273,6 +1290,164 @@ def refresh_formulas():
     log("formulas:", d["formulas_note"])
 
 
+# ---------------------------------------------------------------- trending games (owner 2026-12-30)
+# Once a day the engine reads what Saudi YouTube is searching for and watching in games (search suggestions for general
+# words and the first results of general searches, never a fixed list of games), Flash-Lite names the games trending in
+# it and which of them suit children, and each one needs an English Wikipedia article, the episode's only source. A new
+# trend gets its episode at once, at most one game episode a day, and the same game waits GAME_GAP episodes. The pictures
+# never show a real game's characters, logo or name.
+GAME_SEEDS = ["لعبة", "العاب", "ترند", "تحديث جديد", "تحدي", "ماب", "جيم", "اقوى لعبة", "لعبة جديدة", "game", "new game"]
+GAME_SEARCHES = ["ترند العاب", "لعبة ترند", "العاب جديدة", "trending game"]
+GAME_HOURS, GAME_GAP, GAME_MIN_SCORE = 20, 90, 6
+GAME_BAD = re.compile(
+    r"\b(gta|grand theft|call of duty|warzone|pubg|free ?fire|fortnite|valorant|counter.?strike|cs2|apex|rainbow six|"
+    r"resident evil|five nights|fnaf|poppy|huggy|skibidi|horror|zombie|mortal kombat|squid|casino|poker|roulette|"
+    r"slot|gacha|battle royale|shooter)\b|رعب|زومبي|قتال|حرب|ببجي|فري فاير|فورتنايت|قراند|كول اوف|قمار|كازينو|رهان", re.I)
+GAME_PROMPT = """هذي نتائج بحث يوتيوب في السعودية اليوم في عالم الألعاب (اقتراحات البحث، وعناوين أول النتائج مع مشاهداتها):
+{data}
+استخرج الألعاب اللي عليها ترند الحين (اسم لعبة محددة، مو كلمة عامة مثل «لعبة» أو «تحدي»)، والنتائج اللي عمرها أكثر من شهر
+ما تحسب ترند. لكل لعبة:
+name_ar: اسمها مثل ما يكتبه الناس بالعربي، name_en: اسمها الرسمي بالإنجليزي، wiki: عنوان مقالتها في ويكيبيديا الإنجليزية
+بالضبط إذا لها مقالة وإلا ""، why: ليش عليها ترند من النتائج فوق بجملة قصيرة، kids: true فقط إذا مناسبة للأطفال (تصنيفها
+للجميع أو 10+، بدون دم ولا قتل ولا سلاح على الناس ولا رعب ولا قمار ولا رومانسية)، score: من 1 إلى 10 قوة الترند حسب
+النتائج فوق.
+أعد JSON فقط: {{"games": [{{"name_ar": "", "name_en": "", "wiki": "", "why": "", "kids": true, "score": 0}}]}}"""
+
+
+def yt_search_titles(q, limit=12):
+    """Titles and view counts of YouTube's first results for a search (the public results page; no key, no quota)."""
+    url = "https://www.youtube.com/results?hl=ar&gl=SA&search_query=" + urllib.parse.quote(q)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "ar,en;q=0.8"})
+    html = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
+    m = re.search(r"var ytInitialData = (\{.*?\});</script>", html, flags=re.S)
+    if not m:
+        return []
+    out = []
+    def walk(o):
+        if len(out) >= limit:
+            return
+        if isinstance(o, dict):
+            v = o.get("videoRenderer")
+            if isinstance(v, dict):
+                t = "".join(r.get("text", "") for r in (v.get("title") or {}).get("runs", []))
+                views = (v.get("viewCountText") or {}).get("simpleText", "")
+                when = (v.get("publishedTimeText") or {}).get("simpleText", "")
+                if t:
+                    out.append(f"{t} | {views} | {when}")
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(json.loads(m.group(1)))
+    return out
+
+
+def refresh_games():
+    """Once a day: the games trending in Saudi YouTube now, kid-safe ones with a Wikipedia article, best first."""
+    d = _trends_file()
+    try:
+        age = time.time() - datetime.datetime.fromisoformat(str(d.get("games_updated"))).timestamp()
+    except (TypeError, ValueError):
+        age = 1e9
+    if age < GAME_HOURS * 3600:
+        return
+    rows = []
+    for q in GAME_SEEDS:
+        try:
+            rows += [f"اقتراح: {x}" for x in yt_suggest(q + " ")[:8]]
+        except Exception:  # noqa: BLE001 - one seed less
+            pass
+    for q in GAME_SEARCHES:
+        try:
+            rows += [f"نتيجة: {x}" for x in yt_search_titles(q)]
+        except Exception:  # noqa: BLE001
+            pass
+    rows = list(dict.fromkeys(r for r in rows if not unsafe(r)))[:160]
+    if len(rows) < 10:
+        raise RuntimeError(f"too little search data ({len(rows)})")
+    games, last = [], None
+    for src, model in writers(light=True):
+        if dead_writer(src, model):
+            continue
+        try:
+            txt = write_text(src, model, GAME_PROMPT.format(data="\n".join(rows)), temperature=0.2, max_tokens=1500)
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            games = (json.loads(m.group(0)) if m else {}).get("games") or []
+            break
+        except Exception as e:  # noqa: BLE001
+            last = e
+    if not games and last:
+        raise RuntimeError(f"no game list: {last}")
+    keep = []
+    for g in games:
+        if not isinstance(g, dict):
+            continue
+        name_en, wiki = str(g.get("name_en") or "").strip(), str(g.get("wiki") or "").strip()
+        text = " ".join(str(g.get(k) or "") for k in ("name_ar", "name_en", "wiki", "why"))
+        try:
+            score = float(g.get("score") or 0)
+        except (TypeError, ValueError):
+            score = 0
+        if g.get("kids") is not True or not wiki or GAME_BAD.search(text) or unsafe(text) or score < GAME_MIN_SCORE:
+            continue
+        try:
+            n = len(wiki_text(wiki))
+        except Exception:  # noqa: BLE001 - no article, no episode
+            continue
+        if n >= 800:
+            keep.append({"name_ar": str(g.get("name_ar") or name_en)[:60], "name_en": name_en[:80], "wiki": wiki[:120],
+                         "why": str(g.get("why") or "")[:200], "score": score})
+    d.update(games=sorted(keep, key=lambda g: -g["score"])[:6], games_updated=now_iso(),
+             games_note=f"{len(rows)} search rows, {len(games)} games named, {len(keep)} kid-safe with an article")
+    json.dump(d, open(TRENDS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    event("games", "youtube", True, d["games_note"])
+
+
+def _game_key(g):
+    return re.sub(r"\s+", " ", str(g.get("wiki") or "")).strip().lower()
+
+
+def game_pick(hist):
+    """The strongest stored trend no game episode used in the last GAME_GAP episodes."""
+    used = {x.split("|")[1].strip().lower() for x in (h.get("seed") or "" for h in hist[:GAME_GAP]) if x.startswith("لعبة|")}
+    for g in _trends_file().get("games") or []:
+        if isinstance(g, dict) and g.get("wiki") and _game_key(g) not in used and not GAME_BAD.search(str(g)):
+            return g
+    return None
+
+
+def game_due(hist):
+    """A game episode when a new trend waits and no game episode was made today."""
+    today = datetime.datetime.now(RIYADH).strftime("%Y-%m-%d")
+    if any(h.get("kind") == "game" and str(h.get("created", "")).startswith(today) for h in hist[:4]):
+        return False
+    return game_pick(hist) is not None
+
+
+def game_seed(hist, rnd):
+    g = game_pick(hist)
+    if not g:
+        return None
+    a = rnd.choice(GAME_ANGLES)
+    note = (f"الحلقة عن لعبة عليها ترند الحين في السعودية: «{g['name_ar']}» (اسمها الرسمي {g['name_en']}). ليش ترند: "
+            f"{g['why']}\nطريقة الطرح: {a}.\nاسم اللعبة ينقال بالكلام بس، وما ينرسم ولا تنرسم شخصياتها أو شعارها.")
+    return {"place": "لعبة", "thing": g["wiki"], "twist": a, "key": f"لعبة|{g['wiki']}|{a}", "note": note,
+            "title": g["name_en"], "wiki": g["wiki"], "names": [g["name_en"], g["name_ar"], g["wiki"]]}
+
+
+def game_scrub(story, names):
+    """Takes the game's names out of the English picture descriptions (the pictures show an invented game world)."""
+    names = sorted({n for n in names if n and len(n) > 2}, key=len, reverse=True)
+    if not names:
+        return story
+    rx = re.compile("|".join(re.escape(n) for n in names), re.I)
+    story["setting"] = rx.sub("a colorful made-up video game", story.get("setting") or "")
+    for sh in story.get("shots", []):
+        sh["scene"] = rx.sub("a colorful made-up video game", sh.get("scene") or "")
+    return story
+
+
 def load_formulas():
     """Formulas extracted by having Gemini watch the week's most outperforming Arabic Shorts, only those in the channel's
     own field (fits) and with a usable title, best first."""
@@ -1376,7 +1551,7 @@ def make_idea(cal, kind, hist, seed=None, formula=None):
     hooks, _ = load_search_trends()
     search = "\n".join(f"- {h}" for h in hooks) or "- (لا يوجد)"
     rejected, best = [], None
-    chain, i = writers(), 0
+    chain, i = writers(light=True), 0
     for attempt in range(len(chain) + 4):
         while i < len(chain) and dead_writer(*chain[i]):
             i += 1
@@ -1488,15 +1663,17 @@ TITLE_RULES = {
             "(مثل: البطة تبيض أكثر من الدجاجة… طيب ليش ما نشوف بيضها؟)، بدون حرق الجواب",
     "make": "عنوان قصير بصيغة: شي نشوفه أو نستخدمه كل يوم ثم سؤال عن صنعه (مثل: نشربه كل يوم… طيب كيف يتصنع؟)، بدون حرق الجواب",
     "riddle": "عنوان لغز قصير يتحدى المشاهد بدون اسم الجواب (مثل: حيوان ينام وعين مفتوحة… عرفته؟)",
+    "game": "عنوان قصير: اسم اللعبة ثم سؤال يثير الفضول عنها (مثل: اللعبة اللي الكل يلعبها الحين… وش سرها؟)، بدون حرق المعلومة",
     "truefalse": "عنوان قصير بصيغة: المعلومة الشائعة ثم «صح ولا غلط؟» (مثل: السمكة الذهبية تنسى بعد 3 ثواني… صح ولا غلط؟)، "
                  "بدون حرق الجواب",
 }
 TITLE_DEFAULT = "عنوان قصير يثير الفضول (سؤال أو حقيقة صادمة) بدون حرق الجواب"
 
 FIRST_SHOT = {
-    "fact": "مشهد اللقطة الأولى يُظهر الشي المدهش نفسه (الحيوان أو الكائن أو الشي أو لحظة الحكاية) كبير وقريب وواضح ووسط حركة، وزوزو وكيكي مندهشين بتعابير قوية.",
+    "fact": "مشهد اللقطة الأولى يُظهر الشي المدهش نفسه (الحيوان أو الكائن أو الشي أو لحظة الحكاية) كبير وقريب وواضح ووسط حركة ويملى أغلب الصورة، وزوزو وكيكي أصغر في طرفها مندهشين بتعابير قوية.",
     "riddle": "مشهد اللقطة الأولى يُظهر كيكي تطرح اللغز بحماس وزوزو يفكر بتعبير قوي، مع تلميحة غامضة (ظل أو أثر أو بيته)، بدون ما يظهر الجواب نفسه.",
-    "truefalse": "مشهد اللقطة الأولى يُظهر الشي اللي تدور عليه المعلومة كبير وواضح، وكيكي ترفع إصبعها بسؤال وزوزو يفكر بحماس.",
+    "truefalse": "مشهد اللقطة الأولى يُظهر الشي اللي تدور عليه المعلومة كبير وواضح ويملى أغلب الصورة، وكيكي ترفع إصبعها بسؤال وزوزو يفكر بحماس في طرفها.",
+    "game": "مشهد اللقطة الأولى: زوزو وكيكي متحمسين قدام شاشة لعب كبيرة ملونة تضوي ووجوههم مندهشة، بدون أي شخصية أو شعار أو اسم لعبة حقيقية في الصورة.",
 }
 
 
@@ -1528,7 +1705,8 @@ def make_story(plan):
                          ". لا تكررها لا في الكلام ولا في العنوان ولا في وصف المشاهد بالإنجليزي.") if avoid else ""
                 st = parse_story(write_text(src, model, prompt + again, temperature=0.8), kind)
                 st.setdefault("setting", "a bright cozy Saudi family home, rich detailed background")
-                rv = write_text(src, model, REVIEW_PROMPT.format(story=json.dumps(st, ensure_ascii=False), reference=reference,
+                rv_model = LIGHT_MODEL if LIGHT_MODEL not in _GEM_SKIP else model
+                rv = write_text(src, rv_model, REVIEW_PROMPT.format(story=json.dumps(st, ensure_ascii=False), reference=reference,
                                                                  hook_keep=HOOK_KEEP.get(plan.get("hook"), ""),
                                                                  ref_rule=" وموجودة في النص الموسوعي فوق" if ref else ""),
                                 temperature=0.3)
@@ -1625,18 +1803,27 @@ def fire_away(shots, setting):
 
 
 # ---------------------------------------------------------------- images
-def scene_prompt(shot, setting, outfits=None):
+# The first frame decides the swipe: in the studio numbers of 2026-12-29 every Short opened on the same picture (the two
+# children on a carpet at a winter camp) and half the viewers swiped at once. The first image now gives the frame to the
+# subject itself; the children are smaller at the side.
+FIRST_FRAME = ("Composition: the main subject of the action is the hero of this image, big, bright, close and filling most "
+               "of the frame; the two children are smaller at the lower side, reacting with amazement.")
+
+
+def scene_prompt(shot, setting, outfits=None, first=False):
     wear = outfits or DEFAULT_OUTFITS
     who = [f"{CHARS[k]}, wearing {wear[k]}" for k in ("kiki", "zuzu")]
     return (f"{STYLE} Two characters together in the same scene, full detailed background (not plain, not white). "
-            f"{who[0]}. {who[1]}. Both keep exactly these clothes. Setting: {setting}. Action: {shot['scene']}")
+            f"{who[0]}. {who[1]}. Both keep exactly these clothes. Setting: {setting}. Action: {shot['scene']}"
+            + (f" {FIRST_FRAME}" if first else ""))
 
 
 def images_modelscope(shots, seed, folder, setting, outfits=None):
     tasks = {}
     for i, s in enumerate(shots):
         j = ms_req("POST", "v1/images/generations",
-                   {"model": IMG_MODEL, "prompt": scene_prompt(s, setting, outfits), "size": "768x1344", "seed": seed},
+                   {"model": IMG_MODEL, "prompt": scene_prompt(s, setting, outfits, first=i == 0), "size": "768x1344",
+                    "seed": seed},
                    {"X-ModelScope-Async-Mode": "true"})
         tasks[i] = j["task_id"]
     done, t0 = {}, time.time()
@@ -1666,7 +1853,7 @@ def images_cloudflare(shots, seed, folder, setting, outfits=None):
     for i, s in enumerate(shots):
         url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-2-klein-9b"
         bnd = "zkboundary7"
-        fields = {"prompt": scene_prompt(s, setting, outfits), "width": "768", "height": "1344", "seed": str(seed)}
+        fields = {"prompt": scene_prompt(s, setting, outfits, first=i == 0), "width": "768", "height": "1344", "seed": str(seed)}
         body = b"".join(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields.items())
         body += f"--{bnd}--\r\n".encode()
         req = urllib.request.Request(url, data=body, method="POST", headers={
@@ -2613,20 +2800,22 @@ STORY_TAGS = ["#زوزو_وكيكي", "#حكايات", "#كرتون_سعودي"]
 MAKE_TAGS = ["#زوزو_وكيكي", "#كيف_يصنع", "#كرتون_سعودي"]
 RIDDLE_TAGS = ["#زوزو_وكيكي", "#ألغاز", "#كرتون_سعودي"]
 TRUEFALSE_TAGS = ["#زوزو_وكيكي", "#صح_ولا_غلط", "#كرتون_سعودي"]
+GAME_TAGS = ["#زوزو_وكيكي", "#ألعاب", "#ترند"]
 BASE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "هل تعلم", "معلومات غريبة"]
 STORY_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "انيميشن سعودي", "حكايات"]
 MAKE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "كيف يصنع", "طريقة صنع"]
 RIDDLE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "ألغاز", "لغز"]
 TRUEFALSE_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "صح ولا غلط", "صح ام خطأ"]
+GAME_KEYWORDS = ["زوزو وكيكي", "زوزو و كيكي", "كرتون سعودي", "العاب", "لعبة ترند"]
 
 # What Saudis type into YouTube search right now (public YouTube autocomplete, Saudi region, Arabic) — a few calls a run.
 SUGGEST_SEEDS = {"story": ["قصص", "حكاية", "اساطير"], "make": ["كيف يصنع", "كيف تصنع"], "fact": ["هل تعلم", "معلومات غريبة"],
-                 "riddle": ["الغاز", "لغز", "حزورة"], "truefalse": ["صح ام خطأ", "صح ولا غلط"],
+                 "riddle": ["الغاز", "لغز", "حزورة"], "truefalse": ["صح ام خطأ", "صح ولا غلط"], "game": ["العاب", "لعبة"],
                  "occasion": ["معلومات", "قصص"], "custom": ["هل تعلم", "معلومات"]}
 # Words always fine in tags whatever the episode is about; every other tag word must appear in the episode itself.
 GENERIC_TAG_WORDS = set("""كرتون انيميشن أنيميشن سعودي سعوديه سعودية زوزو كيكي وكيكي شورتس معلومات معلومه معلومة غريبه غريبة
 تعلم هل قصص قصه قصة عائلي عائلية عائليه حكايه حكاية حكايات مغامره مغامرة مغامرات حقائق حقيقه حقيقة سر اسرار أسرار عجائب
-مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع لغز ألغاز الغاز حزوره حزورة صح ولا غلط خطأ ام""".split())
+مدهش مدهشه مدهشة اسطوره أسطورة اساطير أساطير خرافه خرافة خرافات يصنع تصنع صنع لغز ألغاز الغاز حزوره حزورة صح ولا غلط خطأ ام لعبة لعبه العاب ألعاب ترند""".split())
 
 
 def yt_suggest(q):
@@ -2684,9 +2873,10 @@ def make_meta(story, topic, kind=""):
     kw = keyword_ideas(kind, story["title"])
     episode_words = set(norm_ar(" ".join([story["title"], topic or "", lines])).split())
     base_kw = {"story": STORY_KEYWORDS, "make": MAKE_KEYWORDS, "riddle": RIDDLE_KEYWORDS,
-               "truefalse": TRUEFALSE_KEYWORDS}.get(kind, BASE_KEYWORDS)
-    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS, "riddle": RIDDLE_TAGS, "truefalse": TRUEFALSE_TAGS}.get(kind, BASE_TAGS)
-    for src, model in writers():
+               "truefalse": TRUEFALSE_KEYWORDS, "game": GAME_KEYWORDS}.get(kind, BASE_KEYWORDS)
+    base_tags = {"story": STORY_TAGS, "make": MAKE_TAGS, "riddle": RIDDLE_TAGS, "truefalse": TRUEFALSE_TAGS,
+                 "game": GAME_TAGS}.get(kind, BASE_TAGS)
+    for src, model in writers(light=True):
         if dead_writer(src, model):
             continue
         try:
@@ -2756,10 +2946,18 @@ def run_stage(stage, folder):
                 refresh_formulas()
             except Exception as e:  # noqa: BLE001 - the episode is made with whatever formulas exist
                 event("viral", "engine", False, e)
+            try:
+                refresh_games()
+            except Exception as e:  # noqa: BLE001 - without a trend list the episode is a regular one
+                event("games", "engine", False, e)
             hook = pick_hook(rnd)
             kind = pick_kind(cal, rnd, [h.get("kind", "") for h in hist[:2]])
+            if kind != "custom" and game_due(hist):
+                kind = "game"                   # a new kid-safe game trend gets its episode now, at most one a day
             if kind in ("riddle", "truefalse"):
                 hook = "challenge"              # a riddle or a true-or-false opens on its question, never on its answer
+            elif kind == "game" and hook == "result":
+                hook = "question"
             elif kind == "story" and hook == "life":
                 hook = "shock"                  # a tale opens inside its own world, not in the viewer's day
             seed = ground_fact(None if kind == "custom" else pick_seed(kind, hist, rnd, month=int(cal["date"][5:7])))
@@ -2770,6 +2968,8 @@ def run_stage(stage, folder):
                     "formula": (formula or {}).get("text", ""), "heritage": (seed or {}).get("heritage", "")}
             log("plan:", json.dumps({k: (v[:300] if isinstance(v, str) else v) for k, v in plan.items()}, ensure_ascii=False))
             story = make_story(plan)
+            if kind == "game":
+                story = game_scrub(story, (seed or {}).get("names", []))
             json.dump(story, open(os.path.join(folder, "story.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st.update({"topic": idea["idea"], "kind": kind, "audience": idea["audience"], "similar": idea["similar"], "trends_used": idea.get("trends", 0),
                        "search_trends": idea.get("search", []), "occasion": cal["today"], "calendar": plan["calendar"], "history_count": len(hist),

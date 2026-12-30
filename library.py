@@ -75,6 +75,14 @@ RIDDLE_ANGLES = [
     "تلميحات عن أكله وبيته وحركته، والجواب في الآخر",
 ]
 
+# Trending-game episodes (2026-12-30): the game the day's YouTube searches in Saudi Arabia point at, told from its
+# Wikipedia article.
+GAME_ANGLES = [
+    "وش هي اللعبة وليش الكل يتكلم عنها الحين، ومعلومة مدهشة عنها",
+    "سر نجاح اللعبة: وش الشي اللي يخلي الناس يحبونها، من النص",
+    "معلومة ما يعرفها أغلب اللاعبين عن اللعبة، وكيكي تكشفها لزوزو",
+]
+
 # "True or false" episodes take a misconception and its truth from library/myth (Wikipedia's list, 2026-12-27).
 TRUEFALSE_ANGLES = [
     "كيكي تقول المعلومة الشائعة وزوزو يصدقها، والحقيقة تفاجئه",
@@ -88,9 +96,9 @@ TRUEFALSE_ANGLES = [
 # twist mixes) is off.
 STORY_POOLS = {
     "fantasy": ("خيالية", 0),
-    "world": ("عالمية", 30),
-    "legend": ("أسطورة", 40),
-    "arab": ("عربية", 30),
+    "world": ("عالمية", 50),
+    "legend": ("أسطورة", 0),        # 2026-12-30: animal fables only
+    "arab": ("عربية", 50),
 }
 
 _CACHE = {}
