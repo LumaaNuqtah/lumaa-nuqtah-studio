@@ -400,5 +400,23 @@
  ],
  "formulas_from": "2026-12-27 06:07",
  "formulas_updated": "2026-12-27T20:06:43+03:00",
- "formulas_note": "Gemini watched 10 of 10 outliers"
+ "formulas_note": "Gemini watched 10 of 10 outliers",
+ "games": [
+  {
+   "name_ar": "روبلوكس",
+   "name_en": "Roblox",
+   "wiki": "Roblox",
+   "why": "عليها بحث عن التحديثات الجديدة ومابعتها المشهورة.",
+   "score": 9.0
+  },
+  {
+   "name_ar": "ماين كرافت",
+   "name_en": "Minecraft",
+   "wiki": "Minecraft",
+   "why": "تظهر في اقتراحات البحث المرتبطة بالتحديثات الجديدة.",
+   "score": 8.0
+  }
+ ],
+ "games_updated": "2026-12-31T12:19:57+03:00",
+ "games_note": "125 search rows, 8 games named, 2 kid-safe with an article"
 }
