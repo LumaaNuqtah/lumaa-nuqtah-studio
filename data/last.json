@@ -1,62 +1,61 @@
 {
- "title": "الذئب الرمادي أضخم كلبي بري... طيب ليش هجماته نادرة؟",
- "topic": "في سمرة المربعانية وحول دلة القهوة، زوزو يندهش لما تعرفه كيكي بأن «الذئب الرمادي» هو أضخم حيوان بري مفترس بعائلة الكلبيات كلها، ومع ذلك هجماته على البشر نادرة جداً لأنه يعيش بعيداً عنا وخائف بطبعه!",
- "kind": "fact",
+ "title": "ماين كرافت… وش قصة مبيعات اللعبة الضخمة بكل مكان؟",
+ "topic": "ماما إحنا هنتأخر على الكشتة؟! زوزو متحمس يلعب ماين كرافت بوسط دفا المربعانية، وينصدم لما تعرفه كيكي أن اللعبة تتكون من عوالم ضخمة جداً ولها حدود أفقية أصلية كانت تظهر فيها مناطق قديمة تشبه الجدران المتشققة!",
+ "kind": "game",
  "audience": "kids",
  "occasion": [],
- "calendar": "اليوم الأربعاء 2026-12-30 (21/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة.",
- "similar": 0.49,
+ "calendar": "اليوم الخميس 2026-12-31 (22/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
+ "similar": 0.58,
  "outfits": {
-  "kiki": "A warm yellow padded winter jacket over a white turtleneck sweater, cozy dark blue jeans, and a soft beige wool scarf wrapped around her neck",
-  "zuzu": "A dark green winter hoodie, brown corduroy trousers, a small red-and-white checkered Saudi shemagh wrapped loosely like a winter scarf, and his round glasses"
+  "kiki": "Warm winter yellow puffer jacket over a white t-shirt, dark trousers, and a small cozy scarf",
+  "zuzu": "Warm green winter hoodie over a brown trousers and a small traditional winter farwah"
  },
- "history_count": 29,
+ "history_count": 30,
  "trends_used": 12,
  "search_trends": [
-  "الكل يتابع مباراة كبيرة الليلة",
-  "السوق يرتفع بعد تراجعات متتالية",
-  "مباراة قوية في الدوري الليلة",
-  "سهم يرفع رأس ماله"
+  "جوال جديد غريب التصميم تسربت صوره",
+  "ألعاب نارية موسيقية فوق الشاطئ بمناسبة العام الجديد",
+  "نتائج سحب اليانصيب طلعت اليوم"
  ],
  "fx": {
-  "t": 21.599,
-  "emoji": "face_with_open_mouth.png",
-  "sfx": "boing2.wav",
+  "t": 19.832,
+  "emoji": "exploding_head.png",
+  "sfx": "k_scratch.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s2",
- "created": "2026-12-30T19:55:59+03:00",
- "seconds": 26.8,
- "shots": 6,
+ "slot": "s1",
+ "created": "2026-12-31T12:33:49+03:00",
+ "seconds": 25.6,
+ "shots": 5,
  "hook": "shock",
- "seed": "سر|fa8d2e2e10|تناقض يحيّر: ميزة كبيرة فيه، طيب ليش ما نشوفه أو نستخدمه في كل مكان؟ والجواب ينكشف طبقة طبقة",
- "subject": "Wolf",
- "formula": "عنوان عددي يعد بفوائد صحية سريعة ومباشرة",
+ "seed": "لعبة|Minecraft|معلومة ما يعرفها أغلب اللاعبين عن اللعبة، وكيكي تكشفها لزوزو",
+ "subject": "Minecraft",
+ "formula": "حماس أطفال مألوف ومشاعر ترقب لزيارة عائلية دافئة",
  "hook_options": [
   {
-   "line": "الذئب الرمادي هو أضخم حيوان بري حي بعائلة الكلبيات!",
-   "score": 6
+   "line": "ماما إحنا هنتأخر على الكشتة؟! متحرك ألعب ماين كرافت وسط دفى المربعانية!",
+   "score": 3
   },
   {
-   "line": "أضخم كلب بري بالعالم... ليش هجماته علينا نادرة؟",
+   "line": "تدري إن ماين كرافت باعت ملايين النسخ حول العالم؟",
    "score": 9
   },
   {
-   "line": "تعرفون ليش أضخم ذئب بري يخاف من البشر؟",
+   "line": "هل تعرف السر خلف اللعبة الأكثر مبيعاً بالتاريخ؟",
    "score": 8
   },
   {
-   "line": "أكبر ذئب بري حي... ليش ما نشوف هجماته؟",
+   "line": "كيف صارت هذه اللعبة الأسطورية الأكثر نجاحاً بالعالم؟",
+   "score": 8
+  },
+  {
+   "line": "ملايين النسخ المباعة تجعل هذه اللعبة فريدة من نوعها!",
    "score": 7
   },
   {
-   "line": "أضخم حيوان بعائلة الكلبيات يخاف مننا ليش؟",
-   "score": 8
-  },
-  {
-   "line": "ليش أضخم ذئب بري يهرب إذا شاف الإنسان؟",
-   "score": 8
+   "line": "وش العجيب في لعبة الملايين التي خطفت قلوب الجميع؟",
+   "score": 7
   }
  ],
  "hook_pick": 1,
@@ -66,90 +65,92 @@
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.027253,
-  "sound_at": 0.1227,
-  "candidate": 21.625
+  "motion": 0.031845,
+  "sound_at": 0.1236,
+  "candidate": 3.875
  },
- "talking_mouths": 5,
+ "talking_mouths": 3,
  "sources": {
   "idea": "gemini-3.5-flash-lite",
-  "story": "gemini-3.6-flash",
+  "story": "gemini-3.5-flash-lite",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 5/6",
-  "meta": "gemini-3.5-flash-lite"
+  "mouths": "liveportrait 3/5",
+  "meta": "gemini-3.8-flash"
  },
  "factcheck": {
   "model": "gemini-3.5-flash-lite",
-  "rewrites": 2
+  "rewrites": 4
  },
- "description": "في سمرة المربعانية وحول دلة القهوة، اندهش زوزو لما عرف سر أضخم كلب بر بالعالم وليش هجماته تعتبر نادرة جداً رغم شراسته! تتوقعون من الخائف من الثاني أكثر؟",
+ "description": "زوزو انصدم لما عرف سر ضخامة ماين كرافت وسبب أرقامها الفلكية اللي كسرت الدنيا!\nتتوقعون وش الشيء البسيط اللي خلاها اللعبة الأكثر مبيعاً بالتاريخ؟ شاركونا رأيكم بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#معلومات_غريبة",
-  "#الذيب"
+  "#ماين_كرافت",
+  "#العاب",
+  "#معلومات_العاب"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
-  "انيميشن سعودي",
-  "هل تعلم",
-  "معلومات غريبة",
-  "الذيب"
+  "العاب",
+  "لعبة ترند",
+  "ماين كرافت",
+  "لعبة ماين كرافت",
+  "لعبة",
+  "معلومات ماين كرافت",
+  "معلومة ماين كرافت",
+  "أسرار ماين كرافت",
+  "اسرار ماين كرافت"
  ],
  "keywords_seen": [
-  "هل تعلم",
-  "هل تعلم له سميا",
-  "هل تعلمين ماذا فعلت اليوم",
-  "هل تعلمون من هو همتارو",
-  "هل تعلم اصاله",
-  "هل تعلم ماذا فعلت اليوم",
-  "هل تعلم كم احبك",
-  "هل تعلم ان الاسد ملك الغابه",
-  "هل تعلم طيور الجنة",
-  "هل تعلمون تحيتي",
-  "معلومات غريبة",
-  "معلومات غريبة عن الحيوانات",
-  "معلومات غريبة عن العالم",
-  "معلومات غريبة ومرعبة",
-  "معلومات غريبة عن الفضاء"
+  "العاب حركيه",
+  "العاب اطفال",
+  "العاب",
+  "العاب قطط",
+  "العاب العاب",
+  "العاب رعب",
+  "العاب حركيه للاطفال",
+  "العاب سيارات",
+  "العاب بنات",
+  "العاب اطفال حركيه",
+  "لعبة قطط",
+  "لعبة الحبار",
+  "لعبة",
+  "لعبة قدري",
+  "لعبة الحظ"
  ],
  "lines": [
   {
-   "speaker": "kiki",
-   "line": "أضخم كلب بري بالعالم... ليش هجماته علينا نادرة؟"
-  },
-  {
    "speaker": "zuzu",
-   "line": "يعني مفترس مرعب! طيب ليش هجماته علينا نادرة جداً؟"
+   "line": "تدري إن ماين كرافت باعت ملايين النسخ حول العالم؟"
   },
   {
    "speaker": "kiki",
-   "line": "لأن هذا الحيوان يفضل يعيش بأماكن بعيدة عن البشر!"
+   "line": "بكل تأكيد لأنها أصبحت اللعبة الأكثر مبيعاً بالتاريخ!"
   },
   {
    "speaker": "zuzu",
-   "line": "بس لو تقابل مع إنسان... معقولة ما يهجم؟"
+   "line": "الأكثر مبيعاً بالتاريخ؟! وش السر وراء هذا النجاح الكبير؟"
   },
   {
    "speaker": "kiki",
-   "line": "الذئب طور خوف حقيقي من البشر ويبتعد عنهم!"
+   "line": "اللاعبون يبنون عوالم ضخمة ويستكشفون مكعبات ثلاثية الأبعاد بحرية."
   },
   {
    "speaker": "zuzu",
-   "line": "سبحان الله! تتوقعون من خائف من الثاني أكثر؟"
+   "line": "معقولة الحرية هذي صنعت هذا الإنجاز العظيم؟! وش رأيكم أنتم؟"
   }
  ],
  "timing": {
-  "story": 776.1,
-  "images": 41.7,
-  "voices": 19.7,
-  "mouths": 182.8,
-  "video": 31.3
+  "story": 872.9,
+  "images": 40.3,
+  "voices": 19.9,
+  "mouths": 135.9,
+  "video": 35.6
  },
  "usage": {
-  "modelscope": 42,
+  "modelscope": 39,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -173,169 +174,260 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_text": 15,
-  "gemini:gemini-3.5-flash-lite": 8,
-  "gemini:gemini-3.8-flash": 3,
-  "gemini:gemini-3.6-flash": 3,
-  "gemini:gemini-flash-latest": 1,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "gemini_text": 41,
+  "gemini:gemini-3.5-flash-lite": 18,
+  "gemini:gemini-3.8-flash": 13,
+  "gemini:gemini-3.6-flash": 5,
+  "gemini:gemini-flash-latest": 5,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 5,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-30T19:43:25+03:00",
+   "t": "2026-12-31T12:19:49+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2026-12-30T19:43:26+03:00",
+   "t": "2026-12-31T12:19:50+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "29 episodes"
+   "note": "30 episodes"
   },
   {
-   "t": "2026-12-30T19:43:28+03:00",
-   "stage": "known",
-   "source": "wikipedia",
+   "t": "2026-12-31T12:19:57+03:00",
+   "stage": "games",
+   "source": "youtube",
    "ok": true,
-   "note": "4 of 40 subjects well known in Arabic (article and 300+ views a month)"
+   "note": "125 search rows, 8 games named, 2 kid-safe with an article"
   },
   {
-   "t": "2026-12-30T19:43:28+03:00",
+   "t": "2026-12-31T12:19:57+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Wolf 6000 chars"
+   "note": "Minecraft 6000 chars"
   },
   {
-   "t": "2026-12-30T19:43:30+03:00",
+   "t": "2026-12-31T12:20:00+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
-   "note": "10 trends, 4 hooks"
+   "note": "10 trends, 3 hooks"
   },
   {
-   "t": "2026-12-30T19:43:31+03:00",
+   "t": "2026-12-31T12:20:19+03:00",
    "stage": "idea",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "similar 0.49"
+   "note": "similar 0.73"
   },
   {
-   "t": "2026-12-30T19:45:21+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "العنوان: الوصف غير دقيق؛ المصدر يحدد أنه أضخم عضو بري حَيّ (wild extant) في عائلة الكلبيات وليس مطلقاً.، السطر 0: المعلومة غير دقيقة؛ المصدر يذكر أنه أضخم كائن بري حَيّ (wild extant) في العائلة، وإغفال هذه الصفات يجعل الجملة تعميماً غير صحيح."
+   "t": "2026-12-31T12:20:24+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "similar 0.64"
   },
   {
-   "t": "2026-12-30T19:45:21+03:00",
+   "t": "2026-12-31T12:20:27+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "similar 0.63"
+  },
+  {
+   "t": "2026-12-31T12:20:28+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "similar 0.63"
+  },
+  {
+   "t": "2026-12-31T12:20:30+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "similar 0.66"
+  },
+  {
+   "t": "2026-12-31T12:20:34+03:00",
+   "stage": "idea",
+   "source": "gemini-3.5-flash-lite",
+   "ok": true,
+   "note": "similar 0.58"
+  },
+  {
+   "t": "2026-12-31T12:21:49+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "facts not confirmed: العنوان: الوصف غير دقيق؛ المصدر يحدد أنه أضخم عضو بري حَيّ (wild extant) في عائلة الكلبيات وليس مطلقاً.، السطر 0: المعلومة غير دقيقة؛ المصدر يذكر أنه أضخم كائن بري حَيّ (wild extant) في العائلة، وإغفال هذه الصفات يجعل الجملة تعميماً غير صحيح."
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-30T19:49:20+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "السطر 0: مبالغة في الجزم بقول «تماماً» حيث ينص المصدر على أن الذئاب طورّت خوفاً من البشر دون وصفه بالخوف التام."
-  },
-  {
-   "t": "2026-12-30T19:49:20+03:00",
+   "t": "2026-12-31T12:25:05+03:00",
    "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "facts not confirmed: السطر 0: مبالغة في الجزم بقول «تماماً» حيث ينص المصدر على أن الذئاب طورّت خوفاً من البشر دون وصفه بالخوف التام."
-  },
-  {
-   "t": "2026-12-30T19:52:57+03:00",
-   "stage": "factcheck",
    "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2026-12-30T19:55:57+03:00",
+   "t": "2026-12-31T12:27:27+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 3: تعميم ومبالغة بذكر 'كل' وعبارة 'بلا حدود'، بينما يوضح النص وجود حدود تقنية وحواجز في العالم، إضافة إلى سعة حمل محدودة للموارد."
+  },
+  {
+   "t": "2026-12-31T12:27:27+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 3: تعميم ومبالغة بذكر 'كل' وعبارة 'بلا حدود'، بينما يوضح النص وجود حدود تقنية وحواجز في العالم، إضافة إلى سعة حمل محدودة للموارد."
+  },
+  {
+   "t": "2026-12-31T12:28:04+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 2: النص لم يذكر أن سبب المبيعات الضخمة هو حرية البناء والاستكشاف، كما أن وصف الحرية بأنها «كاملة» فيه مبالغة وتعميم يخالف النص الذي ذكر «حرية ك"
+  },
+  {
+   "t": "2026-12-31T12:28:04+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 2: النص لم يذكر أن سبب المبيعات الضخمة هو حرية البناء والاستكشاف، كما أن وصف الحرية بأنها «كاملة» فيه مبالغة وتعميم يخالف النص الذي ذكر «حرية ك"
+  },
+  {
+   "t": "2026-12-31T12:28:57+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "العنوان: العنوان يصف اللعبة بأنها «الأفضل بالتاريخ»، بينما النص الموسوعي يذكر أنها «واحدة من أفضل الألعاب» وأنها «الأكثر مبيعاً بالتاريخ» وليست الأفض، السطر 3: استخدام صيغة التعميم والمبالغة في «الناس كلها تحبها»، وهو تعميم غير وارد في النص ومخالف لشروط التدقيق."
+  },
+  {
+   "t": "2026-12-31T12:28:57+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "facts not confirmed: العنوان: العنوان يصف اللعبة بأنها «الأفضل بالتاريخ»، بينما النص الموسوعي يذكر أنها «واحدة من أفضل الألعاب» وأنها «الأكثر مبيعاً بالتاريخ» وليست الأفض، السطر 3: استخدام صيغة التعميم والمبالغة في «الناس كلها تحبها»، وهو تعميم غير وارد في النص ومخالف لشروط التدقيق."
+  },
+  {
+   "t": "2026-12-31T12:30:19+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 0: النص الموسوعي حدد أنها أكثر لعبة فيديو مبيعاً (video game) وليس أكثر لعبة بشكل عام في التاريخ."
+  },
+  {
+   "t": "2026-12-31T12:30:19+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "facts not confirmed: السطر 0: النص الموسوعي حدد أنها أكثر لعبة فيديو مبيعاً (video game) وليس أكثر لعبة بشكل عام في التاريخ."
+  },
+  {
+   "t": "2026-12-31T12:31:50+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-31T12:32:52+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2026-12-31T12:33:48+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "The read operation timed out"
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2026-12-30T19:55:59+03:00",
+   "t": "2026-12-31T12:33:49+03:00",
    "stage": "factcheck",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "all lines confirmed after 2 rewrites"
+   "note": "all lines confirmed after 4 rewrites"
   },
   {
-   "t": "2026-12-30T19:55:59+03:00",
+   "t": "2026-12-31T12:33:49+03:00",
    "stage": "story",
-   "source": "gemini-3.6-flash",
+   "source": "gemini-3.5-flash-lite",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-30T19:55:59+03:00",
+   "t": "2026-12-31T12:33:50+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2026-12-30T19:56:40+03:00",
+   "t": "2026-12-31T12:34:30+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-30T19:57:00+03:00",
+   "t": "2026-12-31T12:34:49+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-30T20:00:04+03:00",
+   "t": "2026-12-31T12:37:07+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "5/6 shots, still shots: [4]"
+   "note": "3/5 shots, still shots: [1, 3]"
   },
   {
-   "t": "2026-12-30T20:00:36+03:00",
+   "t": "2026-12-31T12:37:43+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-30T20:00:36+03:00",
+   "t": "2026-12-31T12:37:43+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "26.8s"
+   "note": "25.6s"
   },
   {
-   "t": "2026-12-30T20:00:36+03:00",
+   "t": "2026-12-31T12:37:43+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "39 phrases"
   },
   {
-   "t": "2026-12-30T20:00:45+03:00",
+   "t": "2026-12-31T12:37:44+03:00",
    "stage": "meta",
    "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "meta too short"
+  },
+  {
+   "t": "2026-12-31T12:39:09+03:00",
+   "stage": "meta",
+   "source": "gemini-3.8-flash",
    "ok": true,
-   "note": "7 tags, 7 off-topic dropped"
+   "note": "12 tags, 5 off-topic dropped"
   }
  ]
 }
