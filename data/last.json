@@ -1,61 +1,62 @@
 {
- "title": "ماين كرافت… وش قصة مبيعات اللعبة الضخمة بكل مكان؟",
- "topic": "ماما إحنا هنتأخر على الكشتة؟! زوزو متحمس يلعب ماين كرافت بوسط دفا المربعانية، وينصدم لما تعرفه كيكي أن اللعبة تتكون من عوالم ضخمة جداً ولها حدود أفقية أصلية كانت تظهر فيها مناطق قديمة تشبه الجدران المتشققة!",
- "kind": "game",
+ "title": "الحوت الأزرق أضخم كائن في التاريخ… طيب ليش سمّوه بالفأر الصغير؟",
+ "topic": "في ليلة باردة وسط كشتة المربعانية ودلة القهوة، يندهش زوزو لما تكشف له كيكي أن لسان «الحوت الأزرق» وحده يزن مثل طن كامل.. يعني أثقل من أي حيوان بري يمشى على الأرض!",
+ "kind": "fact",
  "audience": "kids",
  "occasion": [],
- "calendar": "اليوم الخميس 2026-12-31 (22/7/1448هـ)، وقت النشر الظهر، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
- "similar": 0.58,
+ "calendar": "اليوم الخميس 2026-12-31 (22/7/1448هـ)، وقت النشر المساء، الشتاء والمربعانية (أبرد أيام السنة): الكشتات في البر وشبّة النار والسمر حولها، القهوة السعودية بالدلة على الجمر مع التمر، الحليب بالزنجبيل والكرك والسحلب، الفروة والشماغ الأحمر، المطر وريحة الأرض بعده، المدارس: أيام دراسة، ليلة الويكند.",
+ "similar": 0.49,
  "outfits": {
-  "kiki": "Warm winter yellow puffer jacket over a white t-shirt, dark trousers, and a small cozy scarf",
-  "zuzu": "Warm green winter hoodie over a brown trousers and a small traditional winter farwah"
+  "kiki": "Warm yellow winter jacket over a high-neck white sweater and dark trousers",
+  "zuzu": "Cozy green winter hooded jacket over dark pants and his signature glasses"
  },
- "history_count": 30,
+ "history_count": 31,
  "trends_used": 12,
  "search_trends": [
-  "جوال جديد غريب التصميم تسربت صوره",
-  "ألعاب نارية موسيقية فوق الشاطئ بمناسبة العام الجديد",
-  "نتائج سحب اليانصيب طلعت اليوم"
+  "الكل يتابع مباراة كبيرة الليلة",
+  "أجواء غريبة هالسنة بين برد قارس وحرارة قياسية",
+  "شائعات عن نقص الوقود طلعت غير صحيحة",
+  "طلبات إعانة البطالة ارتفعت هالأسبوع"
  ],
  "fx": {
-  "t": 19.832,
-  "emoji": "exploding_head.png",
-  "sfx": "k_scratch.wav",
+  "t": 22.717,
+  "emoji": "face_with_open_mouth.png",
+  "sfx": "boing2.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2026-12-31T12:33:49+03:00",
- "seconds": 25.6,
- "shots": 5,
- "hook": "shock",
- "seed": "لعبة|Minecraft|معلومة ما يعرفها أغلب اللاعبين عن اللعبة، وكيكي تكشفها لزوزو",
- "subject": "Minecraft",
- "formula": "حماس أطفال مألوف ومشاعر ترقب لزيارة عائلية دافئة",
+ "slot": "s2",
+ "created": "2026-12-31T19:58:11+03:00",
+ "seconds": 27.1,
+ "shots": 6,
+ "hook": "life",
+ "seed": "سر|f0a912cdd7|ليش هو كذا؟ سؤال يسأله كل طفل وجوابه مدهش",
+ "subject": "Blue whale",
+ "formula": "عنوان عددي يعد بفوائد صحية سريعة ومباشرة",
  "hook_options": [
   {
-   "line": "ماما إحنا هنتأخر على الكشتة؟! متحرك ألعب ماين كرافت وسط دفى المربعانية!",
-   "score": 3
+   "line": "تعرف إن الحوت الأزرق أكبر كائن عاش في التاريخ؟",
+   "score": 5
   },
   {
-   "line": "تدري إن ماين كرافت باعت ملايين النسخ حول العالم؟",
+   "line": "تخيل وأنت تمشي تلقى حيوان ضخم طوله ثلاثين متراً!",
    "score": 9
   },
   {
-   "line": "هل تعرف السر خلف اللعبة الأكثر مبيعاً بالتاريخ؟",
+   "line": "هل تصور أضخم مخلوق على وجه الأرض سموه اسماً غريباً؟",
    "score": 8
   },
   {
-   "line": "كيف صارت هذه اللعبة الأسطورية الأكثر نجاحاً بالعالم؟",
+   "line": "وأنت تتمشى بالمحيط تكتشف أضخم كائن بقصة عجيبة!",
    "score": 8
   },
   {
-   "line": "ملايين النسخ المباعة تجعل هذه اللعبة فريدة من نوعها!",
+   "line": "تخيل حيواناً يوزن أطنان طويلة واسمه الحقيقي يضحكك!",
    "score": 7
   },
   {
-   "line": "وش العجيب في لعبة الملايين التي خطفت قلوب الجميع؟",
-   "score": 7
+   "line": "وأنت تسبح بالبحر تكتشف أضخم كائن عرفه التاريخ!",
+   "score": 8
   }
  ],
  "hook_pick": 1,
@@ -65,92 +66,91 @@
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.031845,
-  "sound_at": 0.1236,
-  "candidate": 3.875
+  "motion": 0.023176,
+  "sound_at": 0.1219,
+  "candidate": 23.25
  },
- "talking_mouths": 3,
+ "talking_mouths": 5,
  "sources": {
   "idea": "gemini-3.5-flash-lite",
-  "story": "gemini-3.5-flash-lite",
+  "story": "gemini-3.6-flash",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 3/5",
-  "meta": "gemini-3.8-flash"
+  "mouths": "liveportrait 5/6",
+  "meta": "gemini-3.5-flash-lite"
  },
  "factcheck": {
   "model": "gemini-3.5-flash-lite",
-  "rewrites": 4
+  "rewrites": 0
  },
- "description": "زوزو انصدم لما عرف سر ضخامة ماين كرافت وسبب أرقامها الفلكية اللي كسرت الدنيا!\nتتوقعون وش الشيء البسيط اللي خلاها اللعبة الأكثر مبيعاً بالتاريخ؟ شاركونا رأيكم بالتعليقات!",
+ "description": "تدري إن أضخم كائن مشى على الأرض سموه العلماء باسم غريب ما تتوقعه أبداً؟ تعال اسمع السالفة وبرد على قلبك بدلة القهوة، وقول لنا وش أغرب اسم حيوان مر عليك؟",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#ماين_كرافت",
-  "#العاب",
-  "#معلومات_العاب"
+  "#معلومات_غريبة",
+  "#الحوت_الازرق"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
-  "العاب",
-  "لعبة ترند",
-  "ماين كرافت",
-  "لعبة ماين كرافت",
-  "لعبة",
-  "معلومات ماين كرافت",
-  "معلومة ماين كرافت",
-  "أسرار ماين كرافت",
-  "اسرار ماين كرافت"
+  "انيميشن سعودي",
+  "هل تعلم",
+  "معلومات غريبة",
+  "الحوت الازرق",
+  "الحوت"
  ],
  "keywords_seen": [
-  "العاب حركيه",
-  "العاب اطفال",
-  "العاب",
-  "العاب قطط",
-  "العاب العاب",
-  "العاب رعب",
-  "العاب حركيه للاطفال",
-  "العاب سيارات",
-  "العاب بنات",
-  "العاب اطفال حركيه",
-  "لعبة قطط",
-  "لعبة الحبار",
-  "لعبة",
-  "لعبة قدري",
-  "لعبة الحظ"
+  "هل تعلم",
+  "هل تعلم له سميا",
+  "هل تعلمين ماذا فعلت اليوم",
+  "هل تعلمون من هو همتارو",
+  "هل تعلم اصاله",
+  "هل تعلم كم احبك",
+  "هل تعلم ان الاسد ملك الغابه",
+  "هل تعلم طيور الجنة",
+  "هل تعلمون تحيتي",
+  "هل تعلمين اي حزن يبعث المطر",
+  "معلومات غريبة",
+  "معلومات غريبة عن الحيوانات",
+  "معلومات غريبة عن العالم",
+  "معلومات غريبة ومرعبة",
+  "معلومات غريبة عن الفضاء"
  ],
  "lines": [
   {
    "speaker": "zuzu",
-   "line": "تدري إن ماين كرافت باعت ملايين النسخ حول العالم؟"
+   "line": "تخيل وأنت تمشي تلقى حيوان ضخم طوله ثلاثين متراً!"
   },
   {
    "speaker": "kiki",
-   "line": "بكل تأكيد لأنها أصبحت اللعبة الأكثر مبيعاً بالتاريخ!"
+   "line": "صح! واسمه العلمي بكتب العلم يعني الفأر الصغير!"
   },
   {
    "speaker": "zuzu",
-   "line": "الأكثر مبيعاً بالتاريخ؟! وش السر وراء هذا النجاح الكبير؟"
+   "line": "معقولة؟! أضخم حيوان بالتاريخ يتسمى على اسم فأر!"
   },
   {
    "speaker": "kiki",
-   "line": "اللاعبون يبنون عوالم ضخمة ويستكشفون مكعبات ثلاثية الأبعاد بحرية."
+   "line": "إي والله، العالم كارل لينوس سماه كذا كأنها مزحة!"
   },
   {
    "speaker": "zuzu",
-   "line": "معقولة الحرية هذي صنعت هذا الإنجاز العظيم؟! وش رأيكم أنتم؟"
+   "line": "عجيب! كائن طوله ثلاثين متراً ويسمونه الفأر الصغير!"
+  },
+  {
+   "speaker": "kiki",
+   "line": "تتوقعون وش أغرب اسم حيوان سمعتوه بحياتكم؟"
   }
  ],
  "timing": {
-  "story": 872.9,
-  "images": 40.3,
-  "voices": 19.9,
-  "mouths": 135.9,
-  "video": 35.6
+  "story": 124.1,
+  "images": 45.7,
+  "voices": 23.7,
+  "mouths": 237.3,
+  "video": 38.7
  },
  "usage": {
-  "modelscope": 39,
+  "modelscope": 42,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -174,260 +174,134 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_text": 41,
-  "gemini:gemini-3.5-flash-lite": 18,
-  "gemini:gemini-3.8-flash": 13,
-  "gemini:gemini-3.6-flash": 5,
-  "gemini:gemini-flash-latest": 5,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 5,
+  "gemini_text": 9,
+  "gemini:gemini-3.5-flash-lite": 4,
+  "gemini:gemini-3.8-flash": 3,
+  "gemini:gemini-3.6-flash": 1,
+  "gemini:gemini-flash-latest": 1,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2026-12-31T12:19:49+03:00",
+   "t": "2026-12-31T19:56:38+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
-   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
+   "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto > deepseek-ai/DeepSeek-V4.1-Flash-1214 | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no p"
   },
   {
-   "t": "2026-12-31T12:19:50+03:00",
+   "t": "2026-12-31T19:56:39+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "30 episodes"
+   "note": "31 episodes"
   },
   {
-   "t": "2026-12-31T12:19:57+03:00",
-   "stage": "games",
-   "source": "youtube",
+   "t": "2026-12-31T19:56:41+03:00",
+   "stage": "known",
+   "source": "wikipedia",
    "ok": true,
-   "note": "125 search rows, 8 games named, 2 kid-safe with an article"
+   "note": "3 of 40 subjects well known in Arabic (article and 300+ views a month)"
   },
   {
-   "t": "2026-12-31T12:19:57+03:00",
+   "t": "2026-12-31T19:56:42+03:00",
    "stage": "fact",
    "source": "wikipedia",
    "ok": true,
-   "note": "Minecraft 6000 chars"
+   "note": "Blue whale 6000 chars"
   },
   {
-   "t": "2026-12-31T12:20:00+03:00",
+   "t": "2026-12-31T19:56:44+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
-   "note": "10 trends, 3 hooks"
+   "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2026-12-31T12:20:19+03:00",
+   "t": "2026-12-31T19:56:45+03:00",
    "stage": "idea",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "similar 0.73"
+   "note": "similar 0.49"
   },
   {
-   "t": "2026-12-31T12:20:24+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.64"
-  },
-  {
-   "t": "2026-12-31T12:20:27+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.63"
-  },
-  {
-   "t": "2026-12-31T12:20:28+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.63"
-  },
-  {
-   "t": "2026-12-31T12:20:30+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.66"
-  },
-  {
-   "t": "2026-12-31T12:20:34+03:00",
-   "stage": "idea",
-   "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.58"
-  },
-  {
-   "t": "2026-12-31T12:21:49+03:00",
+   "t": "2026-12-31T19:57:49+03:00",
    "stage": "story",
    "source": "gemini-3.8-flash",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-31T12:25:05+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "The read operation timed out"
-  },
-  {
-   "t": "2026-12-31T12:27:27+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "السطر 3: تعميم ومبالغة بذكر 'كل' وعبارة 'بلا حدود'، بينما يوضح النص وجود حدود تقنية وحواجز في العالم، إضافة إلى سعة حمل محدودة للموارد."
-  },
-  {
-   "t": "2026-12-31T12:27:27+03:00",
-   "stage": "story",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "facts not confirmed: السطر 3: تعميم ومبالغة بذكر 'كل' وعبارة 'بلا حدود'، بينما يوضح النص وجود حدود تقنية وحواجز في العالم، إضافة إلى سعة حمل محدودة للموارد."
-  },
-  {
-   "t": "2026-12-31T12:28:04+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "السطر 2: النص لم يذكر أن سبب المبيعات الضخمة هو حرية البناء والاستكشاف، كما أن وصف الحرية بأنها «كاملة» فيه مبالغة وتعميم يخالف النص الذي ذكر «حرية ك"
-  },
-  {
-   "t": "2026-12-31T12:28:04+03:00",
-   "stage": "story",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "facts not confirmed: السطر 2: النص لم يذكر أن سبب المبيعات الضخمة هو حرية البناء والاستكشاف، كما أن وصف الحرية بأنها «كاملة» فيه مبالغة وتعميم يخالف النص الذي ذكر «حرية ك"
-  },
-  {
-   "t": "2026-12-31T12:28:57+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "العنوان: العنوان يصف اللعبة بأنها «الأفضل بالتاريخ»، بينما النص الموسوعي يذكر أنها «واحدة من أفضل الألعاب» وأنها «الأكثر مبيعاً بالتاريخ» وليست الأفض، السطر 3: استخدام صيغة التعميم والمبالغة في «الناس كلها تحبها»، وهو تعميم غير وارد في النص ومخالف لشروط التدقيق."
-  },
-  {
-   "t": "2026-12-31T12:28:57+03:00",
-   "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "facts not confirmed: العنوان: العنوان يصف اللعبة بأنها «الأفضل بالتاريخ»، بينما النص الموسوعي يذكر أنها «واحدة من أفضل الألعاب» وأنها «الأكثر مبيعاً بالتاريخ» وليست الأفض، السطر 3: استخدام صيغة التعميم والمبالغة في «الناس كلها تحبها»، وهو تعميم غير وارد في النص ومخالف لشروط التدقيق."
-  },
-  {
-   "t": "2026-12-31T12:30:19+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "السطر 0: النص الموسوعي حدد أنها أكثر لعبة فيديو مبيعاً (video game) وليس أكثر لعبة بشكل عام في التاريخ."
-  },
-  {
-   "t": "2026-12-31T12:30:19+03:00",
-   "stage": "story",
-   "source": "gemini-flash-latest",
-   "ok": false,
-   "note": "facts not confirmed: السطر 0: النص الموسوعي حدد أنها أكثر لعبة فيديو مبيعاً (video game) وليس أكثر لعبة بشكل عام في التاريخ."
-  },
-  {
-   "t": "2026-12-31T12:31:50+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.8-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-31T12:32:52+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.6-flash",
-   "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-  },
-  {
-   "t": "2026-12-31T12:33:48+03:00",
+   "t": "2026-12-31T19:58:09+03:00",
    "stage": "factcheck",
    "source": "gemini-flash-latest",
    "ok": false,
-   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
   },
   {
-   "t": "2026-12-31T12:33:49+03:00",
+   "t": "2026-12-31T19:58:11+03:00",
    "stage": "factcheck",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "all lines confirmed after 4 rewrites"
+   "note": "all lines confirmed after 0 rewrites"
   },
   {
-   "t": "2026-12-31T12:33:49+03:00",
+   "t": "2026-12-31T19:58:11+03:00",
    "stage": "story",
-   "source": "gemini-3.5-flash-lite",
+   "source": "gemini-3.6-flash",
    "ok": true,
    "note": "opening 1 of 6"
   },
   {
-   "t": "2026-12-31T12:33:50+03:00",
-   "stage": "images",
-   "source": "engine",
-   "ok": true,
-   "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
-  },
-  {
-   "t": "2026-12-31T12:34:30+03:00",
+   "t": "2026-12-31T19:58:57+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2026-12-31T12:34:49+03:00",
+   "t": "2026-12-31T19:59:21+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2026-12-31T12:37:07+03:00",
+   "t": "2026-12-31T20:03:19+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "3/5 shots, still shots: [1, 3]"
+   "note": "5/6 shots, still shots: [3]"
   },
   {
-   "t": "2026-12-31T12:37:43+03:00",
+   "t": "2026-12-31T20:03:59+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2026-12-31T12:37:43+03:00",
+   "t": "2026-12-31T20:03:59+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "25.6s"
+   "note": "27.1s"
   },
   {
-   "t": "2026-12-31T12:37:43+03:00",
+   "t": "2026-12-31T20:03:59+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "39 phrases"
+   "note": "40 phrases"
   },
   {
-   "t": "2026-12-31T12:37:44+03:00",
+   "t": "2026-12-31T20:04:02+03:00",
    "stage": "meta",
    "source": "gemini-3.5-flash-lite",
-   "ok": false,
-   "note": "meta too short"
-  },
-  {
-   "t": "2026-12-31T12:39:09+03:00",
-   "stage": "meta",
-   "source": "gemini-3.8-flash",
    "ok": true,
-   "note": "12 tags, 5 off-topic dropped"
+   "note": "8 tags, 8 off-topic dropped"
   }
  ]
 }
