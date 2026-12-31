@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-30 06:17",
+ "updated": "2026-12-31 06:17",
  "scored": 3,
- "first_day": 4,
+ "first_day": 5,
  "means": {
-  "fact": 1.184,
-  "story": 0.836,
+  "fact": 1.005,
+  "story": 0.872,
   "make": null
  },
  "counts": {
-  "fact": 1,
+  "fact": 2,
   "story": 1
  },
  "weights": {
@@ -20,16 +20,17 @@
   "result": 25,
   "shock": 25,
   "question": 25,
-  "challenge": 25
+  "challenge": 26
  },
  "hook_means": {
-  "result": 0.836,
-  "shock": null,
+  "result": 0.872,
+  "shock": 0.826,
   "question": 1.184,
-  "challenge": 1.055
+  "challenge": 1.101
  },
  "hook_counts": {
   "question": 1,
+  "shock": 1,
   "challenge": 3,
   "result": 1
  },
