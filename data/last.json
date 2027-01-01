@@ -1,157 +1,158 @@
 {
- "title": "طائر السنونو وزنه عشرة غرامات… طيب ليش نظره مثل الجوارح؟",
- "topic": "في ليلة باردة وسط كشتة المربعانية، زوزو يندهش لما تعرفه كيكي بأن طائر السنونو يمتلك عينين طويلتين كالجوارح تمنحانه رؤية حادة وثاقبة لصيد الحشرات أثناء الطيران بكل خفة!",
- "kind": "fact",
- "audience": "kids",
+ "title": "دودة الأرض لو انقطعت تصير دودتين… صح ولا غلط؟",
+ "topic": "في كشتة المربعانية، كيكي تسأل زوزو: كثير يقولون لو انقطعت دودة الأرض نصفين تصير دودتين، صح ولا غلط؟ يجاوب بثقة: صح! وتصدمه كيكي إن المعلومة غلط ومو كل الأنواع تقدر تعيد إنتاج نصفها الأمامي!",
+ "kind": "truefalse",
+ "audience": "all",
  "occasion": [],
- "calendar": "اليوم الجمعة 2027-01-01 (23/7/1448هـ)، وقت النشر الظهر، عز الشتاء (المربعانية ثم الشبط): برد قارص بالليل، الكشتات وشبّة النار والسمر، القهوة والتمر والحليب بالزنجبيل، الفروة، الأمطار والسيول، وأول طلوع الفقع في البر، المدارس: أيام دراسة، نهاية الأسبوع.",
- "similar": 0.57,
+ "calendar": "اليوم الجمعة 2027-01-01 (23/7/1448هـ)، وقت النشر المساء، عز الشتاء (المربعانية ثم الشبط): برد قارص بالليل، الكشتات وشبّة النار والسمر، القهوة والتمر والحليب بالزنجبيل، الفروة، الأمطار والسيول، وأول طلوع الفقع في البر، المدارس: أيام دراسة، نهاية الأسبوع.",
+ "similar": 0.42,
  "outfits": {
-  "kiki": "A warm winter kashta outfit with a bright yellow fleece hoodie, a padded navy vest, comfortable dark trousers, a soft knitted beanie, and warm outdoor boots",
-  "zuzu": "A cozy traditional miniature beige winter farwa coat over an olive-green sweater, sturdy brown corduroy pants, his signature round glasses, and warm boots"
+  "kiki": "A cozy yellow winter jacket over a white t-shirt with a small traditional scarf and dark jeans",
+  "zuzu": "A warm green winter hoodie with a small brown traditional farwa vest and comfortable trousers"
  },
- "history_count": 32,
+ "history_count": 33,
  "trends_used": 12,
  "search_trends": [
   "الكل يتابع مباراة كبيرة الليلة",
-  "احتفالات رأس السنة حول العالم",
-  "رسوم التحويلات البنكية تتغير",
-  "معاشات الشهر تنزل اليوم"
+  "موجة برد مفاجئة",
+  "نتائج الاختبارات طلعت",
+  "أسعار الذهب تتغير اليوم"
  ],
  "fx": {
-  "t": 17.551,
-  "emoji": "face_with_open_mouth.png",
-  "sfx": "block.wav",
+  "t": 23.52,
+  "emoji": "exploding_head.png",
+  "sfx": "k_scratch.wav",
   "reaction": "shock",
   "pop": "k_pop.wav"
  },
- "slot": "s1",
- "created": "2027-01-01T12:26:36+03:00",
- "seconds": 27.6,
- "shots": 6,
- "hook": "life",
- "seed": "سر|f78d4d0763|سر في جسمه أو شكله أو تركيبه يخليه يسوي شي ما نقدر نسويه",
- "subject": "Swallow",
- "formula": "عنوان عددي يعد بفوائد صحية سريعة ومباشرة",
+ "slot": "s2",
+ "created": "2027-01-01T19:56:33+03:00",
+ "seconds": 24.3,
+ "shots": 5,
+ "hook": "challenge",
+ "seed": "صح ولا غلط|mef1f142cc|كيكي تقول المعلومة الشائعة وزوزو يصدقها، والحقيقة تفاجئه",
+ "subject": "Not all earthworms become two worms when cut in half. Only a limited number of earthworm s",
+ "formula": "حماس أطفال مألوف ومشاعر ترقب لزيارة عائلية دافئة",
  "hook_options": [
   {
-   "line": "كل يوم نشوف طيور صغيرة وزنها عشرة غرامات بالسماء!",
+   "line": "تتوقع تعرف السر قبل زوزو؟ عندك ثلاث ثواني!",
    "score": 6
   },
   {
-   "line": "كل يوم تشوف خمسين طير صغير يطير فوق راسك!",
-   "score": 8
-  },
-  {
-   "line": "كل يوم تشوف عشرة طيور صغيرة تمر بسرعة بالسماء!",
-   "score": 7
-  },
-  {
-   "line": "كل يوم تمر مئة طيارة صغيرة فوق خيمتنا بالسماء!",
-   "score": 7
-  },
-  {
-   "line": "كل يوم تشوف ألف طير صغير يطير فوق برارينا!",
-   "score": 8
-  },
-  {
-   "line": "كل يوم نشوف مئة طير صغير وزنها عشرة غرامات بالسماء!",
+   "line": "معلومة صادمة عن دودة الأرض تخليك توقف مكانك!",
    "score": 9
+  },
+  {
+   "line": "سر غريب عن دوود الأرض ما تعرفه أبداً!",
+   "score": 8
+  },
+  {
+   "line": "هل دودة الأرض تنقسم وتعيش بعد القطع فعلاً؟",
+   "score": 7
+  },
+  {
+   "line": "خدعة كبرى نعرفها عن دودة الأرض كلنا نجهلها!",
+   "score": 8
+  },
+  {
+   "line": "تعال اكتشف السر العجيب عن دودة الأرض الآن!",
+   "score": 8
   }
  ],
- "hook_pick": 5,
+ "hook_pick": 1,
  "cold_open": null,
  "hookcheck": {
   "risk": "low",
   "reasons": [
    "Visual activity is present from the opening."
   ],
-  "motion": 0.024058,
-  "sound_at": 0.1234,
-  "candidate": 4.125
+  "motion": 0.024818,
+  "sound_at": 0.1244,
+  "candidate": 4.25
  },
- "talking_mouths": 6,
+ "talking_mouths": 4,
  "sources": {
-  "idea": "gemini-3.5-flash-lite",
-  "story": "gemini-3.8-flash",
+  "idea": "gemini-3.6-flash",
+  "story": "gemini-3.5-flash-lite",
   "images": "modelscope",
   "voices": "gemini",
-  "mouths": "liveportrait 6/6",
-  "meta": "gemini-3.5-flash-lite"
+  "mouths": "liveportrait 4/5",
+  "meta": "gemini-3.6-flash"
  },
  "factcheck": {
-  "model": "gemini-3.5-flash-lite",
-  "rewrites": 0
+  "model": "gemini-3.6-flash",
+  "rewrites": 2
  },
- "description": "تخيل طائر وزنه عشرة غرامات بس عيونه حادة مثل الجوارح عشان يصيد حشراته بالهواء! يا ترى وش السر العجيب بعيونه؟",
+ "description": "في كشتة المربعانية سألت كيكي زوزو سؤال عن دودة الأرض وصدمته بالإجابة!\nتتوقعون لو انقطعت الدودة نصفين صدق تصير دودتين ولا السالفة خرافة؟ شاركونا بالتعليقات!",
  "hashtags": [
   "#زوزو_وكيكي",
-  "#معلومات_غريبة",
-  "#طائر_السنونو",
+  "#صح_ولا_غلط",
+  "#دودة_الأرض",
   "#هل_تعلم"
  ],
  "tags": [
   "زوزو وكيكي",
   "زوزو و كيكي",
   "كرتون سعودي",
-  "انيميشن سعودي",
-  "هل تعلم",
-  "معلومات غريبة",
-  "طاير",
-  "طائر السنونو"
+  "صح ولا غلط",
+  "صح ام خطأ",
+  "صح ام خطا",
+  "دوده",
+  "دودة الارض",
+  "دودة الأرض",
+  "معلومة",
+  "معلومات",
+  "اسطورة",
+  "أسطورة"
  ],
  "keywords_seen": [
-  "هل تعلم",
-  "هل تعلم له سميا",
-  "هل تعلمين ماذا فعلت اليوم",
-  "هل تعلمون من هو همتارو",
-  "هل تعلم اصاله",
-  "هل تعلم له سميا عبدالله المالكي",
-  "هل تعلم كم احبك",
-  "هل تعلم ان الاسد ملك الغابه",
-  "هل تعلم طيور الجنة",
-  "هل تعلمون تحيتي",
-  "معلومات غريبة",
-  "معلومات غريبة عن الحيوانات",
-  "معلومات غريبة عن العالم",
-  "معلومات غريبة ومرعبة",
-  "معلومات غريبة عن الفضاء"
+  "صح ام خطأ للاطفال",
+  "صح ام خطا تعلم مع نور",
+  "صح ام خطا تعليم الاطفال",
+  "لعبة صح أم خطأ",
+  "نظام الطيبات صح ام خطأ",
+  "قطرا المستطيل متعامدان صح ام خطأ",
+  "صح ام خطأ",
+  "صح ام خطا",
+  "صح ام خطا صح ام خطا",
+  "صح ولا غلط",
+  "صح ولا غلط هيفاء",
+  "تحدي صح ولا غلط",
+  "اسئله صح ولا غلط",
+  "اغاني صح ولا غلط",
+  "انا صح ولا غلط"
  ],
  "lines": [
   {
-   "speaker": "zuzu",
-   "line": "كل يوم نشوف مئة طير صغير وزنها عشرة غرامات بالسماء!"
+   "speaker": "kiki",
+   "line": "معلومة صادمة عن دودة الأرض تخليك توقف مكانك!"
   },
   {
    "speaker": "kiki",
-   "line": "بس هذا الطائر الصغير يملك عيون مثل الطير الجارح!"
+   "line": "كثير يقولون لو انقطعت دودة الأرض نصفين تصير دودتين، صح ولا غلط؟"
   },
   {
    "speaker": "zuzu",
-   "line": "معقولة وش السر العجيب اللي داخل عيونه الصغيرة؟"
+   "line": "صح أكيد تنقسم وتعيش وتصير دودتين واضحة تماماً!"
   },
   {
    "speaker": "kiki",
-   "line": "عيونه طويلة كبر عرضها وتعطيه رؤية حادة بالجهتين!"
+   "line": "غلط مو كل الأنواع تقدر تعيد إنتاج نصفها الأمامي."
   },
   {
    "speaker": "zuzu",
-   "line": "عشان كذا يصيد الحشرة الطايرة بالهواء بلمح البصر!"
-  },
-  {
-   "speaker": "kiki",
-   "line": "بالضبط تتوقعون لو عيوننا مثله وش بنشوف بالسماء؟"
+   "line": "معقولة مو كل الأنواع تقدر، شاركونا بالتعليقات يا أصحابنا!"
   }
  ],
  "timing": {
-  "story": 349.5,
-  "images": 39.2,
-  "voices": 22.3,
-  "mouths": 284.2,
-  "video": 40.3
+  "story": 819.5,
+  "images": 36.8,
+  "voices": 21.4,
+  "mouths": 179.5,
+  "video": 32.7
  },
  "usage": {
-  "modelscope": 36,
+  "modelscope": 39,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro-0813": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro": 1,
   "modelscope:deepseek-ai/DeepSeek-V4-Pro:auto": 1,
@@ -175,148 +176,211 @@
   "modelscope:stepfun-ai/Step-5-Preview": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus": 1,
   "modelscope:Qwen-Ambassador/Qwen3.7-Plus:auto": 1,
-  "gemini_text": 11,
-  "gemini:gemini-3.5-flash-lite": 6,
-  "gemini:gemini-3.8-flash": 1,
-  "gemini:gemini-3.6-flash": 1,
-  "gemini:gemini-flash-latest": 3,
-  "modelscope:Tongyi-MAI/Z-Image-Turbo": 6,
+  "gemini_text": 27,
+  "gemini:gemini-3.5-flash-lite": 8,
+  "gemini:gemini-3.8-flash": 10,
+  "gemini:gemini-3.6-flash": 5,
+  "gemini:gemini-flash-latest": 4,
+  "modelscope:Tongyi-MAI/Z-Image-Turbo": 5,
   "gemini_tts": 1,
   "gemini:gemini-3.8-flash-tts": 1
  },
  "events": [
   {
-   "t": "2027-01-01T12:21:12+03:00",
+   "t": "2027-01-01T19:43:14+03:00",
    "stage": "models",
    "source": "modelscope",
    "ok": true,
    "note": "deepseek-ai/DeepSeek-V4.1-Flash-1017 > deepseek-ai/DeepSeek-V4.1-Flash-1017:auto | refused: deepseek-ai/DeepSeek-V4-Pro-0813 (no provider); deepseek-ai/DeepSeek-V4-Pro (no provider); deepseek-ai/DeepSeek-V4-Pro:auto (no provider); moonshotai/Kimi-K3.1-Pro (no provider); Qwen-Ambassador/Qwen4-Max (no"
   },
   {
-   "t": "2027-01-01T12:21:13+03:00",
+   "t": "2027-01-01T19:43:15+03:00",
    "stage": "history",
    "source": "github",
    "ok": true,
-   "note": "32 episodes"
+   "note": "33 episodes"
   },
   {
-   "t": "2027-01-01T12:21:57+03:00",
-   "stage": "games",
-   "source": "youtube",
-   "ok": true,
-   "note": "123 search rows, 9 games named, 2 kid-safe with an article"
-  },
-  {
-   "t": "2027-01-01T12:21:59+03:00",
-   "stage": "known",
-   "source": "wikipedia",
-   "ok": true,
-   "note": "6 of 40 subjects well known in Arabic (article and 300+ views a month)"
-  },
-  {
-   "t": "2027-01-01T12:21:59+03:00",
-   "stage": "fact",
-   "source": "wikipedia",
-   "ok": true,
-   "note": "Swallow 6000 chars"
-  },
-  {
-   "t": "2027-01-01T12:22:01+03:00",
+   "t": "2027-01-01T19:43:21+03:00",
    "stage": "search_trends",
    "source": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "ok": true,
    "note": "10 trends, 4 hooks"
   },
   {
-   "t": "2027-01-01T12:22:03+03:00",
+   "t": "2027-01-01T19:43:22+03:00",
    "stage": "idea",
    "source": "gemini-3.5-flash-lite",
-   "ok": true,
-   "note": "similar 0.57"
+   "ok": false,
+   "note": "idea length 277"
   },
   {
-   "t": "2027-01-01T12:25:40+03:00",
-   "stage": "factcheck",
-   "source": "gemini-3.6-flash",
+   "t": "2027-01-01T19:46:22+03:00",
+   "stage": "idea",
+   "source": "gemini-3.8-flash",
    "ok": false,
    "note": "The read operation timed out"
   },
   {
-   "t": "2027-01-01T12:26:35+03:00",
+   "t": "2027-01-01T19:46:36+03:00",
+   "stage": "idea",
+   "source": "gemini-3.6-flash",
+   "ok": true,
+   "note": "similar 0.42"
+  },
+  {
+   "t": "2027-01-01T19:47:35+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+   "t": "2027-01-01T19:50:35+03:00",
+   "stage": "story",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "The read operation timed out"
+  },
+  {
+   "t": "2027-01-01T19:51:11+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "Expecting property name enclosed in double quotes: line 13 column 7 (char 644)"
+  },
+  {
+   "t": "2027-01-01T19:52:37+03:00",
    "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 3: النص الموسوعي لم يذكر إعادة بناء الجسم كاملًا، بل ذكر أن ليست كل ديدان الأرض تصبح دودتين عند قطعها، وأن عددًا محدودًا فقط قادر على التجدد ال"
+  },
+  {
+   "t": "2027-01-01T19:52:37+03:00",
+   "stage": "story",
+   "source": "gemini-3.6-flash",
+   "ok": false,
+   "note": "facts not confirmed: السطر 3: النص الموسوعي لم يذكر إعادة بناء الجسم كاملًا، بل ذكر أن ليست كل ديدان الأرض تصبح دودتين عند قطعها، وأن عددًا محدودًا فقط قادر على التجدد ال"
+  },
+  {
+   "t": "2027-01-01T19:54:36+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "السطر 2: استخدام كلمة «أبداً» وهي من صيغ المبالغة غير الموجودة في النص، وتعميم «الديدان» بدلاً من ديدان الأرض.، السطر 4: النص الموسوعي حدد تجديد الجزء الأمامي تحديداً (anterior regeneration) وليس إعادة بناء الجسم بشكل عام."
+  },
+  {
+   "t": "2027-01-01T19:54:36+03:00",
+   "stage": "story",
+   "source": "gemini-flash-latest",
+   "ok": false,
+   "note": "facts not confirmed: السطر 2: استخدام كلمة «أبداً» وهي من صيغ المبالغة غير الموجودة في النص، وتعميم «الديدان» بدلاً من ديدان الأرض.، السطر 4: النص الموسوعي حدد تجديد الجزء الأمامي تحديداً (anterior regeneration) وليس إعادة بناء الجسم بشكل عام."
+  },
+  {
+   "t": "2027-01-01T19:55:43+03:00",
+   "stage": "story",
    "source": "gemini-flash-latest",
    "ok": false,
    "note": "gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
   },
   {
-   "t": "2027-01-01T12:26:36+03:00",
+   "t": "2027-01-01T19:55:47+03:00",
+   "stage": "story",
+   "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "Extra data: line 1 column 745 (char 744)"
+  },
+  {
+   "t": "2027-01-01T19:56:15+03:00",
    "stage": "factcheck",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2027-01-01T19:56:33+03:00",
+   "stage": "factcheck",
+   "source": "gemini-3.6-flash",
+   "ok": true,
+   "note": "all lines confirmed after 2 rewrites"
+  },
+  {
+   "t": "2027-01-01T19:56:33+03:00",
+   "stage": "story",
    "source": "gemini-3.5-flash-lite",
    "ok": true,
-   "note": "all lines confirmed after 0 rewrites"
+   "note": "opening 1 of 6"
   },
   {
-   "t": "2027-01-01T12:26:36+03:00",
-   "stage": "story",
-   "source": "gemini-3.8-flash",
-   "ok": true,
-   "note": "opening 5 of 6"
-  },
-  {
-   "t": "2027-01-01T12:26:37+03:00",
+   "t": "2027-01-01T19:56:34+03:00",
    "stage": "images",
    "source": "engine",
    "ok": true,
    "note": "fire moved out of the shots: a tiny campfire far away beside the tent"
   },
   {
-   "t": "2027-01-01T12:27:16+03:00",
+   "t": "2027-01-01T19:57:11+03:00",
    "stage": "images",
    "source": "modelscope",
    "ok": true,
    "note": ""
   },
   {
-   "t": "2027-01-01T12:27:38+03:00",
+   "t": "2027-01-01T19:57:32+03:00",
    "stage": "voices",
    "source": "gemini",
    "ok": true,
    "note": "gemini-3.8-flash-tts"
   },
   {
-   "t": "2027-01-01T12:32:23+03:00",
+   "t": "2027-01-01T20:00:32+03:00",
    "stage": "mouths",
    "source": "liveportrait",
    "ok": true,
-   "note": "6/6 shots"
+   "note": "4/5 shots, still shots: [2]"
   },
   {
-   "t": "2027-01-01T12:33:04+03:00",
+   "t": "2027-01-01T20:01:06+03:00",
    "stage": "hook",
    "source": "hookcheck",
    "ok": true,
    "note": "low"
   },
   {
-   "t": "2027-01-01T12:33:04+03:00",
+   "t": "2027-01-01T20:01:06+03:00",
    "stage": "video",
    "source": "ffmpeg",
    "ok": true,
-   "note": "27.6s"
+   "note": "24.3s"
   },
   {
-   "t": "2027-01-01T12:33:05+03:00",
+   "t": "2027-01-01T20:01:06+03:00",
    "stage": "keywords",
    "source": "youtube-suggest",
    "ok": true,
-   "note": "40 phrases"
+   "note": "38 phrases"
   },
   {
-   "t": "2027-01-01T12:33:07+03:00",
+   "t": "2027-01-01T20:01:09+03:00",
    "stage": "meta",
    "source": "gemini-3.5-flash-lite",
+   "ok": false,
+   "note": "meta too short"
+  },
+  {
+   "t": "2027-01-01T20:01:10+03:00",
+   "stage": "meta",
+   "source": "gemini-3.8-flash",
+   "ok": false,
+   "note": "gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do"
+  },
+  {
+   "t": "2027-01-01T20:01:23+03:00",
+   "stage": "meta",
+   "source": "gemini-3.6-flash",
    "ok": true,
-   "note": "8 tags, 8 off-topic dropped"
+   "note": "13 tags, 6 off-topic dropped"
   }
  ]
 }
