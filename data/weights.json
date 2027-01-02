@@ -1,38 +1,38 @@
 {
- "updated": "2027-01-01 06:17",
- "scored": 3,
+ "updated": "2027-01-02 06:17",
+ "scored": 4,
  "first_day": 6,
  "means": {
-  "fact": 1.024,
-  "story": 0.859,
+  "fact": 1.007,
+  "story": 1.087,
   "make": null
  },
  "counts": {
-  "fact": 3,
+  "fact": 4,
   "story": 1
  },
  "weights": {
-  "fact": 41,
-  "story": 39,
+  "fact": 40,
+  "story": 40,
   "make": 20
  },
  "hooks": {
   "result": 25,
   "shock": 25,
   "question": 25,
-  "challenge": 26
+  "challenge": 25
  },
  "hook_means": {
-  "result": 0.859,
-  "shock": 0.814,
-  "question": 1.184,
-  "challenge": 1.084
+  "result": 1.087,
+  "shock": 0.924,
+  "question": 1.15,
+  "challenge": 1.04
  },
  "hook_counts": {
   "question": 1,
-  "shock": 1,
-  "challenge": 3,
-  "result": 1
+  "result": 1,
+  "shock": 2,
+  "challenge": 3
  },
  "rule": "share of viewers who stayed past the opening (engaged views / views, at least 20 views), first week and first two days each relative to its group; kind mean / channel mean, limited to x0.5..x2, minimum 8% each"
 }
