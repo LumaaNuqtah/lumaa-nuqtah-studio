@@ -1,41 +1,59 @@
 {
- "updated": "2027-01-01 06:07",
+ "updated": "2027-01-02 06:07",
  "method": "views / channel average views per video",
  "searched": 198,
  "themes": [],
  "items": [
   {
+   "id": "5Pjchh_nQf0",
+   "title": "أغنية حروف الهجاء للاطفال🎵 أنشودة تعلم الحروف العربية 🎵 الف باء تاء 🎵 #جديد #اكسبلور #اطفال",
+   "views": 313196,
+   "score": 76.9,
+   "channel": "Dani Horof",
+   "query": "قصص اطفال",
+   "published": "2026-12-26"
+  },
+  {
+   "id": "xbjla3tqAsA",
+   "title": "قصة جحا وحماره وابنه | إرضاء الناس غاية لا تدرك #shorts",
+   "views": 322504,
+   "score": 52.4,
+   "channel": "ola and ali",
+   "query": "قصص اطفال",
+   "published": "2026-12-31"
+  },
+  {
+   "id": "C0lfs5I99Ek",
+   "title": "إيلا جلبت بالألعاب في مول ستي ستار السليمانية #اكسبلور #اشتراك #قصص",
+   "views": 602221,
+   "score": 49.6,
+   "channel": "مصطفى و رزان و ايلا",
+   "query": "قصص اطفال",
+   "published": "2026-12-30"
+  },
+  {
    "id": "xDXXPC0ZdkY",
    "title": "الكورة فوق الحيطة.. إزاي نزلوها؟",
-   "views": 424930,
-   "score": 60.8,
+   "views": 425058,
+   "score": 41.4,
    "channel": "حواديت وحكاوى",
    "query": "قصص اطفال",
    "published": "2026-12-27"
   },
   {
-   "id": "2yyq2xafEMw",
-   "title": "بندق خاف من الضلمة.. ولولو نورت!",
-   "views": 295518,
-   "score": 52.9,
-   "channel": "نكلودين - Niklodeen",
+   "id": "CzwvGnKFa18",
+   "title": "القمر اختفى من السماء! 😱 حدوته لولو وياسين",
+   "views": 724813,
+   "score": 29.2,
+   "channel": "لولو و ميزو ",
    "query": "قصص اطفال",
-   "published": "2026-12-25"
-  },
-  {
-   "id": "HEKuM5VmeCw",
-   "title": "#تعليم_الأطفال #حكايات_نونو #قصص_أطفال #قصص_قبل_النوم",
-   "views": 646636,
-   "score": 27.3,
-   "channel": "حكايات نونو1",
-   "query": "قصص اطفال",
-   "published": "2026-12-25"
+   "published": "2026-12-27"
   },
   {
    "id": "QiCJ6sau0qE",
    "title": "كمّل المثل | الجزء الرابع — ٩ أمثال مصرية وأخيرتها مستحيلة",
-   "views": 107361,
-   "score": 26.1,
+   "views": 112864,
+   "score": 27.5,
    "channel": "هل تعلم ؟",
    "query": "هل تعلم",
    "published": "2026-12-26"
@@ -43,143 +61,125 @@
   {
    "id": "ZU1ae7iJNzw",
    "title": "تنظيف الغرفة 🐻#قصص #كرتون #كرتون_اطفال #قصص_قصيرة #مملكة_الحكايات #نظافة #قصص_أطفال #ترتيب #النظافه",
-   "views": 1180265,
-   "score": 24.6,
+   "views": 1180680,
+   "score": 24.8,
    "channel": "مملكة الحكايات",
    "query": "قصص اطفال",
    "published": "2026-12-29"
   },
   {
-   "id": "qNTjGqhVENE",
-   "title": "🌟هل تعرف من هو الخِرنقْ؟|🐏عائلة حيوانات المزرعة🦬#اكسبلور #ترند #short#reels#learning",
-   "views": 438596,
-   "score": 22.9,
-   "channel": "Learn With ghaith",
-   "query": "هل تعلم",
-   "published": "2026-12-29"
-  },
-  {
-   "id": "zjRxFljFcr8",
-   "title": "كيف يصنع قلم الرصاص؟😳 #physics #اكسبلور",
-   "views": 71503,
-   "score": 22.4,
-   "channel": "محمد عبدالرحمن",
-   "query": "كيف يصنع",
-   "published": "2026-12-28"
-  },
-  {
    "id": "cPedN4E_wc4",
    "title": "ماتش خماسي بين اساطير منتخب مصر و تشيلسى ٢٠١١ النتيجة مفاجأة!🤯🤯 #مينا",
-   "views": 388739,
-   "score": 22,
+   "views": 424383,
+   "score": 23.7,
    "channel": "Mina Maher",
    "query": "اساطير",
    "published": "2026-12-30"
   },
   {
+   "id": "zjRxFljFcr8",
+   "title": "كيف يصنع قلم الرصاص؟😳 #physics #اكسبلور",
+   "views": 75147,
+   "score": 23.6,
+   "channel": "محمد عبدالرحمن",
+   "query": "كيف يصنع",
+   "published": "2026-12-28"
+  },
+  {
+   "id": "qNTjGqhVENE",
+   "title": "🌟هل تعرف من هو الخِرنقْ؟|🐏عائلة حيوانات المزرعة🦬#اكسبلور #ترند #short#reels#learning",
+   "views": 704100,
+   "score": 19.8,
+   "channel": "Learn With ghaith",
+   "query": "هل تعلم",
+   "published": "2026-12-29"
+  },
+  {
    "id": "X2GWJ7Es42Q",
    "title": "هل تعلم إيه اللي بيحصل لجسمك لما تحبس البول؟ 😱 #shorts #جسم_الانسان #معلومات",
-   "views": 128976,
-   "score": 19,
+   "views": 135535,
+   "score": 19.1,
    "channel": "معلومة في دقيقة ! ",
    "query": "هل تعلم",
    "published": "2026-12-29"
   },
   {
-   "id": "BlbmmI8PwmE",
-   "title": "لسه! 🥭 مين يقدر يستنى؟ | حدوتة قصيرة للأطفال",
-   "views": 290690,
-   "score": 18.1,
-   "channel": "غيمة ونخلة - قصص أطفال",
-   "query": "قصص اطفال",
-   "published": "2026-12-25"
+   "id": "2UW53Og_8HU",
+   "title": "الحمار اللي عمرو ما قال لا | شوف شنو جزاتو فالآخر",
+   "views": 927413,
+   "score": 19.1,
+   "channel": "kounwa3i",
+   "query": "قصة قصيرة",
+   "published": "2026-12-30"
+  },
+  {
+   "id": "lwmlQza_FCI",
+   "title": "هل تعلم أن قصص الأنبياء ليست مجرد حكايات؟ #اكسبلور #foryou #shorts #fyp #viral",
+   "views": 162288,
+   "score": 18.6,
+   "channel": "نقطة استـفهام",
+   "query": "هل تعلم",
+   "published": "2026-12-26"
   },
   {
    "id": "px-vEWMzoY4",
    "title": "حجز خماسي بين نجوم مانشستر يونايتد و اساطير السعودية و النتيجة مفاجأة!🤯🤯 #مينا",
-   "views": 312086,
+   "views": 317053,
    "score": 17.7,
    "channel": "Mina Maher",
    "query": "اساطير",
    "published": "2026-12-27"
   },
   {
-   "id": "6MBIS29ORsY",
-   "title": "كيف تصنع حافلة لفرحان من الصفر؟ 🚌",
-   "views": 4353353,
-   "score": 17.5,
-   "channel": "اصنع بنفسك",
+   "id": "8H64rQojBqM",
+   "title": "فتوى مفتي الجزائر: كيف يصنع الاحتلال التعصب؟",
+   "views": 14967,
+   "score": 15,
+   "channel": "ياسر الغرباوي Yasser El-Gharbawy",
    "query": "كيف يصنع",
-   "published": "2026-12-25"
-  },
-  {
-   "id": "lwmlQza_FCI",
-   "title": "هل تعلم أن قصص الأنبياء ليست مجرد حكايات؟ #اكسبلور #foryou #shorts #fyp #viral",
-   "views": 142115,
-   "score": 16.5,
-   "channel": "نقطة استـفهام",
-   "query": "هل تعلم",
-   "published": "2026-12-26"
+   "published": "2026-12-30"
   },
   {
    "id": "tfJ4jOZDTGM",
    "title": "ترك لعبته لنفسه واشترى هدية لأخته! ❤️ | السعادة في العطاء | قصص أطفال هادفة#shorts #cartoon",
-   "views": 1119106,
-   "score": 15.8,
+   "views": 1212996,
+   "score": 13.9,
    "channel": "غَرْسَة وحِكاية",
    "query": "قصص اطفال",
    "published": "2026-12-31"
   },
   {
-   "id": "naSr4nK8iW4",
-   "title": "نور والوعد | قصة عن الوفاء بالوعد للأطفال",
-   "views": 747360,
-   "score": 15.4,
-   "channel": "حكايات صغيرة",
+   "id": "AZualaWz6rk",
+   "title": "ليش الثعلب مقطوع الذيل يبي الباقين يقصّون ذيولهم؟ 🦊",
+   "views": 781172,
+   "score": 13.9,
+   "channel": "موشناوي | Khalid",
    "query": "قصة قصيرة",
-   "published": "2026-12-25"
-  },
-  {
-   "id": "SpIaR-84vJE",
-   "title": "ميرو ونبّوش | الحلقة 2: أثر القدم الصغير",
-   "views": 719093,
-   "score": 15.3,
-   "channel": "مغامرات لولو وميمي🥕",
-   "query": "قصص اطفال",
-   "published": "2026-12-25"
-  },
-  {
-   "id": "Q_o6fpm4PHU",
-   "title": "ليش بالصين يقضون ساعات يحكّون الحديد في الحجر؟! 😳",
-   "views": 708114,
-   "score": 13.3,
-   "channel": "تدري؟ | Did U Know",
-   "query": "معلومات غريبة",
-   "published": "2026-12-25"
+   "published": "2026-12-26"
   },
   {
    "id": "MVFTdbSeI8Y",
    "title": "هل تعلم ان البيض المسلوق",
-   "views": 128499,
-   "score": 12.7,
+   "views": 137584,
+   "score": 13.4,
    "channel": "Arab Foodies شهية طيبة",
    "query": "هل تعلم",
    "published": "2026-12-28"
   },
   {
-   "id": "AZualaWz6rk",
-   "title": "ليش الثعلب مقطوع الذيل يبي الباقين يقصّون ذيولهم؟ 🦊",
-   "views": 470890,
-   "score": 12.6,
-   "channel": "موشناوي | Khalid",
+   "id": "YUK95CKiKHw",
+   "title": "قصة الأخوين اللذين تقاسما محصول المزرعة | لماذا لم ينقص القمح أبداً رغم أنه أفرغ مخزنه؟ #قصة_قصيرة",
+   "views": 1894310,
+   "score": 12.9,
+   "channel": "مختبر القصص | StoryLab",
    "query": "قصة قصيرة",
    "published": "2026-12-26"
   },
   {
    "id": "T5Vtx7bFO3I",
    "title": "لا تستهن بأثر صدقتك، فقد تكون سببا في تغيير حياة إنسان دون أن تعلم. #قصص #قصيرة  #لايك فضلاً 🫶🏻🤍",
-   "views": 836454,
-   "score": 12.3,
+   "views": 921117,
+   "score": 12.8,
    "channel": "حكايات a.i",
    "query": "قصة قصيرة",
    "published": "2026-12-27"
@@ -400,23 +400,5 @@
  ],
  "formulas_from": "2026-12-27 06:07",
  "formulas_updated": "2026-12-27T20:06:43+03:00",
- "formulas_note": "Gemini watched 10 of 10 outliers",
- "games": [
-  {
-   "name_ar": "روبلوكس",
-   "name_en": "Roblox",
-   "wiki": "Roblox",
-   "why": "كثرة اقتراحات البحث عن المابات الجديدة وتحديثات اللعبة وكيفية إنشاء الألعاب فيها.",
-   "score": 9.0
-  },
-  {
-   "name_ar": "ماين كرافت",
-   "name_en": "Minecraft",
-   "wiki": "Minecraft",
-   "why": "البحث المستمر عن التحديثات الجديدة ومحتوى المابات الخاص بها.",
-   "score": 8.0
-  }
- ],
- "games_updated": "2027-01-01T12:21:57+03:00",
- "games_note": "123 search rows, 9 games named, 2 kid-safe with an article"
+ "formulas_note": "Gemini watched 10 of 10 outliers"
 }
